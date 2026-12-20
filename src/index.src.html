@@ -806,11 +806,16 @@ const MOV = { key: '', cv: null };
 function mDrawOv() { const cv = $('#mOv'); if (!cv) return; const { L } = mixL(); if (!L.ok) return;
   const { g, W, H } = setupCv(cv); g.clearRect(0, 0, W, H); const sx = T => T / L.total * W, n = L.T.length;
   for (const x of L.X) { g.fillStyle = 'rgba(155,44,255,.18)'; g.fillRect(sx(x.Ts), 0, Math.max(2, sx(x.Te) - sx(x.Ts)), H); }
-  // Wellenform je Track wie im Editor, abwechselnd oben (Deck 1) und unten (Deck 2)
-  L.T.forEach((e, i) => { const d = i % 2, y = d ? H * 0.51 : H * 0.03, h = H * 0.46, x0 = sx(e.S), x1 = sx(e.E), tc = covRGB(e.t, d);
-    g.fillStyle = `rgba(${tc},.12)`; g.fillRect(x0, y, Math.max(2, x1 - x0), h); g.fillStyle = `rgb(${tc})`; g.fillRect(x0, y, 1.5, h);
-    drawWave(g, e.t, x0, Math.max(1, x1 - x0), y + h / 2, h / 2 - 2, px => { const T = (x0 + px) / W * L.total; return T < e.S || T > e.E ? -1 : e.tauAt(T); });
-    if (x1 - x0 > 22) { g.font = '700 10.5px system-ui, sans-serif'; const lb = String(i + 1), tw = g.measureText(lb).width; g.fillStyle = 'rgba(11,11,11,.8)'; g.fillRect(x0 + 3, y + 2, tw + 7, 14); g.fillStyle = '#fff'; g.fillText(lb, x0 + 6.5, y + 13); } });
+  // Farbiger Balken je Track (Tonart), darauf die echte Wellenform in Weiß; abwechselnd oben (Deck 1) und unten (Deck 2)
+  L.T.forEach((e, i) => { const d = i % 2, y = d ? H * 0.51 : H * 0.03, h = H * 0.46, x0 = sx(e.S), x1 = sx(e.E), c = cam(e.t), w = Math.max(3, x1 - x0);
+    g.fillStyle = c ? `hsl(${(c.n - 1) * 30},60%,${c.l === 'A' ? 42 : 52}%)` : '#555'; g.beginPath(); g.roundRect(x0, y, w, h, 5); g.fill();
+    const Wv = e.t.wave, yc = y + h / 2, hh = (h / 2 - 4) * 0.72; if (Wv && Wv.hp) { const HR = Wv.hr, n = Wv.hp.length, st = Math.ceil((devicePixelRatio || 1) / 2) / (devicePixelRatio || 1);
+      g.save(); g.beginPath(); g.roundRect(x0, y, w, h, 5); g.clip();
+      for (let px = 0; px < w; px += st) { const a = e.tauAt(e.S + (px / W) * L.total), b = e.tauAt(e.S + ((px + st) / W) * L.total), lo = Math.max(0, Math.floor(Math.min(a, b) * HR)), hi = Math.min(n, Math.ceil(Math.max(a, b) * HR)); if (hi <= lo) continue;
+        let p = 0, q = 0; for (let k = lo; k < hi; k++) { if (Wv.hp[k] > p) p = Wv.hp[k]; if (Wv.hq[k] > q) q = Wv.hq[k]; }
+        const yp = p / 255 * hh, yq = Math.min(yp, q / 255 * hh * 1.35); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x0 + px, yc - yp, st, 2 * yp); g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(x0 + px, yc - yq * 0.8, st, 1.6 * yq); }
+      g.restore(); }
+    if (x1 - x0 > 22) { g.font = '700 10.5px system-ui, sans-serif'; const lb = String(i + 1), tw = g.measureText(lb).width; g.fillStyle = 'rgba(11,11,11,.75)'; g.fillRect(x0 + 3, y + 3, tw + 7, 14); g.fillStyle = '#fff'; g.fillText(lb, x0 + 6.5, y + 14); } });
   if (MP.sel != null && L.X[MP.sel]) { const x = L.X[MP.sel]; g.strokeStyle = '#c9a6ff'; g.lineWidth = 1.5; g.strokeRect(sx(x.Ts), 1, Math.max(2, sx(x.Te) - sx(x.Ts)), H - 2); }
   MOV.L = L; mDrawPos(); }
 function mDrawPos() { const cv = $('#mOv'), L = MOV.L; if (!cv || !L) return; const T = mPos(), ps = $('#mPos'); if (ps) ps.textContent = fmtT(T);
