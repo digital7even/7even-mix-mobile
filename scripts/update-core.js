@@ -16,7 +16,11 @@ const commit = execFileSync('git', ['-C', desk, 'rev-parse', 'HEAD'], { encoding
 const dst = path.join(__dirname, '..', 'core');
 fs.rmSync(dst, { recursive: true, force: true });
 fs.mkdirSync(dst, { recursive: true });
-const files = fs.readdirSync(src).filter(f => f.endsWith('.js')).sort();
-for (const f of files) fs.copyFileSync(path.join(src, f), path.join(dst, f));
+// alle .js-Dateien, auch in Unterordnern (z. B. vendor/)
+const files = [];
+(function walk(d, rel) { for (const f of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+  const r = rel ? rel + '/' + f.name : f.name;
+  if (f.isDirectory()) { fs.mkdirSync(path.join(dst, r), { recursive: true }); walk(path.join(d, f.name), r); }
+  else if (f.name.endsWith('.js')) { fs.copyFileSync(path.join(d, f.name), path.join(dst, r)); files.push(r); } } })(src, '');
 fs.writeFileSync(path.join(__dirname, '..', 'core.lock'), JSON.stringify({ repo: 'digital7even/7even-mix', commit, files }, null, 2) + '\n');
 console.log(`Kern übernommen: ${files.length} Dateien aus ${commit.slice(0, 7)}`);

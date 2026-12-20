@@ -1,8 +1,19 @@
 {
   "repo": "digital7even/7even-mix",
-  "commit": "40e18be8064694effceea73d1271e50cf1e1e4cb",
+  "commit": "4681705ce328100545c9ca01cda8162eb77d37fe",
   "files": [
+    "analysis.js",
+    "dsp.js",
+    "engine.js",
+    "layout.js",
+    "library.js",
     "model.js",
-    "util.js"
+    "order.js",
+    "podcast.js",
+    "store.js",
+    "tags.js",
+    "util.js",
+    "vendor/signalsmith-stretch.js",
+    "worklet.js"
   ]
 }
