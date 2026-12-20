@@ -262,8 +262,16 @@ function go(v) {
   try { history.replaceState(null, '', '#' + v); } catch { }
   edCheck();
 }
-// Android-Zurück-Taste: zur Startseite, dort App verlassen
-window.addEventListener('popstate', () => { });
+// Android-Zurück-Taste: offenes Fenster schließen, Auswahl beenden, sonst einen Schritt zurück; auf der Startseite die App nur in den Hintergrund legen
+const PREV = { tracks: 'start', grid: 'tracks', order: 'grid', mix: 'order' };
+function backKey() {
+  if (VD) { vdClose(false); return; }
+  const sh = [...document.querySelectorAll('.sheet-bg')].pop(); if (sh) { sh.remove(); if (ED.on) edRender(); return; }
+  if (SEL.size) { selEnd(); return; }
+  const p = PREV[S.view]; if (p) { if (S.view === 'mix') { mStop(); edLand(false); } go(p); return; }
+  const C = window.Capacitor, A = C && C.Plugins && C.Plugins.App; if (A && A.minimizeApp) A.minimizeApp();
+}
+{ const C = window.Capacitor, A = C && C.Plugins && C.Plugins.App; if (A && A.addListener) A.addListener('backButton', backKey); }
 
 /* ---------- Ansichten ---------- */
 function render() { if (S.view === 'start') renderStart(); else if (S.view === 'tracks') renderTracks(); else if (S.view === 'grid') renderGrid(); else if (S.view === 'order') renderOrder(); else if (S.view === 'mix') renderMix(); else renderSoon(); }
@@ -1446,7 +1454,7 @@ async function runQueue() {
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
   const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
   const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
-  window.__app = { S, queue, G, GD, OD, MP, ED, edPt: () => { const { L, G: g } = EG, x = L.X[ED.selT], pts = curMix().trans[ED.selT].lanes[ED.lane].A, X = t => (t - ED.x0) * ED.pps, d = ED.selT % 2, p = pts[1] || pts[0]; return { x: X(x.Ts) + p[0] * (X(x.Te) - X(x.Ts)), y: g.cy0[d] + (1 - p[1]) * (g.cy1[d] - g.cy0[d]) }; } }; // für Tests // für Tests
+  window.__app = { S, queue, G, GD, OD, MP, ED, backKey, edPt: () => { const { L, G: g } = EG, x = L.X[ED.selT], pts = curMix().trans[ED.selT].lanes[ED.lane].A, X = t => (t - ED.x0) * ED.pps, d = ED.selT % 2, p = pts[1] || pts[0]; return { x: X(x.Ts) + p[0] * (X(x.Te) - X(x.Ts)), y: g.cy0[d] + (1 - p[1]) * (g.cy1[d] - g.cy0[d]) }; } }; // für Tests // für Tests
 })();
 }
 </script>
