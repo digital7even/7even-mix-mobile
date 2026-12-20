@@ -4,8 +4,10 @@ Testversion für Android.
 - Tracks: Musik vom Handy hinzufügen, BPM, Beatgrid, Tonart und Lautheit werden automatisch erkannt
 - Neu: Playlists – beim Hinzufügen direkt eine Playlist wählen oder anlegen, jede Playlist hat ihren eigenen Mix
 - Neu: Beatgrid prüfen und korrigieren – Wellenform mit Raster, Linie gedrückt halten und ziehen, zwei Finger zum Zoomen, Vorhören, Tempo, Raster und Taktmarker anpassen
-- Neu: Reihenfolge – Tracks in den Mix übernehmen, automatisch, nach Tempo oder nach Tonart anordnen, am Griff umsortieren
+- Neu: Reihenfolge – alle Tracks der Playlist kommen von selbst in den Mix, automatisch, nach Tempo oder nach Tonart anordnen, am Griff umsortieren
 - Neu: Mix – abspielen, jeden Übergang anhören und anpassen (Länge, Vorlage, Ausstieg und Einstieg), als MP3 oder WAV exportieren und teilen
 - Neu: Mix-Editor im Querformat – Zeitleiste mit beiden Decks, Kurven je Spur mit dem Finger bearbeiten, Vorlagen, Länge, Start und Einstieg, Tempo-Wechsel, Echo-Out, Nachlauf, Feinabstimmung, Tempo fest oder folgend, Keylock, Rückgängig
+- Neu: Vocal-Drops im Mix-Editor
+- App läuft im Vollbild, Tracks im Mix-Bereich hinzufügen oder entfernen
 
 Installation: APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.
