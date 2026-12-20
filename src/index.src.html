@@ -785,7 +785,7 @@ function renderMix() {
     <div class="ttime"><span id="mPos">0:00</span><span>${m.items.length} Tracks · ${b0.toFixed(0)} → ${b1.toFixed(0)} BPM</span><span>${fmtT(L.total)}</span></div>
     <div class="tp"><button class="sk" data-sk="-1" aria-label="Voriger Übergang">${IC.prev}</button><button class="pl" id="mPlay" aria-label="Abspielen">${MP.on ? IC.pause : IC.play}</button><button class="sk" data-sk="1" aria-label="Nächster Übergang">${IC.next}</button></div>
     <div class="mstat" id="mStat">${esc(MP.stat)}</div>
-    <button class="btn" data-e2="land">⤾ Im Querformat bearbeiten – Kurven, Tempo, Effekte</button>
+    <button class="btn" data-e2="land"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 3.5h4.5a4 4 0 0 1 4 4"/><path d="M14.5 5.5l2 2 2-2"/></svg>Zum Querformat wechseln</button>
     <div class="h">Übergänge</div>
     ${L.X.map((x, k) => { const tr = m.trans[k], ta = L.T[k].t, tb = L.T[k + 1].t, p = allPresets().find(q => q.id === tr.preset);
       return `<div class="xcard" data-x="${k}"><div class="x1"><b>${k + 1} → ${k + 2}</b> · ${tr.bars} Takte · ${esc(p ? p.name : 'Eigener')} · bei ${fmtT(x.Ts)}</div>
