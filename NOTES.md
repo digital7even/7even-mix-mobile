@@ -6,5 +6,6 @@ Testversion für Android.
 - Neu: Beatgrid prüfen und korrigieren – Wellenform mit Raster, Linie gedrückt halten und ziehen, zwei Finger zum Zoomen, Vorhören, Tempo, Raster und Taktmarker anpassen
 - Neu: Reihenfolge – Tracks in den Mix übernehmen, automatisch, nach Tempo oder nach Tonart anordnen, am Griff umsortieren
 - Neu: Mix – abspielen, jeden Übergang anhören und anpassen (Länge, Vorlage, Ausstieg und Einstieg), als MP3 oder WAV exportieren und teilen
+- Neu: Mix-Editor im Querformat – Zeitleiste mit beiden Decks, Kurven je Spur mit dem Finger bearbeiten, Vorlagen, Länge, Start und Einstieg, Tempo-Wechsel, Echo-Out, Nachlauf, Feinabstimmung, Tempo fest oder folgend, Keylock, Rückgängig
 
 Installation: APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.
