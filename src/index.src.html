@@ -134,6 +134,15 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 .xcard .x3 { display: flex; gap: 8px } .xcard .x3 .btn { height: 38px; flex: 1; font-size: 14px }
 .xcard .warn { font-size: 12px; color: #ffb547 }
 .seg { display: flex; gap: 6px; flex-wrap: wrap } .seg button { flex: 1; min-width: 52px; height: 40px; border-radius: 12px; background: #262626; font-weight: 600 } .seg button.on { background: rgba(155, 44, 255, .35); color: #fff }
+.prow { display: flex; align-items: center; gap: 4px } .prow .radio { flex: 1; min-width: 0; text-align: left } .prow .radio .tt b { font-weight: 500 } .prow .radio .tt small { margin: 0; font-size: 12px }
+.prow .pm { width: 42px; height: 42px; border-radius: 12px; font-size: 20px; color: #aaa; flex: none; display: grid; place-items: center }
+.plsel > .lbl { flex: none }
+.row .ck { width: 24px; height: 24px; border-radius: 12px; border: 2px solid #555; flex: none } .row.sel .ck { border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/16px no-repeat, var(--grad) }
+.row.sel { background: rgba(155, 44, 255, .12) } .selm { padding-bottom: 120px }
+#selbar { position: fixed; left: 10px; right: 10px; bottom: calc(76px + var(--sb)); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px 8px; border-radius: 20px; background: #1d1d1d; border: 1px solid #333; box-shadow: 0 12px 30px rgba(0, 0, 0, .7) }
+#selbar .x { width: 40px; height: 40px; border-radius: 20px; font-size: 16px; color: #ccc; flex: none }
+#selbar .n { font-weight: 600; font-size: 14px; white-space: nowrap } #selbar .lnk { color: #c9a6ff; font-size: 13.5px; margin-right: auto; padding: 0 4px }
+#selbar .row2 { display: flex; gap: 8px; width: 100% } #selbar .btn { height: 44px; font-size: 14.5px } #selbar .btn.pri { flex: 1 } #selbar .btn:last-child { width: 52px; padding: 0 }
 .toast button { margin-left: 12px; color: #c9a6ff; font-weight: 600 }
 .toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
@@ -199,14 +208,14 @@ const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 $('#nav').innerHTML = VIEWS.map(v => `<button data-v="${v.k}"><i>${svg(v.ic)}</i>${v.n}</button>`).join('');
 $('#nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
 function go(v) {
-  if (v !== 'grid') gStop(); if (v !== 'mix') mStop();
+  if (v !== 'grid') gStop(); if (v !== 'mix') mStop(); if (v !== 'tracks') SEL.clear();
   S.view = v; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   const V = VIEWS.find(x => x.k === v);
   $('#ab').innerHTML = v === 'start' ? `<img class="lg" src="/*ICON*/" alt=""><h1 class="wm"><b>7even</b>MIX<span class="mob">MOBILE</span></h1>`
     : `<h1><span class="stp">Schritt ${V.step} von 4</span>${V.n}</h1>`;
   $('#fab').hidden = v !== 'tracks' && v !== 'order';
-  $('main').classList.toggle('fit', v === 'grid'); render(); $('main').scrollTop = 0;
+  $('main').classList.toggle('fit', v === 'grid'); render(); selBar(); $('main').scrollTop = 0;
   try { history.replaceState(null, '', '#' + v); } catch { }
 }
 // Android-Zurück-Taste: zur Startseite, dort App verlassen
@@ -242,14 +251,16 @@ function stTxt(t) {
 function renderTracks() {
   const el = $('#v-tracks'), ts = viewTracks();
   const q = queue.length ? `<div class="card qbox"><span class="spin"></span><div style="flex:1"><div>Analysiere … noch ${queue.length}</div><div class="bar"><i id="qbar" style="width:${Math.round((S.prog[queue[0]] || 0) * 100)}%"></i></div></div></div>` : '';
-  const chips = `<div class="chips" id="plChips"><button class="chip${S.pl ? '' : ' on'}" data-pl="">Alle Tracks<span class="n">${S.tracks.length}</span></button>${plists().map(f => `<button class="chip${S.pl === f.id ? ' on' : ''}" data-pl="${f.id}">${esc(f.name)}<span class="n">${S.tracks.filter(t => inF(t, f.id)).length}</span></button>`).join('')}<button class="chip add" data-pl="+">＋ Playlist</button></div>`;
-  el.innerHTML = `${chips}${q}` + (ts.length ? `<div class="list">${ts.map(t => {
+  const pf = curPl(), head = `<button class="plsel" id="tPl"><span class="ic">♫</span><div class="tt"><small>${pf ? 'Playlist' : 'Bibliothek'}</small><b>${pf ? esc(pf.name) : 'Alle Tracks'}</b></div><span class="lbl">${ts.length}</span><span class="ar">▾</span></button>`;
+  for (const id of [...SEL]) if (!ts.some(t => t.id === id)) SEL.delete(id);
+  el.innerHTML = `${head}${q}` + (ts.length ? `<div class="list${SEL.size ? ' selm' : ''}">${ts.map(t => {
     const st = stTxt(t);
-    return `<div class="row" data-id="${t.id}">${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}
+    return `<div class="row${SEL.has(t.id) ? ' sel' : ''}" data-id="${t.id}">${SEL.size ? '<span class="ck"></span>' : ''}${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}
       <div class="tt"><b>${esc(t.title || t.file)}</b><small${st ? ` class="st${t.status === 'Fehler' ? ' bad' : ''}" data-st="${t.id}"` : ''}>${st ? esc(st) : esc((t.artist || 'Unbekannt') + ' · ' + fmtT(t.dur))}</small></div>
       <div class="rt">${t.bpm ? t.bpm.toFixed(2) : '–'}<small>${t.bpm ? `<span class="key" style="background:${keyCol(t)}">${camS(t)}</span>` : ''}</small></div></div>`; }).join('')}</div>`
     : S.pl ? `<div class="empty"><b>Die Playlist ist noch leer</b>Tippe auf „＋ Tracks“ – neue Musik vom Handy oder Tracks aus deiner Bibliothek.</div>`
     : `<div class="empty"><b>Noch keine Tracks</b>Tippe auf „＋ Tracks“ und wähle Musik von deinem Handy.</div>`);
+  selBar();
 }
 
 
@@ -410,25 +421,54 @@ function gMenu(t) {
 addEventListener('resize', () => { OVC.key = ''; if (S.view === 'grid') drawGrid(); });
 
 /* ---------- Gedrückt halten: Menü für einen Track ---------- */
-let pressT = 0, pressId = null;
-$('#v-tracks').addEventListener('pointerdown', e => { const r = e.target.closest('.row'); if (!r) return; pressId = r.dataset.id; clearTimeout(pressT); pressT = setTimeout(() => { pressId = null; trackMenu(r.dataset.id); }, 550); });
-$('#v-tracks').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r || pressId !== r.dataset.id) return; pressId = null; clearTimeout(pressT);
+/* ---------- Tracks markieren: gedrückt halten startet die Auswahl ---------- */
+const SEL = new Set();
+let pressT = 0, pressId = null, pressY = 0;
+$('#v-tracks').addEventListener('pointerdown', e => { const r = e.target.closest('.row'); if (!r) return; pressId = r.dataset.id; pressY = e.clientY; clearTimeout(pressT);
+  pressT = setTimeout(() => { pressId = null; if (navigator.vibrate) try { navigator.vibrate(15); } catch { } SEL.add(r.dataset.id); renderTracks(); }, 550); });
+$('#v-tracks').addEventListener('pointermove', e => { if (Math.abs(e.clientY - pressY) > 10) clearTimeout(pressT); });
+$('#v-tracks').addEventListener('click', e => {
+  if (e.target.closest('#tPl')) return plPick();
+  const r = e.target.closest('.row'); if (!r) return;
+  if (SEL.size) { if (pressId !== r.dataset.id) return; pressId = null; SEL.has(r.dataset.id) ? SEL.delete(r.dataset.id) : SEL.add(r.dataset.id); renderTracks(); return; }
+  if (pressId !== r.dataset.id) return; pressId = null; clearTimeout(pressT);
   const t = trk(r.dataset.id); if (!t || !t.bpm || !t.wave) { toast('Track wird noch analysiert'); return; } gStop(); G.id = t.id; G.z0 = null; G.cue = null; go('grid'); });
-for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) $('#v-tracks').addEventListener(ev, () => clearTimeout(pressT), true);
-$('main').addEventListener('scroll', () => { clearTimeout(pressT); pressId = null; }, { passive: true });
-function trackMenu(id) {
-  const t = trk(id); if (!t) return; if (navigator.vibrate) try { navigator.vibrate(15); } catch { }
-  const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><div class="grab"></div><div class="lbl" style="padding:0 6px 6px">${esc(t.title || t.file)}</div>
-    ${plists().length ? '<button class="it" data-a="pl">Zu Playlist …</button>' : ''}${S.pl && inF(t, S.pl) ? `<button class="it" data-a="out">Aus „${esc(curPl().name)}“ entfernen</button>` : ''}
-    <button class="it" data-a="re">Neu analysieren</button><button class="it bad" data-a="del">Aus der Bibliothek löschen</button><button class="it" data-a="x">Abbrechen</button></div>`;
-  document.body.appendChild(bg);
-  bg.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
-    if (a.dataset.a === 're') { t.status = 'wartet'; enqueue([t.id]); }
-    if (a.dataset.a === 'out') { await removeFromFolder(t.id, S.pl); toast('Aus der Playlist entfernt'); }
-    if (a.dataset.a === 'pl') { const bs = sheet(`<div class="lbl" style="padding:0 6px 6px">${esc(t.title || t.file)} hinzufügen zu</div>${plists().map(f => `<button class="radio${inF(t, f.id) ? ' on' : ''}" data-f="${f.id}"><i></i>${esc(f.name)}<small>${inF(t, f.id) ? 'schon drin' : ''}</small></button>`).join('')}`);
-      bs.onclick = async ev => { if (ev.target === bs) return bs.remove(); const b = ev.target.closest('[data-f]'); if (!b) return; bs.remove(); if (!inF(t, b.dataset.f)) { await addToFolder([t.id], b.dataset.f); toast(`In „${fold(b.dataset.f).name}“`); } }; }
-    if (a.dataset.a === 'del') { const i = S.tracks.indexOf(t); if (i >= 0) S.tracks.splice(i, 1); const qi = queue.indexOf(t.id); if (qi > 0) queue.splice(qi, 1); await DB.del('tracks', t.id); await DB.del('blobs', t.id); for (const m of S.mixes) if (m.items.some(x => x.tid === t.id)) { m.items = m.items.filter(x => x.tid !== t.id); syncTrans(m); saveMixes(); } render(); toast('Track entfernt'); } };
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#v-tracks').addEventListener(ev, () => clearTimeout(pressT), true);
+$('main').addEventListener('scroll', () => { clearTimeout(pressT); }, { passive: true });
+function selEnd() { SEL.clear(); if (S.view === 'tracks') renderTracks(); else selBar(); }
+// Leiste über der Navigation: Anzahl, Kopieren in Playlist, weitere Aktionen
+function selBar() {
+  let b = $('#selbar'); const on = S.view === 'tracks' && SEL.size > 0; $('#fab').hidden = on || (S.view !== 'tracks' && S.view !== 'order');
+  if (!on) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'selbar'; document.body.appendChild(b); b.onclick = selAct; }
+  const all = viewTracks().length;
+  b.innerHTML = `<button class="x" data-s="end" aria-label="Auswahl beenden">✕</button><span class="n">${SEL.size} ausgewählt</span><button class="lnk" data-s="all">${SEL.size === all ? 'Keine' : 'Alle'}</button>
+    <div class="row2"><button class="btn pri" data-s="copy">Kopieren in Playlist</button><button class="btn" data-s="more" aria-label="Mehr">⋯</button></div>`;
+}
+async function selAct(e) {
+  const a = e.target.closest('[data-s]'); if (!a) return; const ids = [...SEL];
+  if (a.dataset.s === 'end') return selEnd();
+  if (a.dataset.s === 'all') { const ts = viewTracks(); if (SEL.size === ts.length) SEL.clear(); else ts.forEach(t => SEL.add(t.id)); return renderTracks(); }
+  if (a.dataset.s === 'copy') return copySheet(ids);
+  if (a.dataset.s === 'more') { const pf = curPl(), n = ids.length === 1 ? '1 Track' : ids.length + ' Tracks';
+    const bg = sheet(`<div class="lbl" style="padding:0 6px 6px">${n} ausgewählt</div>${pf ? `<button class="it" data-a="out">Aus „${esc(pf.name)}“ entfernen</button>` : ''}
+      <button class="it" data-a="re">Neu analysieren</button><button class="it bad" data-a="del">Aus der Bibliothek löschen</button><button class="it" data-a="x">Abbrechen</button>`);
+    bg.onclick = async ev => { const b = ev.target.closest('[data-a]'); if (ev.target !== bg && !b) return; bg.remove(); if (!b) return;
+      if (b.dataset.a === 'out') { for (const id of ids) await removeFromFolder(id, pf.id); selEnd(); toast(`${n} aus der Playlist entfernt`); }
+      if (b.dataset.a === 're') { ids.map(trk).forEach(t => { if (t) t.status = 'wartet'; }); enqueue(ids); selEnd(); }
+      if (b.dataset.a === 'del') { for (const id of ids) await delTrack(id); selEnd(); toast(`${n} gelöscht`); } }; }
+}
+async function delTrack(id) { const t = trk(id); if (!t) return; const i = S.tracks.indexOf(t); if (i >= 0) S.tracks.splice(i, 1); const qi = queue.indexOf(id); if (qi > 0) queue.splice(qi, 1);
+  await DB.del('tracks', id); await DB.del('blobs', id); for (const m of S.mixes) if (m.items.some(x => x.tid === id)) { m.items = m.items.filter(x => x.tid !== id); syncTrans(m); saveMixes(); } }
+// Markierte Tracks in eine (neue) Playlist kopieren – sie bleiben dabei, wo sie sind
+function copySheet(ids) {
+  const n = ids.length === 1 ? '1 Track' : ids.length + ' Tracks', pls = plists().filter(f => f.id !== S.pl);
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">${n} kopieren in</b>
+    <button class="it" data-a="new" style="color:#c9a6ff">＋ Neue Playlist …</button>
+    ${pls.map(f => { const have = ids.filter(id => inF(trk(id), f.id)).length; return `<button class="radio" data-f="${f.id}"><i></i>${esc(f.name)}<small>${have ? (have === ids.length ? 'schon drin' : have + ' schon drin') : S.tracks.filter(t => inF(t, f.id)).length + ' Tracks'}</small></button>`; }).join('')}`);
+  const done = async f => { await addToFolder(ids, f.id); SEL.clear(); render(); selBar(); toast(`${n} in „${f.name}“ kopiert`); };
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-f]'); if (b) { bg.remove(); return done(fold(b.dataset.f)); }
+    if (e.target.closest('[data-a=new]')) { bg.remove(); nameSheet('Neue Playlist', `${n} werden hineinkopiert.`, 'Anlegen und kopieren', async nm => done(await newPlaylist(nm))); } };
 }
 
 /* ---------- Schritt 3: Reihenfolge ---------- */
@@ -503,12 +543,14 @@ function orderMenu(i) {
     if (a.dataset.a === 'rm') { if (m.pl) { removeFromFolder(t.id, m.pl); toast('Aus der Playlist entfernt'); } else mixEdit(mm => { mm.items.splice(i, 1); }, 'Aus dem Mix entfernt'); } };
 }
 function plPick() {
-  const bg = sheet(`<b style="font:600 17px P;padding:0 6px 4px">Welcher Mix?</b>
-    <button class="radio${S.pl ? '' : ' on'}" data-r=""><i></i>Alle Tracks (freier Mix)<small>${S.tracks.length} Tracks</small></button>
-    ${plists().map(f => `<button class="radio${S.pl === f.id ? ' on' : ''}" data-r="${f.id}"><i></i>${esc(f.name)}<small>${S.tracks.filter(t => inF(t, f.id)).length} Tracks</small></button>`).join('')}
+  const row = (id, name, sub, n) => `<div class="prow"><button class="radio${(S.pl || '') === id ? ' on' : ''}" data-r="${id}"><i></i><span class="tt"><b>${esc(name)}</b><small>${sub}</small></span><small>${n}</small></button>${id ? `<button class="pm" data-m="${id}" aria-label="Playlist verwalten">⋯</button>` : '<span class="pm"></span>'}</div>`;
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px 4px">Playlist wählen</b>
+    ${row('', 'Alle Tracks', 'deine ganze Bibliothek', S.tracks.length)}
+    ${plists().map(f => { const m = S.mixes.find(x => x.pl === f.id); return row(f.id, f.name, m && m.items.length ? 'Mix mit ' + m.items.length + ' Tracks' : 'Playlist', S.tracks.filter(t => inF(t, f.id)).length); }).join('')}
     <button class="it" data-a="new" style="color:#c9a6ff">＋ Neue Playlist …</button>`);
-  bg.onclick = e => { if (e.target === bg) return bg.remove(); const r = e.target.closest('[data-r]'); if (r) { bg.remove(); setPl(r.dataset.r || null); return; }
-    if (e.target.closest('[data-a=new]')) { bg.remove(); nameSheet('Neue Playlist', '', 'Anlegen und Musik wählen', async n => { const f = await newPlaylist(n); setPl(f.id); go('tracks'); IMP.pl = f.id; $('#file').click(); }); } };
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const mm = e.target.closest('[data-m]'); if (mm) { bg.remove(); return plMenu(mm.dataset.m); }
+    const r = e.target.closest('[data-r]'); if (r) { bg.remove(); setPl(r.dataset.r || null); return; }
+    if (e.target.closest('[data-a=new]')) { bg.remove(); nameSheet('Neue Playlist', '', 'Anlegen', async n => { const f = await newPlaylist(n); setPl(f.id); toast(`Playlist „${f.name}“ angelegt`); }); } };
 }
 // Tracks zum Mix hinzufügen: Auswahl aus der Bibliothek
 function pickTracks() {
@@ -583,12 +625,6 @@ async function addToFolder(ids, fid) { for (const id of ids) { const t = trk(id)
 async function removeFromFolder(id, fid) { const t = trk(id); if (!t) return; t.folders = (t.folders || []).filter(x => x !== fid); await DB.put('tracks', t);
   for (const m of S.mixes) if (m.pl === fid && m.items.some(x => x.tid === id)) { m.items = m.items.filter(x => x.tid !== id); syncTrans(m); saveMixes(); } render(); }
 // Playlist-Chips: antippen = filtern, gedrückt halten = umbenennen/löschen
-let plT = 0, plHeld = false;
-$('#v-tracks').addEventListener('pointerdown', e => { const c = e.target.closest('[data-pl]'); if (!c || !c.dataset.pl || c.dataset.pl === '+') return; plHeld = false; clearTimeout(plT); plT = setTimeout(() => { plHeld = true; plMenu(c.dataset.pl); }, 550); });
-for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#v-tracks').addEventListener(ev, () => clearTimeout(plT), true);
-$('#v-tracks').addEventListener('click', e => { const c = e.target.closest('[data-pl]'); if (!c) return; if (plHeld) { plHeld = false; return; }
-  if (c.dataset.pl === '+') return nameSheet('Neue Playlist', '', 'Anlegen', async n => { const f = await newPlaylist(n); setPl(f.id); toast(`Playlist „${f.name}“ angelegt`); });
-  setPl(c.dataset.pl || null); });
 function plMenu(fid) {
   const f = fold(fid); if (!f) return; if (navigator.vibrate) try { navigator.vibrate(15); } catch { }
   const bg = sheet(`<div class="lbl" style="padding:0 6px 6px">Playlist „${esc(f.name)}“</div><button class="it" data-a="ren">Umbenennen</button><button class="it bad" data-a="del">Playlist löschen</button><button class="it" data-a="x">Abbrechen</button>`);
