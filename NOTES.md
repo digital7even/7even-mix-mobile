@@ -9,7 +9,7 @@ Testversion für Android.
 - Neu: Mix-Editor im Querformat – Zeitleiste mit beiden Decks, Kurven je Spur mit dem Finger bearbeiten, Vorlagen, Länge, Start und Einstieg, Tempo-Wechsel, Echo-Out, Nachlauf, Feinabstimmung, Tempo fest oder folgend, Keylock, Rückgängig
 - Neu: Vocal-Drops im Mix-Editor, kopieren, einfügen, Vorlagen
 - Neu: Punkte kopieren und einfügen, eigene Übergangs-Vorlagen, Automix, Mix-Einstellungen, Bereich rendern, Master-Pegel, MP3 256, Tracklist
-- Neu: Suche und Sortieren, Track-Infos mit Bewertung, Kommentar und Gain, Flex-Marker im Beatgrid, Einstellungen für BPM-Bereich und Ziel-Lautheit
+- Neu: Suche und Sortieren, Track-Infos mit Bewertung, Kommentar und Gain, Flex-Grid mit Flex In / Flex Out und Markern im Beatgrid, Einstellungen für BPM-Bereich und Ziel-Lautheit
 - App läuft im Vollbild, Tracks im Mix-Bereich hinzufügen oder entfernen
 
 Installation: APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.

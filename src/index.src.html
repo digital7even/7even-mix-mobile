@@ -32,7 +32,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .wv { display: block; width: 100%; border-radius: 10px; background: #0b0b0b; touch-action: none }
 .zwrap { position: relative; flex: 1; min-height: 110px }
 .zwrap #gZm { position: absolute; inset: 0; height: 100% }
-main.fit { display: flex; flex-direction: column; padding-bottom: 12px }
+main.fit { display: flex; flex-direction: column; padding-bottom: 12px } main.fit .foot { display: none }
 main.fit #v-grid.on { flex: 1; min-height: 520px; gap: 10px }
 .zwrap .hold { position: absolute; top: 8px; right: 8px; padding: 5px 9px; border-radius: 9px; background: #ff2e93; font: 600 12px P; pointer-events: none }
 .zwrap .tip { position: absolute; left: 8px; bottom: 8px; padding: 5px 9px; border-radius: 9px; background: rgba(18, 18, 18, .9); border: 1px solid #333; font-size: 11.5px; color: #ccc; pointer-events: none; transition: opacity .4s }
@@ -150,6 +150,9 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-serif; resize: none } .tla { font: 12.5px/1.45 ui-monospace, monospace !important; white-space: pre; overflow: auto; max-height: 40vh }
 .pdel { margin-left: 8px; color: #ff8a8a; font-size: 12px }
 .gmk { display: flex; gap: 6px; flex-wrap: wrap; align-items: center } .gmk button { height: 30px; padding: 0 10px; border-radius: 9px; background: rgba(255, 181, 71, .16); color: #ffcf85; font-size: 12.5px }
+.fxbox { display: flex; flex-direction: column; gap: 6px; background: var(--p1); border: 1px solid #4a3a1c; border-radius: 14px; padding: 8px 10px } .fxh { display: flex; align-items: center; justify-content: space-between } .fxh b { color: #ffcf85; font-size: 13px } .fxh .chip { height: 30px; font-size: 12px }
+.fxl { display: flex; flex-direction: column; gap: 4px } .fxc { display: flex; align-items: stretch; border-radius: 9px; background: rgba(255, 181, 71, .12); overflow: hidden } .fxc button { padding: 6px 9px; font-size: 12.5px; color: #ffd9a0; text-align: left } .fxc button:first-child { flex: 1 } .fxc .fxb { font-weight: 700; color: #fff; background: rgba(255, 181, 71, .2) } .fxc .fxx { color: #ff9a9a } .fxp { background: rgba(255, 181, 71, .25) }
+.fxbox .row2b { display: flex; gap: 6px } .fxbox .btn { flex: 1; height: 38px } .fxbox .btn:disabled { opacity: .4 }
 /* Editor im Querformat */
 body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important }
 #med:empty { display: none }
@@ -371,7 +374,7 @@ function renderGrid() {
     <div class="zwrap"><canvas class="wv" id="gZm"></canvas>${G.tip ? '' : '<div class="tip" id="gTip">Wischen · 2 Finger: Zoom · Linie 1,5 s halten</div>'}</div>
     <div class="zrow"><div class="step"><button class="sb" data-gz="2">−</button><span class="lbl" style="min-width:62px;text-align:center" id="gSpan">${G.span / 4} Takte</span><button class="sb" data-gz="0.5">＋</button></div>
       <button class="chip" id="gFrom">Ab Taktmarker ▶</button></div>
-    ${t.gm ? `<div class="gmk"><span class="lbl">Flex-Marker:</span>${t.gm.map(mk => `<button data-gmx="${mk.b}">Takt ${Math.floor(mk.b / 4) + 1}${mk.b % 4 ? '.' + (mk.b % 4 + 1) : ''} ✕</button>`).join('')}</div>` : G.flex ? '<div class="note">Flex-Marker an: Linie 1,5 s halten und ziehen setzt einen Marker.</div>' : ''}
+    ${flexRow(t)}
     <div class="card ctl">
       <div class="kv"><span class="lbl">Tempo</span><div class="step"><button class="sb" data-ib="-0.01">−0,01</button><span class="val">${t.bpm.toFixed(2)}</span><button class="sb" data-ib="0.01">+0,01</button></div></div>
       <div class="sub"><button class="sb sm" data-ib="half">÷2</button><button class="sb sm" data-ib="dbl">×2</button><button class="sb sm" data-ib="round">runden</button></div>
@@ -420,13 +423,16 @@ function drawGrid() {
     const step = span / (W * (devicePixelRatio || 1)), za = Math.round(z0 / step) * step;
     drawWave(g, t, 0, W, H / 2, H / 2 - 6, px => za + px / W * span);
     if (G.cue != null) { const x = (G.cue - z0) / span * W; g.fillStyle = 'rgba(46,230,214,.6)'; g.fillRect(x - 1, 0, 2, H); }
-    const mk = new Set((t.gm || []).map(m => m.b));
+    const bpx = W / (span * gr.bpmAt(gr.bAt(z0)) / 60), lblEvery = [1, 2, 4, 8, 16].find(n => n * 4 * bpx > 34) || 32;
+    const mk = visMarks(t), fo = new Set((t.gm || []).filter(q => q.fo).map(q => q.b));
+    for (const q of t.fx || []) { const a = (q.i - z0) / span * W, b = (q.o - z0) / span * W; if (b < 0 || a > W) continue; g.fillStyle = 'rgba(255,181,71,.13)'; g.fillRect(a, 0, b - a, H); g.fillStyle = '#ffb547'; g.font = '700 11px system-ui, sans-serif'; g.fillText('Flex', a + 4, H - 8); }
+    if (FXIN && FXIN.id === t.id) { const x = (FXIN.T - z0) / span * W; if (x >= -2 && x <= W + 2) { g.fillStyle = '#ffb547'; for (let y = 0; y < H; y += 8) g.fillRect(x - 1, y, 2, 4); g.font = '700 11px system-ui, sans-serif'; g.fillText('Flex In', x + 4, H - 8); } }
     for (const top of [false, true]) for (let k = Math.ceil(gr.bAt(z0)) - 1; gr.bt(k) < z0 + span; k++) {
-      const db = ((k % 4) + 4) % 4 === 0, m = mk.has(k); if (!!(db || m) !== top) continue; let x = (gr.bt(k) - z0) / span * W; if (x < -3 || gr.bt(k) < -0.003) continue; if (top) x = Math.max(1, x);
+      const db = ((k % 4) + 4) % 4 === 0, m = mk.has(k); if (!!(db || m) !== top) continue; if (!db && !m && bpx < 7) continue; if (db && !m && bpx * 4 < 7 && ((k / 4) % 4)) continue; let x = (gr.bt(k) - z0) / span * W; if (x < -3 || gr.bt(k) < -0.003) continue; if (top) x = Math.max(1, x);
       g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - (top ? 2 : 1.5), 0, top ? 4 : 3, H);
       g.fillStyle = m ? '#ffb547' : db ? '#ff2e93' : 'rgba(255,255,255,.9)'; g.fillRect(x - (top ? 1 : .5), 0, top ? 2 : 1, H);
       if (GD.grab === k) { g.fillStyle = 'rgba(255,46,147,.35)'; g.fillRect(x - 7, 0, 14, H); g.fillStyle = '#fff'; g.fillRect(x - 1.5, 0, 3, H); }
-      if (db) { g.fillStyle = '#ff2e93'; g.font = '600 12px system-ui, sans-serif'; g.fillText(String(Math.floor(k / 4) + 1), x + 4, 14); }
+      if (db && (fo.has(k) || ((k / 4) % lblEvery) === 0)) { g.fillStyle = '#ff2e93'; g.font = '600 12px system-ui, sans-serif'; g.fillText(String(Math.floor(k / 4) + 1) + (fo.has(k) ? ' · Flex Out' : ''), x + 4, 14); }
     }
     if (pos != null) { const x = (pos - z0) / span * W; if (x >= 0 && x <= W) { g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, H); } }
     if (GD.lbl) { g.fillStyle = GD.grab != null ? '#ff2e93' : 'rgba(14,14,14,.88)'; g.fillRect(8, 8, 150, 22); g.fillStyle = '#fff'; g.font = '600 12px system-ui, sans-serif'; g.fillText(GD.lbl, 14, 23); } }
@@ -451,8 +457,10 @@ function gPointer(e) {
     if (GD.pinch && GD.pts.size === 2) { const [a, b] = [...GD.pts.values()], f = GD.pinch.d / (Math.abs(a - b) || 1); G.span = Math.max(4, Math.min(256, Math.round(GD.pinch.span * f))); const sp = G.span * 60 / t.bpm; G.z0 = GD.pinch.c - sp / 2; $('#gSpan').textContent = (G.span / 4) + ' Takte'; drawGrid(); return; }
     GD.last = x; if (!GD.start) return; const dx = x - GD.start.x; if (GD.grab == null && Math.abs(dx) > 8) { GD.start.moved = true; clearTimeout(GD.hold); } else if (GD.grab != null && Math.abs(dx) > 1) GD.start.moved = true; if (!GD.start.moved) return;
     const dt = dx / GD.geo.W * GD.geo.span;
-    if (GD.grab != null && (t.gm || G.flex)) { if (!GD.start.gm0) { GD.start.gm0 = t.gm ? JSON.parse(JSON.stringify(t.gm)) : null; GD.start.bt = gr0(t).bt(GD.grab); } t.gm = GD.start.gm0 ? JSON.parse(JSON.stringify(GD.start.gm0)) : null; t.t0 = GD.start.t0; setMarker(t, GD.grab, GD.start.bt + dt); GD.lbl = `Marker Takt ${Math.floor(GD.grab / 4) + 1} ${dt >= 0 ? '+' : '−'}${Math.abs(Math.round(dt * 1000))} ms`; }
-    else if (GD.grab != null) { t.t0 = GD.start.t0 + dt; GD.lbl = `Raster ${dt >= 0 ? '+' : '−'}${Math.abs(Math.round(dt * 1000))} ms`; }
+    if (GD.grab != null && !(G.flex && !t.fx)) { if (!GD.start.w) GD.start.w = { gm0: t.gm ? JSON.parse(JSON.stringify(t.gm)) : null, fx0: t.fx ? t.fx.map(q => ({ ...q })) : null };
+      t.t0 = GD.start.t0 + dt; if (GD.start.w.fx0) { t.fx = GD.start.w.fx0.map(q => ({ i: q.i + dt, o: q.o + dt, bpm: q.bpm })); fxBuild(t); } else if (GD.start.w.gm0) t.gm = GD.start.w.gm0.map(mk => ({ ...mk, t: mk.t + dt }));
+      GD.lbl = `Raster ${dt >= 0 ? '+' : '−'}${Math.abs(Math.round(dt * 1000))} ms`; }
+    else if (GD.grab != null) { if (!GD.start.gm0) { GD.start.gm0 = t.gm ? JSON.parse(JSON.stringify(t.gm)) : null; GD.start.bt = gr0(t).bt(GD.grab); } t.gm = GD.start.gm0 ? JSON.parse(JSON.stringify(GD.start.gm0)) : null; t.t0 = GD.start.t0; setMarker(t, GD.grab, GD.start.bt + dt); GD.lbl = `Marker Takt ${Math.floor(GD.grab / 4) + 1} ${dt >= 0 ? '+' : '−'}${Math.abs(Math.round(dt * 1000))} ms`; }
     else G.z0 = GD.start.z0 - dt;
     drawGrid(); return;
   }
@@ -474,7 +482,7 @@ document.addEventListener('pointerdown', e => { if (e.target.closest('#gHead') &
 document.addEventListener('pointerup', e => { if (!SW) return; const dx = e.clientX - SW.x, dy = e.clientY - SW.y; SW = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) gStep(dx < 0 ? 1 : -1); });
 function gStep(d) { const l = gList(), i = l.findIndex(x => x.id === G.id); if (!l.length) return; const n = l[(i + d + l.length) % l.length]; gPick(n.id); }
 function gPick(id) { gStop(); G.id = id; G.z0 = null; G.cue = null; OVC.key = ''; renderGrid(); }
-async function gSave(t) { await DB.put('tracks', t); renderGrid(); }
+async function gSave(t) { if (t.fx) fxBuild(t); await DB.put('tracks', t); renderGrid(); }
 // Vorhören
 async function gSrc(t) { const a = $('#aud'); if (G.urlId === t.id) return a; if (G.url) URL.revokeObjectURL(G.url); const rec = await DB.get('blobs', t.id); if (!rec) throw new Error('Audiodatei fehlt'); G.url = URL.createObjectURL(rec.data); G.urlId = t.id; a.src = G.url; a.dataset.t = t.id; return a; }
 function gStop() { const a = $('#aud'); try { a.pause(); } catch { } }
@@ -490,13 +498,96 @@ $('#v-grid').addEventListener('click', async e => {
   if (d.ib) { let v = t.bpm; v = d.ib === 'half' ? v / 2 : d.ib === 'dbl' ? v * 2 : d.ib === 'round' ? Math.round(v) : v + +d.ib;
     if (t.parts && (d.ib === 'half' || d.ib === 'dbl')) t.parts = normParts(t.parts.map(p => ({ ...p, b: Math.round(p.b * (d.ib === 'half' ? 0.5 : 2) / 4) * 4 })));
     t.bpm = Math.round(clamp(v, 40, 250) * 1000) / 1000; return gSave(t); }
-  if (d.ig) { const P = 60 / t.bpm; if (t.gm) t.gm.forEach(mk => mk.t += +d.ig); else t.t0 = ((t.t0 + +d.ig) % (4 * P) + 4 * P) % (4 * P); return gSave(t); }
-  if (d.id) { const P = 60 / t.bpm; if (t.gm) t.gm.forEach(mk => mk.b -= +d.id); else t.t0 = ((t.t0 + +d.id * P) % (4 * P) + 4 * P) % (4 * P); return gSave(t); }
+  if (d.ig) { const P = 60 / t.bpm; if (t.fx) { t.t0 += +d.ig; t.fx.forEach(q => { q.i += +d.ig; q.o += +d.ig; }); } else if (t.gm) t.gm.forEach(mk => mk.t += +d.ig); else t.t0 = ((t.t0 + +d.ig) % (4 * P) + 4 * P) % (4 * P); return gSave(t); }
+  if (d.id) { const P = 60 / t.bpm; if (t.fx) t.t0 += +d.id * P; else if (t.gm) t.gm.forEach(mk => mk.b -= +d.id); else t.t0 = ((t.t0 + +d.id * P) % (4 * P) + 4 * P) % (4 * P); return gSave(t); }
   if (b.id === 'gOk') { t.gridOk = true; await DB.put('tracks', t); const l = gList(), i = l.indexOf(t), rest = l.slice(i + 1).concat(l.slice(0, i)), nx = rest.find(x => !x.gridOk && gridUnsure(x)) || rest.find(x => !x.gridOk);
     if (nx) { toast('Gespeichert – weiter mit „' + (nx.title || nx.file) + '“'); gPick(nx.id); } else { toast('Alle Beatgrids geprüft'); renderGrid(); } return; }
   if (b.id === 'gMore') return gMenu(t);
   if (d.gmx != null) { removeMarker(t, +d.gmx); return gSave(t); }
+  if (d.fxset) return fxSet(t, d.fxset === 'in');
+  if (d.fxoff) { removeAllMarkers(t); toast('Festes Grid mit dem Grundtempo'); return gSave(t); }
+  if (d.fxdel != null) { if (d.fxdel === 'p') { FXIN = null; return renderGrid(); } t.fx.splice(+d.fxdel, 1); if (!t.fx.length) { t.fx = null; t.gm = null; } toast('Flex-Bereich entfernt'); return gSave(t); }
+  if (d.fxgo) { const T = +d.fxgo; G.cue = T; G.z0 = T - G.span * 60 / t.bpm * 0.4; const a = $('#aud'); if (a.dataset.t === t.id) a.currentTime = T; return drawGrid(); }
+  if (d.fxbpm != null) { const k = +d.fxbpm; return nameSheet('Tempo nach Flex ' + (k + 1), 'Falls falsch erkannt: Tempo dieses Abschnitts in BPM', 'Übernehmen', v => { const n = parseFloat(String(v).replace(',', '.')); if (!(n >= 60 && n <= 250)) return toast('Bitte ein Tempo zwischen 60 und 250'); t.fx[k].bpm = Math.round(n * 100) / 100; gSave(t); }, String(t.fx[k].bpm)); }
 });
+// Flex-Grid-Leiste unter dem Zoom: Flex In / Flex Out an der Vorhörposition, Bereiche, erkannte Tempowechsel
+const fxBpm = v => (Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v.toFixed(1));
+function flexRow(t) {
+  if (!G.flexUi && !t.gm && !t.fx) return '';
+  const tk = b => Math.floor(b / 4) + 1, ch = [], pend = FXIN && FXIN.id === t.id;
+  if (t.fx || pend) { const gmO = t.gm ? t.gm.filter(q => q.fo) : [];
+    (t.fx || []).forEach((q, k) => { const mo = gmO[k]; ch.push(`<span class="fxc"><button data-fxgo="${q.i.toFixed(3)}">Flex ${k + 1}: ${fmtT(q.i)} → ${fmtT(q.o)}${mo ? ` (Takt ${tk(mo.b)})` : ''} · danach</button><button class="fxb" data-fxbpm="${k}">${fxBpm(q.bpm)} BPM</button><button class="fxx" data-fxdel="${k}">✕</button></span>`); });
+    if (pend) ch.push(`<span class="fxc fxp"><button data-fxgo="${FXIN.T.toFixed(3)}">Flex In bei ${fmtT(FXIN.T)} – jetzt Flex Out setzen</button><button class="fxx" data-fxdel="p">✕</button></span>`); }
+  else if (t.gm) { const fi = flexInfo(t);
+    if (fi) { fi.regs.forEach(r => { ch.push(`<span class="fxc"><button data-fxgo="${r.t0.toFixed(3)}">${fxBpm(fi.base)} → ${fxBpm(r.bpm)} BPM · ${fmtT(r.t0)} (Takt ${tk(r.b0)})</button></span>`); if (r.t1 < t.dur - 2) ch.push(`<span class="fxc"><button data-fxgo="${r.t1.toFixed(3)}">zurück auf ${fxBpm(fi.base)} · ${fmtT(r.t1)}</button></span>`); });
+      fi.shifts.forEach(x => ch.push(`<span class="fxc"><button data-fxgo="${x.t.toFixed(3)}">Versatz ${x.ms > 0 ? '+' : ''}${x.ms} ms · Takt ${tk(x.b)}</button></span>`)); }
+    if (!ch.length) t.gm.forEach(q => { if (!q.c) ch.push(`<span class="fxc"><button data-fxgo="${q.t.toFixed(3)}">Marker Takt ${tk(q.b)}</button><button class="fxx" data-gmx="${q.b}">✕</button></span>`); }); }
+  const head = t.fx || pend ? 'Flex-Grid (von Hand)' : t.gm ? (flexInfo(t) && flexInfo(t).auto ? 'Flex-Grid erkannt' : 'Flex-Grid (angepasst)') : 'Flex-Grid';
+  return `<div class="fxbox"><div class="fxh"><b>${head}</b>${t.gm || t.fx ? '<button class="chip" data-fxoff="1">Festes Grid</button>' : ''}</div>
+    <div class="fxl">${ch.join('')}</div>
+    <div class="row2b"><button class="btn" data-fxset="in">Flex In</button><button class="btn" data-fxset="out" ${pend ? '' : 'disabled'}>Flex Out</button></div>
+    <div class="lbl">${pend ? 'Jetzt auf die erste Kick des neuen Abschnitts tippen → „Flex Out“.' : 'Auf die Stelle tippen, ab der überbrückt wird → „Flex In“. Dann auf die erste Kick danach tippen → „Flex Out“.'}</div></div>`;
+}
+let FXIN = null;
+function fxBuild(t) {
+  const fx = (t.fx || []).slice().sort((x, y) => x.i - y.i); if (!fx.length) { t.fx = null; return; } t.fx = fx;
+  let cur = { b: 0, t: t.t0, P: 60 / t.bpm }; const gm = [{ b: 0, t: t.t0, c: 1 }];
+  for (const q of fx) {
+    const bIn = cur.b + Math.max(1, Math.round((q.i - cur.t) / cur.P)), tIn = cur.t + (bIn - cur.b) * cur.P, Pk = 60 / q.bpm;
+    let bOut = Math.round((bIn + (q.o - tIn) / ((cur.P + Pk) / 2)) / 4) * 4; if (bOut <= bIn) bOut = Math.ceil((bIn + 1) / 4) * 4;
+    const h = bOut - bIn, gmI = { b: bIn, t: tIn, fi: 1 }; if (gm[gm.length - 1].b === bIn) gm[gm.length - 1] = gmI; else gm.push(gmI);
+    const pts = []; let ok = true, last = tIn;
+    for (let k = 1; k < h; k++) { const u = k / h, u2 = u * u, u3 = u2 * u; const x = (2 * u3 - 3 * u2 + 1) * tIn + (u3 - 2 * u2 + u) * h * cur.P + (-2 * u3 + 3 * u2) * q.o + (u3 - u2) * h * Pk; if (x - last < 0.4 * Math.min(cur.P, Pk)) ok = false; pts.push(x); last = x; }
+    if (q.o - last < 0.4 * Math.min(cur.P, Pk)) ok = false;
+    pts.forEach((x, k) => gm.push({ b: bIn + k + 1, t: ok ? x : tIn + (k + 1) * (q.o - tIn) / h, c: 1 }));
+    gm.push({ b: bOut, t: q.o, fo: 1 }); cur = { b: bOut, t: q.o, P: Pk };
+  }
+  const bEnd = cur.b + Math.max(4, Math.ceil((t.dur - cur.t) / cur.P)); gm.push({ b: bEnd, t: cur.t + (bEnd - cur.b) * cur.P, c: 1 });
+  t.gm = gm.map(m => Object.assign(m, { t: Math.round(m.t * 100000) / 100000 }));
+}
+function fxTempo(t, a, b, bpmRef) {
+  const W = t.wave; if (!W || !W.hq || !W.hp || !W.lo) return null; if (b - a < 6) return null;
+  const mk = (arr, d, r0, r1) => { const i0 = Math.max(d, Math.floor(r0) - 20), i1 = Math.min(arr.length - 1, Math.ceil(r1) + 20), o = new Float32Array(i1 - i0 + 1); for (let i = i0; i <= i1; i++) o[i - i0] = Math.max(0, arr[i] - arr[i - d]); return { o, i0 }; };
+  const hitF = (od, rate, k0, k1) => x => { const c = Math.round(x * rate) - od.i0; let m = 0; for (let k = c + k0; k <= c + k1; k++) if (k >= 0 && k < od.o.length && od.o[k] > m) m = od.o[k]; return m; };
+  const F = [hitF(mk(W.lo, 1, a * W.fr, b * W.fr), W.fr, -1, 5), hitF(mk(W.hq, 3, a * W.hr, b * W.hr), W.hr, -4, 4), hitF(mk(W.hp, 3, a * W.hr, b * W.hr), W.hr, -4, 4)];
+  const sc = (f, T) => { const P = 60 / T; let best = 0; for (let d = -0.015; d <= 0.0151; d += 0.003) { let s2 = 0, n = 0; for (let x = a + d; x <= b; x += P, n++) s2 += f(x); if (n && s2 / n > best) best = s2 / n; } return best; };
+  const Ts = []; for (let T = bpmRef * 0.85; T <= bpmRef * 1.15; T += 0.05) Ts.push(Math.round(T * 100) / 100);
+  const z = new Float64Array(Ts.length);
+  for (const f2 of F) { const v = Ts.map(T => sc(f2, T)), m = v.reduce((x, y) => x + y, 0) / v.length, sd = Math.sqrt(v.reduce((x, y) => x + (y - m) ** 2, 0) / v.length) || 1; v.forEach((x, i) => { z[i] += (x - m) / sd; }); }
+  const zAt = T => { let bi = 0; for (let i = 1; i < Ts.length; i++) if (Math.abs(Ts[i] - T) < Math.abs(Ts[bi] - T)) bi = i; return Math.abs(Ts[bi] - T) < 0.03 ? z[bi] : -1e9; };
+  let bi = 0; for (let i = 1; i < Ts.length; i++) if (z[i] > z[bi]) bi = i; const best = Ts[bi], zb = z[bi];
+  const keep = [t.bpm, bpmRef].map(T => ({ T, z: zAt(T) })).sort((x, y) => y.z - x.z)[0];
+  if (keep.z >= zb - 4.5) return keep.T; if (Math.abs(best / bpmRef - 1) > 0.08 && zb < 9) return keep.T;
+  const r = Math.round(best); if (zAt(r) >= zb - 3) return r; return best;
+}
+function fxSet(t, isIn) {
+  if (G.cue == null) return toast(isIn ? 'Erst im Zoom auf die Stelle tippen, ab der überbrückt werden soll' : 'Erst im Zoom genau auf die erste Kick des neuen Abschnitts tippen');
+  const T = G.cue, list = t.fx || [];
+  if (list.some(q => T > q.i - 0.05 && T < q.o + 0.05)) return toast('Hier liegt schon ein Flex-Bereich');
+  if (isIn) { FXIN = { id: t.id, T }; toast('Flex In gesetzt – jetzt auf die erste Kick danach tippen und „Flex Out“'); return renderGrid(); }
+  if (!FXIN || FXIN.id !== t.id) return toast('Zuerst Flex In setzen');
+  if (T <= FXIN.T + 0.3) return toast('Flex Out muss hinter Flex In liegen');
+  if (list.some(q => q.i > FXIN.T && q.i < T)) return toast('Dazwischen liegt schon ein Flex-Bereich');
+  let auto = false; if (!t.fx) { if (t.gm) { const g0 = gridOf(t, 1); t.t0 = g0.bt(0); t.gm = null; auto = true; } t.fx = []; }
+  const nx = t.fx.filter(q => q.i > T).sort((x, y) => x.i - y.i)[0], end = Math.min(nx ? nx.i : t.dur, T + 32);
+  const ref = gridOf(t, 1).bpmAt(gridOf(t, 1).bAt(FXIN.T)), bpm = fxTempo(t, T, end, ref) || ref;
+  t.fx.push({ i: FXIN.T, o: T, bpm }); FXIN = null; fxBuild(t);
+  const fo = t.gm.find(m => m.fo && Math.abs(m.t - T) < 0.001);
+  toast(`${auto ? 'Auf Flex von Hand umgestellt – ' : ''}Flex gesetzt: ab Takt ${fo ? Math.floor(fo.b / 4) + 1 : '?'} mit ${fxBpm(bpm)} BPM`); return gSave(t);
+}
+function flexInfo(t) {
+  const gm = t.gm && t.gm.length >= 2 ? t.gm : null; if (!gm) return null; const base = t.bpm, P = 60 / base, regs = [], shifts = [];
+  for (let i = 0; i + 1 < gm.length; i++) { const a = gm[i], c = gm[i + 1], n = c.b - a.b, bpm = 60 * n / (c.t - a.t); if (Math.abs(bpm - base) <= 0.6) continue;
+    const l = regs[regs.length - 1], s2 = { b0: a.b, b1: c.b, t0: a.t, t1: c.t, bpm }; if (l && l.b1 === a.b) { l.b1 = c.b; l.t1 = c.t; l.parts.push(s2); } else regs.push(Object.assign({}, s2, { parts: [s2] })); }
+  const out = [];
+  for (const r of regs) { const main = r.parts.reduce((x, y) => (y.b1 - y.b0 > x.b1 - x.b0 ? y : x)), dev = Math.abs(main.bpm - base) / base;
+    if (r.b1 - r.b0 <= 32 || (dev < 0.03 && r.b1 - r.b0 <= 64)) { shifts.push({ b: r.b1, t: r.t1, ms: Math.round(((r.t1 - r.t0) - (r.b1 - r.b0) * P) * 1000) }); continue; }
+    out.push({ b0: r.b0, b1: r.b1, t0: r.t0, t1: r.t1, bpm: main.bpm }); }
+  return { base, regs: out, shifts, auto: !!t.gmA && JSON.stringify(t.gm) === JSON.stringify(t.gmA) };
+}
+function visMarks(t) { const v = new Set(); if (!t.gm) return v; if (t.fx) { t.gm.forEach(m => { if (m.fi) v.add(m.b); }); return v; }
+  const fi = flexInfo(t); if (fi) { fi.regs.forEach(r => { v.add(r.b0); v.add(r.b1); }); fi.shifts.forEach(x => v.add(x.b)); }
+  if (!fi || (!fi.regs.length && !fi.shifts.length)) t.gm.forEach(m => { if (!m.c) v.add(m.b); }); return v; }
 // Flex-Grid wie am PC: Marker legen einen Schlag auf eine feste Zeit, dazwischen wird das Tempo angepasst
 const gr0 = t => gridOf(t, 1);
 function setMarker(t, b, time) {
@@ -507,13 +598,14 @@ function setMarker(t, b, time) {
   if (t.gm.length === 1) { t.t0 = t.gm[0].t - t.gm[0].b * P; t.gm = null; }
 }
 function removeMarker(t, b) { if (!t.gm) return; const P = 60 / t.bpm; t.gm = t.gm.filter(m => m.b !== b); if (t.gm.length <= 1) { if (t.gm.length) t.t0 = t.gm[0].t - t.gm[0].b * P; t.gm = null; } }
-function removeAllMarkers(t) { if (!t.gm) return; const P = 60 / t.bpm; t.t0 = ((t.gm[0].t - t.gm[0].b * P) % (4 * P) + 4 * P) % (4 * P); t.gm = null; delete t.fx; }
+function removeAllMarkers(t) { const g = gridOf(t, 1); t.t0 = g.bt(0); t.gm = null; t.fx = null; if (FXIN && FXIN.id === t.id) FXIN = null; }
 function gMenu(t) {
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><div class="grab"></div><button class="it" data-a="info">Track-Infos …</button><button class="it" data-a="flex">${G.flex ? 'Flex-Marker aus' : 'Flex-Marker setzen (Linie halten und ziehen)'}</button>${t.gm ? '<button class="it" data-a="fixed">Festes Grid – alle Marker entfernen</button>' : ''}<button class="it" data-a="reset">Auf Analyse zurücksetzen</button><button class="it" data-a="re">Neu analysieren</button><button class="it" data-a="x">Abbrechen</button></div>`;
+  bg.innerHTML = `<div class="sheet"><div class="grab"></div><button class="it" data-a="info">Track-Infos …</button><button class="it" data-a="fxui">${G.flexUi ? 'Flex-Grid ausblenden' : 'Flex-Grid: Flex In / Flex Out …'}</button>${t.fx ? '' : `<button class="it" data-a="flex">${G.flex ? 'Einzel-Marker aus' : 'Einzel-Marker setzen (Linie halten und ziehen)'}</button>`}${t.gm || t.fx ? '<button class="it" data-a="fixed">Festes Grid – Flex entfernen</button>' : ''}<button class="it" data-a="reset">Auf Analyse zurücksetzen</button><button class="it" data-a="re">Neu analysieren</button><button class="it" data-a="x">Abbrechen</button></div>`;
   document.body.appendChild(bg);
   bg.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
     if (a.dataset.a === 'info') return trackInfo(t.id);
+    if (a.dataset.a === 'fxui') { G.flexUi = !G.flexUi; return renderGrid(); }
     if (a.dataset.a === 'flex') { G.flex = !G.flex; toast(G.flex ? 'Flex-Marker: Linie 1,5 s halten und ziehen setzt einen Marker' : 'Linie ziehen verschiebt wieder das ganze Raster'); return renderGrid(); }
     if (a.dataset.a === 'fixed') { removeAllMarkers(t); await gSave(t); toast('Festes Grid mit dem Grundtempo'); }
     if (a.dataset.a === 'reset') { t.bpm = t.bpmA ?? t.bpm; t.t0 = t.t0A ?? t.t0; t.gm = t.gmA ? JSON.parse(JSON.stringify(t.gmA)) : null; t.gridOk = false; await gSave(t); toast('Raster der Analyse wiederhergestellt'); }
