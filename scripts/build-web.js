@@ -31,4 +31,9 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'fonts'), { recursive: true });
 fs.writeFileSync(path.join(DIST, 'index.html'), html);
 for (const f of fs.readdirSync(path.join(R, 'assets', 'fonts'))) if (f.endsWith('.ttf')) fs.copyFileSync(path.join(R, 'assets', 'fonts', f), path.join(DIST, 'fonts', f));
+// MP3-Encoder mitliefern (sonst lädt die App ihn beim Export aus dem Netz)
+const lame = path.join(R, 'node_modules', 'lamejs', 'lame.min.js');
+fs.mkdirSync(path.join(DIST, 'vendor'), { recursive: true });
+if (fs.existsSync(lame)) fs.copyFileSync(lame, path.join(DIST, 'vendor', 'lame.min.js'));
+else console.warn('Hinweis: lamejs nicht installiert – MP3-Export lädt den Encoder dann aus dem Netz.');
 console.log('Web-Oberfläche gebaut: dist/index.html', (html.length / 1024).toFixed(0) + ' KB, Kern ' + lock.commit.slice(0, 7));
