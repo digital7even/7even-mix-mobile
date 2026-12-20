@@ -25,3 +25,10 @@ node scripts/update-core.js <Pfad zum 7even-mix-Ordner>
 ```
 
 Das kopiert `src/core` nach `core/` und schreibt den Commit in `core.lock`.
+
+## Bauen
+
+Die APK baut GitHub Actions bei jedem Push auf `main` („Android bauen“) und veröffentlicht sie als Test-Release.
+Dabei wird das Android-Projekt jedes Mal frisch mit Capacitor erzeugt und angepasst (`scripts/android-prepare.js`: Icons, Startbild, Version).
+
+Lokal nur die Web-Oberfläche: `node scripts/build-web.js` → `dist/index.html`.

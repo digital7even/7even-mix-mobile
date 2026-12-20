@@ -1,0 +1,9 @@
+{
+  "appId": "de.digital7even.mix",
+  "appName": "7evenMIX",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0e0e0e",
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

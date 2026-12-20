@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>7evenMIX</title>
+<style>
+@font-face { font-family: P; src: url(fonts/Poppins-Regular.ttf); font-weight: 400 }
+@font-face { font-family: P; src: url(fonts/Poppins-Medium.ttf); font-weight: 500 }
+@font-face { font-family: P; src: url(fonts/Poppins-Bold.ttf); font-weight: 700 }
+:root { --bg: #0e0e0e; --p1: #171717; --p2: #1f1f1f; --p3: #2b2b2b; --line: #272727; --mute: #9a9a9a; --acc: #9b2cff; --ok: #5fd68f; --mid: #ffb547; --bad: #ff5c5c;
+  --grad: linear-gradient(90deg, #ff2e93, #8b5cff, #2ea8ff); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px) }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
+html, body { height: 100%; background: var(--bg); color: #f2f2f2; font: 15px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif; overscroll-behavior: none }
+body { display: flex; flex-direction: column; padding-top: var(--st); user-select: none }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
+.ab { height: 58px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px }
+.ab h1 { font: 700 22px P; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ab .stp { display: block; font: 600 10.5px P; letter-spacing: .08em; text-transform: uppercase; background: linear-gradient(90deg, #ff8a3d, #ff2e93, #8b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: -3px }
+.ab .lg { height: 28px }
+.ab .wm { font-weight: 500 } .ab .wm b { font-weight: 500; background: linear-gradient(90deg, #ff2e93, #ff8a3d); -webkit-background-clip: text; background-clip: text; color: transparent }
+main { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 96px; -webkit-overflow-scrolling: touch }
+.view { display: none; flex-direction: column; gap: 14px } .view.on { display: flex }
+nav { flex: none; display: flex; background: #121212; border-top: 1px solid var(--line); padding-bottom: var(--sb) }
+nav button { flex: 1; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--mute) }
+nav button i { width: 54px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-style: normal }
+nav button svg { width: 21px; height: 21px }
+nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rgba(155, 44, 255, .28) }
+.card { background: var(--p1); border: 1px solid var(--line); border-radius: 18px; padding: 16px }
+.h { font: 600 11.5px P; letter-spacing: .09em; text-transform: uppercase; color: var(--mute) }
+.lbl { font-size: 13px; color: var(--mute) }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px; background: #262626; font-weight: 500; white-space: nowrap }
+.btn.pri { background: var(--grad); font-weight: 600 }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.tile { text-align: left; background: var(--p1); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 4px }
+.tile .ic { width: 40px; height: 40px; border-radius: 13px; background: rgba(155, 44, 255, .18); color: #c9a6ff; display: grid; place-items: center; font-size: 20px; margin-bottom: 6px }
+.tile b { font-size: 15px }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.stats div { background: var(--p1); border: 1px solid var(--line); border-radius: 14px; padding: 12px }
+.stats b { display: block; font: 700 20px P }
+.hero { border-color: rgba(155, 44, 255, .55); background: linear-gradient(150deg, rgba(155, 44, 255, .16), #171717 60%) }
+.hero h2 { font: 700 22px P; margin: 4px 0 2px }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px }
+.chip { flex: none; height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #333; font-size: 13.5px; color: #ddd; display: inline-flex; align-items: center }
+.chip.on { background: rgba(155, 44, 255, .22); border-color: rgba(155, 44, 255, .7); color: #fff }
+.qbox { display: flex; align-items: center; gap: 10px; font-size: 13.5px; padding: 12px 14px }
+.qbox .bar { height: 4px; border-radius: 2px; background: var(--p3); overflow: hidden; margin-top: 6px } .qbox .bar i { display: block; height: 100%; background: var(--grad); width: 0 }
+.spin { width: 18px; height: 18px; border: 2px solid #444; border-top-color: #8b5cff; border-radius: 50%; animation: sp .8s linear infinite; flex: none } @keyframes sp { to { transform: rotate(360deg) } }
+.list { display: flex; flex-direction: column }
+.row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #1d1d1d }
+.cv { width: 48px; height: 48px; border-radius: 9px; flex: none; object-fit: cover; background: #222; display: grid; place-items: center; color: #666 }
+.tt { flex: 1; min-width: 0 } .tt b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .tt small { font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }
+.rt { text-align: right; font-size: 13.5px; flex: none } .rt small { display: block; margin-top: 3px }
+.key { font: 700 11.5px system-ui, sans-serif; padding: 2px 7px; border-radius: 6px; color: #0b0b0b }
+.st { font-size: 12px; color: var(--mute) } .st.bad { color: var(--bad) }
+.fab { position: fixed; right: 16px; bottom: calc(82px + var(--sb)); height: 56px; padding: 0 22px; border-radius: 18px; background: var(--grad); display: flex; align-items: center; gap: 8px; font-weight: 600; box-shadow: 0 10px 24px rgba(139, 92, 255, .45); z-index: 5 }
+.fab[hidden] { display: none }
+.empty { text-align: center; padding: 50px 20px; color: var(--mute) } .empty b { display: block; color: #fff; font: 600 17px P; margin-bottom: 6px }
+.soon { text-align: center; padding: 70px 24px; color: var(--mute) } .soon .ic { font-size: 40px; margin-bottom: 12px } .soon b { display: block; color: #fff; font: 600 18px P; margin-bottom: 6px }
+.foot { text-align: center; font-size: 11.5px; color: #555; padding: 10px 0 }
+.toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
+.sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
+.sheet { width: 100%; background: #171717; border-radius: 22px 22px 0 0; padding: 8px 16px calc(16px + var(--sb)); display: flex; flex-direction: column; gap: 6px }
+.sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: #444; margin: 4px auto 8px }
+.sheet button.it { text-align: left; padding: 14px 6px; border-radius: 12px; font-size: 15.5px } .sheet button.it.bad { color: #ff7b7b }
+</style>
+</head>
+<body>
+<header class="ab" id="ab"></header>
+<main>
+  <section class="view" id="v-start"></section>
+  <section class="view" id="v-tracks"></section>
+  <section class="view" id="v-grid"></section>
+  <section class="view" id="v-order"></section>
+  <section class="view" id="v-mix"></section>
+  <div class="foot">7evenMIX Mobile /*VERSION*/ · Kern /*CORECOMMIT*/</div>
+</main>
+<button class="fab" id="fab" hidden>＋ Tracks</button>
+<nav id="nav"></nav>
+<input type="file" id="file" accept="audio/*,.mp3,.flac,.wav,.m4a,.aiff,.aif" multiple hidden>
+<script type="text/plain" id="wk">/*WORKER*/</script>
+<script type="text/plain" id="wl">/*WORKLET*/</script>
+<script>
+'use strict';
+{
+/*CORE*/
+
+/* ================= 7evenMIX Mobile: Oberfläche ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SET = { bpmLo: 140, bpmHi: 220, lufs: -11 }; // wie die Standardwerte am Desktop
+const S = { view: 'start', tracks: [], prog: {} };
+const DB = makeStore(() => { });
+const trk = id => S.tracks.find(t => t.id === id);
+const fmtT = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const camS = t => { const c = cam(t); return c ? c.n + c.l : '–'; };
+const keyCol = t => { const c = cam(t); return c ? `hsl(${(c.n - 1) * 30},70%,${c.l === 'A' ? 62 : 72}%)` : 'var(--p3)'; };
+let toastT = 0;
+function toast(msg) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); } el.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 2600); }
+
+/* ---------- Navigation ---------- */
+const VIEWS = [
+  { k: 'start', n: 'Start', ic: '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>' },
+  { k: 'tracks', n: 'Tracks', step: 1, ic: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
+  { k: 'grid', n: 'Beatgrid', step: 2, ic: '<path d="M3 12h3l2-6 3 12 3-9 2 3h5"/>' },
+  { k: 'order', n: 'Reihenfolge', step: 3, ic: '<path d="M4 6h12M4 12h16M4 18h10"/>' },
+  { k: 'mix', n: 'Mix', step: 4, ic: '<path d="M4 17c4 0 4-10 8-10s4 10 8 10"/>' }
+];
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+$('#nav').innerHTML = VIEWS.map(v => `<button data-v="${v.k}"><i>${svg(v.ic)}</i>${v.n}</button>`).join('');
+$('#nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
+function go(v) {
+  S.view = v; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const V = VIEWS.find(x => x.k === v);
+  $('#ab').innerHTML = v === 'start' ? `<img class="lg" src="/*ICON*/" alt=""><h1 class="wm"><b>7even</b>MIX</h1>`
+    : `<h1><span class="stp">Schritt ${V.step} von 4</span>${V.n}</h1>`;
+  $('#fab').hidden = v !== 'tracks';
+  render(); $('main').scrollTop = 0;
+  try { history.replaceState(null, '', '#' + v); } catch { }
+}
+// Android-Zurück-Taste: zur Startseite, dort App verlassen
+window.addEventListener('popstate', () => { });
+
+/* ---------- Ansichten ---------- */
+function render() { if (S.view === 'start') renderStart(); else if (S.view === 'tracks') renderTracks(); else renderSoon(); }
+function renderStart() {
+  const n = S.tracks.length, ok = S.tracks.filter(t => t.bpm).length, dur = S.tracks.reduce((a, t) => a + (t.dur || 0), 0);
+  $('#v-start').innerHTML = `
+    <div class="card hero"><div class="h" style="color:#c9a6ff">Willkommen</div><h2>Mixe beatgenau auf dem Handy</h2>
+      <div class="lbl">Füge Tracks hinzu – BPM, Beatgrid, Tonart und Lautheit werden automatisch erkannt.</div></div>
+    <div class="tiles">
+      <button class="tile" data-act="add"><span class="ic">♫</span><b>Tracks hinzufügen</b><span class="lbl">vom Handy</span></button>
+      <button class="tile" data-act="mix"><span class="ic">＋</span><b>Neuer Mix</b><span class="lbl">aus deinen Tracks</span></button>
+    </div>
+    <div class="h">Bibliothek</div>
+    <div class="stats"><div><b>${n}</b><span class="lbl">Tracks</span></div><div><b>${ok}</b><span class="lbl">analysiert</span></div><div><b>${fmtT(dur)}</b><span class="lbl">Musik</span></div></div>`;
+}
+function renderSoon() {
+  const V = VIEWS.find(x => x.k === S.view);
+  $('#v-' + S.view).innerHTML = `<div class="soon"><div class="ic">🛠</div><b>${V.n} kommt bald</b>In dieser Testversion gibt es zuerst Start und Tracks.</div>`;
+}
+function stTxt(t) {
+  if (t.status === 'läuft') return `Analyse ${Math.round((S.prog[t.id] || 0) * 100)} %`;
+  if (t.status === 'wartet') return 'wartet auf Analyse';
+  if (t.status === 'Fehler') return 'Fehler: ' + (t.err || 'Analyse');
+  return '';
+}
+function renderTracks() {
+  const el = $('#v-tracks'), ts = S.tracks;
+  const q = queue.length ? `<div class="card qbox"><span class="spin"></span><div style="flex:1"><div>Analysiere … noch ${queue.length}</div><div class="bar"><i id="qbar" style="width:${Math.round((S.prog[queue[0]] || 0) * 100)}%"></i></div></div></div>` : '';
+  el.innerHTML = `<div class="chips"><span class="chip on">Alle Tracks · ${ts.length}</span></div>${q}` + (ts.length ? `<div class="list">${ts.map(t => {
+    const st = stTxt(t);
+    return `<div class="row" data-id="${t.id}">${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}
+      <div class="tt"><b>${esc(t.title || t.file)}</b><small${st ? ` class="st${t.status === 'Fehler' ? ' bad' : ''}" data-st="${t.id}"` : ''}>${st ? esc(st) : esc((t.artist || 'Unbekannt') + ' · ' + fmtT(t.dur))}</small></div>
+      <div class="rt">${t.bpm ? t.bpm.toFixed(2) : '–'}<small>${t.bpm ? `<span class="key" style="background:${keyCol(t)}">${camS(t)}</span>` : ''}</small></div></div>`; }).join('')}</div>`
+    : `<div class="empty"><b>Noch keine Tracks</b>Tippe auf „＋ Tracks“ und wähle Musik von deinem Handy.</div>`);
+}
+
+/* ---------- Gedrückt halten: Menü für einen Track ---------- */
+let pressT = 0, pressId = null;
+$('#v-tracks').addEventListener('pointerdown', e => { const r = e.target.closest('.row'); if (!r) return; pressId = r.dataset.id; clearTimeout(pressT); pressT = setTimeout(() => trackMenu(pressId), 550); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) $('#v-tracks').addEventListener(ev, () => clearTimeout(pressT), true);
+$('main').addEventListener('scroll', () => clearTimeout(pressT), { passive: true });
+function trackMenu(id) {
+  const t = trk(id); if (!t) return; if (navigator.vibrate) try { navigator.vibrate(15); } catch { }
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet"><div class="grab"></div><div class="lbl" style="padding:0 6px 6px">${esc(t.title || t.file)}</div>
+    <button class="it" data-a="re">Neu analysieren</button><button class="it bad" data-a="del">Entfernen</button><button class="it" data-a="x">Abbrechen</button></div>`;
+  document.body.appendChild(bg);
+  bg.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
+    if (a.dataset.a === 're') { t.status = 'wartet'; enqueue([t.id]); }
+    if (a.dataset.a === 'del') { const i = S.tracks.indexOf(t); if (i >= 0) S.tracks.splice(i, 1); const qi = queue.indexOf(t.id); if (qi > 0) queue.splice(qi, 1); await DB.del('tracks', t.id); await DB.del('blobs', t.id); render(); toast('Track entfernt'); } };
+}
+
+/* ---------- Import ---------- */
+$('#fab').onclick = () => $('#file').click();
+document.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'add') { go('tracks'); $('#file').click(); }
+  if (a.dataset.act === 'mix') toast('Mixe kommen in der nächsten Testversion'); });
+$('#file').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) await importFiles(fs); };
+async function artThumb(pic) {
+  if (!pic || !pic.data || pic.data.length < 100) return null;
+  try {
+    const bm = await createImageBitmap(new Blob([pic.data], { type: pic.mime })), S0 = 160, sc = Math.min(1, S0 / Math.min(bm.width, bm.height));
+    const w = Math.round(bm.width * sc), h = Math.round(bm.height * sc), c = document.createElement('canvas'); c.width = c.height = Math.min(S0, Math.min(w, h));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bm, (c.width - w) / 2, (c.height - h) / 2, w, h); bm.close && bm.close();
+    return c.toDataURL('image/jpeg', 0.82);
+  } catch { return null; }
+}
+async function importFiles(files) {
+  const ids = [];
+  for (const f of files) {
+    if (!/^audio\//.test(f.type) && !/\.(mp3|flac|wav|m4a|aiff?|ogg|opus)$/i.test(f.name)) continue;
+    const id = uid(), tags = await readTags(f), base = f.name.replace(/\.[^.]+$/, '');
+    const t = { id, file: f.name, size: f.size, title: tags.title || base, artist: tags.artist || '', status: 'wartet', added: Date.now(), art: await artThumb(tags.pic) };
+    await DB.put('blobs', { id, data: f }); await DB.put('tracks', t); S.tracks.push(t); ids.push(id);
+  }
+  if (!ids.length) { toast('Keine Audiodateien gefunden'); return; }
+  toast(ids.length === 1 ? '1 Track hinzugefügt' : ids.length + ' Tracks hinzugefügt'); enqueue(ids);
+}
+
+/* ---------- Analyse (Worker aus dem Kern) ---------- */
+let worker = null; const wjobs = new Map();
+function getWorker() {
+  if (worker) return worker;
+  worker = new Worker(URL.createObjectURL(new Blob([$('#wk').textContent], { type: 'text/javascript' })));
+  worker.onmessage = e => { const j = wjobs.get(e.data.id); if (!j) return; if (e.data.progress != null) { j.p(e.data.progress); return; } wjobs.delete(e.data.id); e.data.error ? j.rej(new Error(e.data.error)) : j.res(e.data.result); };
+  return worker;
+}
+let dctx = null; const decodeCtx = () => dctx || (dctx = new OfflineAudioContext(2, 1, 44100));
+const queue = []; let qRun = false;
+function enqueue(ids) { for (const id of ids) if (!queue.includes(id)) { queue.push(id); const t = trk(id); if (t) t.status = 'wartet'; } render(); runQueue(); }
+async function runQueue() {
+  if (qRun) return; qRun = true;
+  while (queue.length) {
+    const id = queue[0], t = trk(id);
+    if (t) try {
+      t.status = 'läuft'; S.prog[id] = 0; render();
+      const rec = await DB.get('blobs', id); if (!rec) throw new Error('Audiodatei fehlt');
+      const buf = await decodeCtx().decodeAudioData(await rec.data.arrayBuffer());
+      const chs = []; for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c).slice());
+      const jid = uid();
+      const r = await new Promise((res, rej) => { wjobs.set(jid, { res, rej, p: p => { S.prog[id] = p; const a = document.querySelector(`[data-st="${id}"]`); if (a) a.textContent = `Analyse ${Math.round(p * 100)} %`; const b = $('#qbar'); if (b) b.style.width = Math.round(p * 100) + '%'; } });
+        getWorker().postMessage({ id: jid, chs, sr: buf.sampleRate, opt: analysisOpts(SET, t, false) }, chs.map(c => c.buffer)); });
+      applyAnalysis(t, r, 'full', buf.sampleRate, buf.numberOfChannels);
+      if (S.tracks.includes(t)) await DB.put('tracks', t);
+    } catch (e) { console.error('Analyse fehlgeschlagen:', t.file, e); t.status = 'Fehler'; t.err = String(e.message || e); if (S.tracks.includes(t)) await DB.put('tracks', t); }
+    queue.shift(); delete S.prog[id]; render();
+  }
+  qRun = false; render();
+}
+
+/* ---------- Start ---------- */
+(async () => {
+  await DB.open();
+  S.tracks = (await DB.all('tracks')).sort((a, b) => (a.added || 0) - (b.added || 0));
+  for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
+  const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
+  const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
+  window.__app = { S, queue }; // für Tests
+})();
+}
+</script>
+</body>
+</html>

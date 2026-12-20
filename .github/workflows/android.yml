@@ -1,0 +1,48 @@
+name: Android bauen
+
+# Bei jedem Push auf main (außer nur README) und manuell
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md"]
+
+permissions:
+  contents: write
+
+env:
+  VERSION: 0.1.${{ github.run_number }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install --no-audit --no-fund
+      - name: Web-Oberfläche bauen
+        run: |
+          npm pkg set version=$VERSION
+          node scripts/build-web.js
+      - name: Android-Projekt erzeugen
+        run: |
+          npx cap add android
+          node scripts/android-prepare.js "$VERSION" "${{ github.run_number }}"
+          npx cap sync android
+      - name: APK bauen
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Test-Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk "7evenMIX-Mobile-$VERSION.apk"
+          gh release create "v$VERSION" "7evenMIX-Mobile-$VERSION.apk" --prerelease --title "7evenMIX Mobile $VERSION (Test)" --notes-file NOTES.md
