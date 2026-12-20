@@ -404,7 +404,7 @@ function renderGrid() {
       <div class="kv"><span class="lbl">Raster</span><div class="step"><button class="sb" data-ig="-0.01">«</button><button class="sb" data-ig="-0.001">‹</button><span class="lbl" style="width:44px;text-align:center">1 ms</span><button class="sb" data-ig="0.001">›</button><button class="sb" data-ig="0.01">»</button></div></div>
       <div class="kv"><span class="lbl">Taktmarker</span><div class="step"><button class="sb" data-id="-1">‹</button><span class="lbl" style="width:44px;text-align:center">1 Beat</span><button class="sb" data-id="1">›</button></div></div>
     </div>
-    <div class="acts"><button class="btn" id="gMore">⋯ Mehr</button><button class="btn pri" id="gOk">Grid stimmt ✓</button></div>`;
+    <div class="acts"><button class="btn" id="gMore">Optionen</button><button class="btn pri" id="gOk">Grid stimmt ✓</button></div>`;
   el.classList.toggle('fxon', !!(G.flexUi || t.gm || t.fx));
   if (!G.tip) setTimeout(() => { G.tip = true; const tp = $('#gTip'); if (tp) tp.style.opacity = '0'; }, 4000); // Hinweis nur einmal je Start
   gSyncPlay(); drawGrid();
