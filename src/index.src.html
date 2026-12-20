@@ -153,6 +153,27 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .fxbox { display: flex; flex-direction: column; gap: 6px; background: var(--p1); border: 1px solid #4a3a1c; border-radius: 14px; padding: 8px 10px } .fxh { display: flex; align-items: center; justify-content: space-between } .fxh b { color: #ffcf85; font-size: 13px } .fxh .chip { height: 30px; font-size: 12px }
 .fxl { display: flex; flex-direction: column; gap: 4px } .fxc { display: flex; align-items: stretch; border-radius: 9px; background: rgba(255, 181, 71, .12); overflow: hidden } .fxc button { padding: 6px 9px; font-size: 12.5px; color: #ffd9a0; text-align: left } .fxc button:first-child { flex: 1 } .fxc .fxb { font-weight: 700; color: #fff; background: rgba(255, 181, 71, .2) } .fxc .fxx { color: #ff9a9a } .fxp { background: rgba(255, 181, 71, .25) }
 .fxbox .row2b { display: flex; gap: 6px } .fxbox .btn { flex: 1; height: 38px } .fxbox .btn:disabled { opacity: .4 }
+/* Seitenleiste kompakt */
+#med .ep { overflow: hidden !important; padding: 8px 10px !important; gap: 7px !important }
+#med .ew.pw0 .ep { display: none } #med .ew.pw2 .ep { width: 64vw } #med .ew.pw3 .etl { display: none } #med .ew.pw3 .ep { flex: 1; width: auto } #med .ew.pw0 .egrip i { background: #b35cff }
+#med .hd { display: flex; align-items: center; gap: 6px } #med .hd .ttl { flex: 1; min-width: 0 } #med .hd .ttl b { font: 600 13.5px P; display: block; line-height: 1.25 } #med .hd .ttl small { font-size: 11px; color: var(--mute); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } #med .hd .key { font-size: 9.5px; padding: 0 4px }
+#med .tabs { display: flex; gap: 2px; background: #1d1d1d; border-radius: 11px; padding: 3px; flex: none } #med .tabs button { flex: 1; height: 28px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--mute) } #med .tabs button.on { background: rgba(155, 44, 255, .38); color: #fff }
+#med .pc { display: flex; flex-direction: column; gap: 7px; min-height: 0 } #med .cd { background: #1d1d1d; border-radius: 13px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px }
+#med .hear { height: 34px; border-radius: 17px; background: var(--grad); font-weight: 600; font-size: 13px; flex: none }
+#med .pre { display: flex; align-items: center; gap: 9px; text-align: left } #med .pre i { width: 28px; height: 28px; border-radius: 9px; background: rgba(155, 44, 255, .25); display: grid; place-items: center; font-style: normal; flex: none } #med .pre span { flex: 1; min-width: 0 } #med .pre small { display: block; font-size: 10.5px; color: var(--mute) } #med .pre b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block } #med .pre em { color: var(--mute); font-style: normal }
+#med .chs { display: flex; gap: 4px } #med .chs button { flex: 1; height: 28px; border-radius: 8px; background: #2a2a2a; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 6px } #med .chs button.on { background: rgba(155, 44, 255, .42); color: #fff }
+#med .chs.wr { flex-wrap: wrap } #med .cd { overflow: hidden } #med .chs.scr { overflow-x: auto; scrollbar-width: none } #med .chs.scr::-webkit-scrollbar { display: none } #med .chs.scr button { flex: none } #med .chs.in { flex: 1 }
+#med .cd .er { min-height: 28px; font-size: 12.5px } #med .cd .er b { font-size: 13px; color: #fff } #med .cd .es b { min-width: 58px; font-size: 12px } #med .cd .sb.sm { min-width: 28px; height: 28px; border-radius: 8px }
+#med .lnk { color: #c9a6ff; font-size: 12px; font-weight: 600 }
+#med .lns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px } #med .lns .ln { display: flex; flex-direction: column; gap: 0; padding: 4px 7px; border-radius: 11px; background: #1d1d1d; border: 1.5px solid transparent; text-align: left; min-width: 0 }
+#med .lns .ln b { font-size: 11.5px; display: flex; align-items: center; gap: 5px } #med .lns .ln b i { width: 7px; height: 7px; border-radius: 4px; flex: none } #med .lns .ln small { font-size: 10px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis } #med .lns .ln svg { width: 100%; height: 9px } #med .lns .ln svg path { fill: none; stroke-width: 1.5 }
+#med .lns .ln.on { border-color: #b35cff; background: #231833 } #med .lns .ln.off { opacity: .55 }
+#med .pcols { display: grid; gap: 10px; min-height: 0 } #med .pcols.c2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) } #med .pcols > div { min-width: 0; display: flex; flex-direction: column; gap: 7px } #med .cd .er > span, #med .cd .er > b { white-space: nowrap } #med .pcols.c3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) } #med .ph { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 0 0 5px 2px }
+#med .tgl.sm { height: 24px; padding: 0; background: none; flex: none }
+#med .chs.mini { flex: 1; margin: 0 6px } #med .chs.mini button { height: 24px; font-size: 11px; padding: 0 4px }
+#med .er.two input[type=range] { min-width: 0 } #med .er.two span { font-size: 11.5px } #med .er.two .v { min-width: 32px; font-size: 11px }
+#med .hd .sb.sm { min-width: 30px; height: 30px }
+.sheet-bg.secs-sh .secs { display: flex; flex-wrap: wrap; gap: 6px } .sheet-bg.secs-sh .secs button { height: 36px; padding: 0 12px; border-radius: 10px; background: var(--p2); font-size: 13px } .sheet-bg.secs-sh .secs button.on { background: rgba(155, 44, 255, .35) }
 /* Editor im Querformat */
 body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important }
 #med:empty { display: none }
@@ -1150,17 +1171,18 @@ function edRender() {
       <button class="ei" data-e="undo" ${hist.u.length ? '' : 'disabled'} aria-label="Rückgängig">↶</button><button class="ei" data-e="redo" ${hist.r.length ? '' : 'disabled'} aria-label="Wiederholen">↷</button>
       <span class="sp"></span><button class="ei" data-sk="-1" aria-label="Voriger Übergang">${IC.prev}</button><button class="ei pl" id="ePlay" aria-label="Abspielen">${MP.on ? IC.pause : IC.play}</button><button class="ei" data-sk="1" aria-label="Nächster Übergang">${IC.next}</button>
       <span class="et" id="ePos">0:00</span><span class="sp"></span><button class="ei" data-e="add" aria-label="Tracks hinzufügen">＋</button><span class="mstat" id="eStat">${esc(MP.stat)}</span><button class="ei" data-e="fit" aria-label="Ganzer Mix">⤢</button><button class="ei" data-e="set" aria-label="Mix-Einstellungen">⚙</button></div>
-    <div class="ew${ED.col ? ' col' : ''}"><div class="etl"><canvas id="eCv"></canvas><div id="eHead"></div></div><button class="egrip" data-e="col" aria-label="Seitenleiste ein- oder ausklappen"><i></i></button><div class="ep" id="ePanel"></div></div>`;
+    <div class="ew pw${ED.pw}"><div class="etl"><canvas id="eCv"></canvas><div id="eHead"></div></div><button class="egrip" data-e="col" aria-label="Seitenleiste ein- oder ausklappen"><i></i></button><div class="ep" id="ePanel"></div></div>`;
   if (ED.fitFor !== m.id) { ED.fitFor = m.id; requestAnimationFrame(() => edFitSel()); }
   edPanel(); requestAnimationFrame(edDraw);
 }
 const edW = () => { const c = $('#eCv'); return c ? c.getBoundingClientRect().width : 600; };
 // Seitenleiste ein- und ausklappen: Griff antippen oder zur Seite ziehen; die Zeitleiste behält ihre Mitte
-function edCol(on) { const ew = $('#med .ew'); if (!ew || ED.col === on) return; const W0 = edW(), Tc = ED.x0 + W0 / 2 / ED.pps; ED.col = on; try { localStorage.setItem('edCol', on ? '1' : ''); } catch { }
-  ew.classList.toggle('col', on); requestAnimationFrame(() => { ED.x0 = Tc - edW() / 2 / ED.pps; edDraw(); }); }
-try { ED.col = localStorage.getItem('edCol') === '1'; } catch { }
-document.addEventListener('pointerdown', e => { const g = e.target.closest('.egrip'); if (!g) return; const x0 = e.clientX; g.setPointerCapture(e.pointerId);
-  g.onpointermove = ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 30) { g.onpointermove = null; g.dataset.dragged = '1'; edCol(dx > 0); } };
+function edPw(k) { const ew = $('#med .ew'); k = clamp(k, 0, 3); if (!ew || ED.pw === k) return; const W0 = edW(), Tc = ED.x0 + W0 / 2 / ED.pps; ED.pw = k; try { localStorage.setItem('edPw', String(k)); } catch { }
+  ew.className = 'ew pw' + k; edPanel(); requestAnimationFrame(() => { if (k < 3) { ED.x0 = Tc - edW() / 2 / ED.pps; edDraw(); } }); }
+try { const v = localStorage.getItem('edPw'); ED.pw = v == null ? 1 : +v; } catch { ED.pw = 1; }
+// Griff: antippen = ein-/ausklappen, nach links ziehen = breiter (rastet in Stufen), nach rechts = schmaler
+document.addEventListener('pointerdown', e => { const g = e.target.closest('.egrip'); if (!g) return; let x0 = e.clientX; g.setPointerCapture(e.pointerId);
+  g.onpointermove = ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 40) { x0 = ev.clientX; g.dataset.dragged = '1'; edPw(ED.pw + (dx < 0 ? 1 : -1)); } };
   g.onpointerup = () => { g.onpointermove = null; setTimeout(() => delete g.dataset.dragged, 0); }; });
 function edFitSel() { const L = mixLayout(curMix(), trk), x = L.X[ED.selT]; if (!x) return edFitAll(); const W = edW(), a = L.tOfB(x.bTs - 8), b = L.tOfB(x.bTe + 8); ED.pps = W / Math.max(1, b - a); ED.x0 = a; edDraw(); }
 function edFitAll() { const L = mixLayout(curMix(), trk), W = edW(); if (!L.ok) return; ED.pps = W / Math.max(10, L.total * 1.02); ED.x0 = 0; edDraw(); }
@@ -1390,54 +1412,60 @@ function edDropMenu(i, j) {
 // Seitenleiste: alle Einstellungen des gewählten Übergangs
 function edPanel() {
   const el = $('#ePanel'); if (!el) return; const m = curMix(), L = mixLayout(m, trk), i = ED.selT, tr = m.trans[i], x = L.X[i]; if (!tr || !x) { el.innerHTML = ''; return; }
-  if (!el.dataset.sc) { el.dataset.sc = 1; el.addEventListener('scroll', () => { ED.ps = el.scrollTop; }, { passive: true }); }
-  const keep = ED.ps || 0;
-  const A = trk(m.items[i].tid), B = trk(m.items[i + 1].tid), c = compat(A, B), ec = tr.fx.echo, tl = tailOf(tr), op = k => ED.open[k] ? ' open' : '';
-  const stp = (lbl, val, dn, upx, extra = '') => `<div class="er"><span>${lbl}</span><div class="es"><button class="sb" ${dn}>‹</button><b>${val}</b><button class="sb" ${upx}>›</button>${extra}</div></div>`;
-  el.innerHTML = `<div class="eh"><button class="sb" data-nav="-1" ${i ? '' : 'disabled'}>‹</button><b>Übergang ${i + 1} / ${m.trans.length}</b><button class="sb" data-nav="1" ${i < m.trans.length - 1 ? '' : 'disabled'}>›</button></div>
-    <div class="eab"><span class="key" style="background:${keyCol(A)}">${camS(A)}</span><span class="t" style="color:${DECK[i % 2]}">${esc(A.title || A.file)}</span></div>
-    <div class="eab"><span class="key" style="background:${keyCol(B)}">${camS(B)}</span><span class="t" style="color:${DECK[(i + 1) % 2]}">${esc(B.title || B.file)}</span></div>
-    <div class="lbl" style="color:${compatCol(c)}">${compatTxt(c)}${L.fixed ? ` · fest ${L.Bm.toFixed(1)} BPM` : x.tA ? ` · ${x.tA.toFixed(1)} → ${x.tB.toFixed(1)} BPM` : ''}</div>
-    ${x.warn ? `<div class="ew2">! ${esc(x.warn)}</div>` : ''}
-    <button class="btn pri" data-e="hear">▶ Übergang vorhören</button>
-    <button class="esel" data-e="pre"><small>Vorlage</small><b>${esc(presetName(tr))}</b><span>▾</span></button>
-    <div class="lbl">Länge in Takten</div><div class="seg sm">${[2, 4, 8, 16, 32, 64].map(b => `<button data-bars="${b}" class="${tr.bars === b ? 'on' : ''}">${b}</button>`).join('')}</div>
-    ${stp('Start in A', x.out != null ? bTxt(x.out) : '–', 'data-out="-4"', 'data-out="4"', tr.out != null ? '<button class="sb sm" data-out="auto">auto</button>' : '')}
-    ${secChips(A, m.items[i].mult, 'out', x.out, tr.bars * 4)}
-    ${stp('Einstieg B', bTxt(tr.in || 0), 'data-in="-4"', 'data-in="4"')}
-    ${secChips(B, m.items[i + 1].mult, 'in', tr.in || 0)}
-    <div class="lbl" style="margin-top:4px">Kurven je Spur – antippen zum Bearbeiten</div>
-    <div class="lanes">${LANES.map(l => { const md = tr.modes[l.k] || { m: 'none' }, M = modeOf(md.m), v = md.v ?? M.v;
-      return `<button class="ln${ED.lane === l.k ? ' on' : ''}${md.m === 'none' ? ' off' : ''}" data-lane="${l.k}"><i style="background:${l.c}"></i><b>${l.n}</b><small>${M.n}${M.v != null && md.m !== 'man' ? ' ' + Math.round(v * 100) + ' %' : ''}</small></button>`; }).join('')}</div>
-    <button class="btn" data-e="mode">${laneOf(ED.lane).n}: Modus ändern</button>
-    <details class="fold" data-fold="vd"${op('vd')}><summary>🎤 Vocal-Drops · ${(tr.drops || []).filter(q => !q.draft).length || 'keine'}</summary>
-      ${(tr.drops || []).filter(q => !q.draft).map((q, j) => `<button class="esel" data-vd="${j}"><small>B Takt ${vdRangeTxt(q.src || 0, q.len).replace('Takt ', '')}</small><b>ab Takt ${barTxt(Math.round(x.bTs + q.at - L.T[i].off))} in A</b><span>›</span></button>`).join('')}
-      <button class="btn" data-e="vdnew">＋ Vocal-Drop setzen</button><div class="lbl">Oder Track A in der Zeitleiste gedrückt halten. Den rosa Reiter kannst du ziehen, antippen öffnet ihn.</div></details>
-    <details class="fold" data-fold="tempo"${op('tempo')}><summary>Tempo-Wechsel</summary>${L.fixed ? '<div class="lbl">Das Tempo ist fest eingestellt (⚙).</div>' : `
-      <div class="seg sm wrap">${[['before', 'Vorher'], ['in', 'Im Übergang'], ['after', 'Danach'], ['custom', 'Eigener']].map(([k, n]) => `<button data-rpos="${k}" class="${tr.ramp.pos === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="lbl">Verlauf</div><div class="seg sm wrap">${[['lin', 'Gleichmäßig'], ['smooth', 'Weich'], ['steps', 'Stufen']].map(([k, n]) => `<button data-rshape="${k}" class="${(tr.ramp.shape || 'lin') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      ${tr.ramp.pos === 'in' ? '' : `<div class="lbl">Länge</div><div class="seg sm">${[4, 8, 16, 32].map(b => `<button data-rbars="${b}" class="${tr.ramp.bars === b ? 'on' : ''}">${b}</button>`).join('')}</div>`}
-      <div class="lbl">Die orangen Punkte in der Tempo-Spur kannst du auch direkt ziehen.</div>`}</details>
-    <details class="fold" data-fold="echo"${op('echo')}><summary>Echo-Out · ${ec.on ? 'an' : 'aus'}</summary>
-      <button class="btn${ec.on ? ' pri' : ''}" data-e="echo">${ec.on ? 'Echo-Out ausschalten' : 'Echo-Out einschalten'}</button>
-      ${ec.on ? `<div class="er"><span>Ab</span><input type="range" data-ec="at" min="0" max="100" value="${Math.round(ec.at * 100)}"><b class="v">${Math.round(ec.at * 100)} %</b></div>
-      <div class="lbl">Länge</div><div class="seg sm">${[[.5, '½'], [.75, '¾'], [1, '1'], [2, '2']].map(([v, n]) => `<button data-elen="${v}" class="${ec.len === v ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="er"><span>Feedback</span><input type="range" data-ec="fb" min="10" max="80" value="${Math.round(ec.fb * 100)}"><b class="v">${Math.round(ec.fb * 100)} %</b></div>` : ''}</details>
-    <details class="fold" data-fold="tail"${op('tail')}><summary>Ende von Track A</summary>
-      <div class="seg sm wrap">${[[0, 'Mit Übergang'], [8, '+2'], [16, '+4'], [32, '+8'], [64, '+16'], [-1, 'Bis Ende']].map(([v, n]) => `<button data-tail="${v}" class="${tl.len === v ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="lbl">${tl.len ? 'Track A läuft nach dem Übergang weiter. Den Griff am Ende kannst du auch ziehen.' : 'Track A endet mit dem Übergang.'}</div></details>
-    <details class="fold" data-fold="fine"${op('fine')}><summary>Feinabstimmung</summary>
-      ${stp('Start A', 'Beat', 'data-out="-1"', 'data-out="1"')}${stp('Einstieg B', 'Beat', 'data-in="-1"', 'data-in="1"')}
-      <div class="er"><span>Phase B</span><div class="es"><button class="sb sm" data-nud="-10">−10</button><button class="sb sm" data-nud="-1">−1</button><b>${(tr.nudge || 0) >= 0 ? '+' : ''}${tr.nudge || 0} ms</b><button class="sb sm" data-nud="1">+1</button><button class="sb sm" data-nud="10">+10</button></div></div></details>
-    <details class="fold" data-fold="more"${op('more')}><summary>Übertragen</summary>
-      <button class="btn" data-e="all">Auf alle Übergänge anwenden</button><button class="btn" data-e="psave">Als eigene Vorlage sichern …</button>
-      <div class="row2b"><button class="btn" data-e="copy">Kopieren</button><button class="btn" data-e="paste" ${ED.clip ? '' : 'disabled'}>Einfügen</button></div>
-      <button class="tgl${S.pastePos ? ' on' : ''}" data-e="ppos"><i></i>Einfügen mit Länge &amp; Position</button>
-      <div class="er"><span>Grid B</span><div class="es"><button class="sb sm" data-gb="-0.005">−5 ms</button><button class="sb sm" data-gb="0.005">+5 ms</button></div></div></details>
-    <div class="lbl hint">Ein Finger blättert · zwei Finger zoomen · Punkte ziehen · doppelt tippen setzt oder löscht einen Punkt · Raute biegt · Track B halten und ziehen verschiebt seinen Einstieg · Punkt, Vocal-Drop oder Track halten öffnet ein Menü (kopieren, einfügen …) · oben am Reiter ziehen verschiebt den Übergang, am weißen Rand die Länge</div>`;
-  el.scrollTop = keep; ED.ps = keep; requestAnimationFrame(() => { el.scrollTop = keep; ED.ps = keep; });
+  const A = trk(m.items[i].tid), B = trk(m.items[i + 1].tid), c = compat(A, B), ec = tr.fx.echo, tl = tailOf(tr), pw = ED.pw, tab = ED.tab || 'x';
+  const stp = (lbl, val, dn, upx, more) => `<div class="er"><span>${lbl}</span><div class="es"><button class="sb sm" ${dn}>‹</button><b>${val}</b><button class="sb sm" ${upx}>›</button>${more || ''}</div></div>`;
+  const chips = (k, cur, opts, cls = '') => `<div class="chs ${cls}">${opts.map(([v, n]) => `<button data-${k}="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const spark = l => { const ln = tr.lanes[l.k]; if (!ln) return ''; const W = 60, H = 14, path = pts => { let d = ''; for (let n = 0; n <= 24; n++) { const u = n / 24, v = curveVal(pts, u); d += (n ? 'L' : 'M') + (u * W).toFixed(1) + ',' + (1 + (1 - v) * (H - 2)).toFixed(1); } return d; };
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${path(ln.A)}" stroke="${DECK[i % 2]}"/><path d="${path(ln.B)}" stroke="${DECK[(i + 1) % 2]}"/></svg>`; };
+  const md = tr.modes[ED.lane] || { m: 'none' }, M = modeOf(md.m), mv = md.v ?? M.v;
+  const S1 = `<div class="pc">
+      <button class="hear" data-e="hear">▶ Übergang vorhören</button>
+      <div class="cd"><button class="pre" data-e="pre"><i>✦</i><span><small>Vorlage</small><b>${esc(presetName(tr))}</b></span><em>▾</em></button>
+        ${chips('bars', tr.bars, [2, 4, 8, 16, 32, 64].map(b => [b, b]))}</div>
+      <div class="cd">${stp('Start A', x.out != null ? bTxt(x.out) : '–', 'data-out="-4"', 'data-out="4"', `<button class="sb sm" data-e="secA" aria-label="Abschnitte">⋮</button>`)}
+        ${stp('Einstieg B', bTxt(tr.in || 0), 'data-in="-4"', 'data-in="4"', `<button class="sb sm" data-e="secB" aria-label="Abschnitte">⋮</button>`)}</div></div>`;
+  const S2 = `<div class="pc"><div class="lns">${LANES.map(l => { const q = tr.modes[l.k] || { m: 'none' }, Q = modeOf(q.m);
+      return `<button class="ln${ED.lane === l.k ? ' on' : ''}${q.m === 'none' ? ' off' : ''}" data-lane="${l.k}"><b><i style="background:${l.c}"></i>${l.n}</b><small>${Q.n}${Q.v != null && q.m !== 'man' ? ' ' + Math.round((q.v ?? Q.v) * 100) + '%' : ''}</small>${spark(l)}</button>`; }).join('')}</div>
+    <div class="cd"><div class="er"><b>${laneOf(ED.lane).n}</b><span>${md.m === 'man' ? 'Punkte auf der Welle ziehen' : 'auf der Wellenform'}</span></div>
+      ${chips('md', md.m, MODES.map(o => [o.m, o.n]), 'scr')}
+      ${M.v != null && md.m !== 'man' ? `<div class="er"><span>${M.lbl}</span><input type="range" data-mv="1" min="${M.m.startsWith('swap') ? 1 : 5}" max="${M.m.startsWith('swap') ? 99 : 100}" value="${Math.round(mv * 100)}"><b class="v">${Math.round(mv * 100)} %</b></div>` : ''}</div></div>`;
+  const S3 = `<div class="pc">${L.fixed ? '<div class="cd"><div class="er"><span>Das Tempo ist fest eingestellt.</span><button class="lnk" data-e="set">⚙ ändern</button></div></div>' : `
+      <div class="cd"><div class="er"><b>Tempo-Wechsel</b><span>${x.tA ? x.tA.toFixed(1) + ' → ' + x.tB.toFixed(1) + ' BPM' : ''}</span></div>${chips('rpos', tr.ramp.pos, [['before', 'Vorher'], ['in', 'Im Übergang'], ['after', 'Danach'], ['custom', 'Eigener']], 'wr')}</div>
+      <div class="cd"><div class="er"><span>Verlauf</span></div>${chips('rshape', tr.ramp.shape || 'lin', [['lin', 'Gleichmäßig'], ['smooth', 'Weich'], ['steps', 'Stufen']])}
+        ${tr.ramp.pos === 'in' ? '' : `<div class="er"><span>Länge</span>${chips('rbars', tr.ramp.bars, [4, 8, 16, 32].map(b => [b, b + ' T']), 'in')}</div>`}</div>`}
+      <div class="lbl" style="padding:0 2px">Orange Punkte in der Tempo-Spur lassen sich auch ziehen.</div></div>`;
+  const drops = (tr.drops || []).filter(q => !q.draft);
+  const S4 = `<div class="pc">
+      <div class="cd"><div class="er"><b>🎤 Vocal-Drops</b><button class="lnk" data-e="vdnew">＋ setzen</button></div>
+        ${drops.length ? `<div class="chs scr">${drops.map((q, j) => `<button data-vd="${j}">B ${vdRangeTxt(q.src || 0, q.len).replace('Takt ', 'T ')}</button>`).join('')}</div>` : ''}</div>
+      <div class="cd"><div class="er"><b>Echo-Out</b>${ec.on ? chips('elen', ec.len, [[.5, '½'], [.75, '¾'], [1, '1'], [2, '2']], 'in mini') : ''}<button class="tgl sm${ec.on ? ' on' : ''}" data-e="echo"><i></i></button></div>
+        ${ec.on ? `<div class="er two"><span>Ab</span><input type="range" data-ec="at" min="0" max="100" value="${Math.round(ec.at * 100)}"><b class="v">${Math.round(ec.at * 100)}%</b><span>FB</span><input type="range" data-ec="fb" min="10" max="80" value="${Math.round(ec.fb * 100)}"><b class="v">${Math.round(ec.fb * 100)}%</b></div>` : ''}</div>
+      <div class="cd"><div class="er"><b>Ende A</b>${chips('tail', tl.len, [[0, 'mit Übergang'], [16, '+4'], [32, '+8'], [64, '+16'], [-1, 'Ende']], 'in mini')}</div></div></div>`;
+  const TABS = [['x', 'Übergang', S1], ['k', 'Kurven', S2], ['t', 'Tempo', S3], ['f', 'Effekte', S4]];
+  let body;
+  if (pw >= 3) { const t3 = tab === 'f' ? 'f' : 't'; body = `<div class="pcols c3"><div><div class="ph">Übergang</div>${S1}</div><div><div class="ph">Kurven</div>${S2}</div><div><div class="tabs">${[['t', 'Tempo'], ['f', 'Effekte']].map(([k, n]) => `<button data-tab="${k}" class="${k === t3 ? 'on' : ''}">${n}</button>`).join('')}</div>${t3 === 'f' ? S4 : S3}</div></div>`; }
+  else if (pw === 2) { const pair = tab === 't' || tab === 'f' ? 1 : 0; body = `<div class="tabs">${[['x', 'Übergang · Kurven'], ['t', 'Tempo · Effekte']].map(([k, n], q) => `<button data-tab="${k}" class="${q === pair ? 'on' : ''}">${n}</button>`).join('')}</div><div class="pcols c2">${TABS.slice(pair * 2, pair * 2 + 2).map(t => `<div>${t[2]}</div>`).join('')}</div>`; }
+  else body = `<div class="tabs">${TABS.map(t => `<button data-tab="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</button>`).join('')}</div>${(TABS.find(t => t[0] === tab) || TABS[0])[2]}`;
+  el.innerHTML = `<div class="hd"><button class="sb sm" data-nav="-1" ${i ? '' : 'disabled'}>‹</button><div class="ttl"><b>Übergang ${i + 1} / ${m.trans.length}${x.warn ? ' <span style="color:#ffb547">!</span>' : ''}</b>
+      <small><span class="key" style="background:${keyCol(A)}">${camS(A)}</span> ${esc(A.title || A.file)} → <span class="key" style="background:${keyCol(B)}">${camS(B)}</span> ${esc(B.title || B.file)} · <span style="color:${compatCol(c)}">${compatTxt(c)}</span></small></div>
+      <button class="sb sm" data-e="more" aria-label="Mehr">⋯</button><button class="sb sm" data-nav="1" ${i < m.trans.length - 1 ? '' : 'disabled'}>›</button></div>${body}`;
 }
-// Schnellwahl über erkannte Abschnitte: Ausstieg nach einem Abschnitt in A, Einstieg an einem Abschnitt in B
+// Abschnitte, Feinabstimmung und Übertragen als kleine Fenster, damit die Leiste kompakt bleibt
+function edSecSheet(kind) { const m = curMix(), L = mixLayout(m, trk), i = ED.selT, tr = m.trans[i], x = L.X[i], k = kind === 'out' ? i : i + 1, t = trk(m.items[k].tid);
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">${kind === 'out' ? 'Start in Track A' : 'Einstieg in Track B'}</b><div class="lbl" style="padding:0 6px">${esc(t.title || t.file)} – nach erkannten Abschnitten</div>${secChips(t, m.items[k].mult, kind, kind === 'out' ? x.out : tr.in || 0, tr.bars * 4) || '<div class="lbl" style="padding:6px">Keine Abschnitte erkannt.</div>'}`);
+  if (kind === 'out') bg.querySelector('.sheet').insertAdjacentHTML('beforeend', `<button class="it" data-sec="auto" ${tr.out == null ? 'disabled' : ''}>Automatisch${tr.out == null ? ' (aktiv)' : ''}</button>`);
+  bg.classList.add('side', 'secs-sh'); bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-sec]'); if (!b) return; if (b.dataset.sec === 'auto') { bg.remove(); return edEdit(mm => { mm.trans[i].out = null; }); } bg.remove(); const [kk, bb] = b.dataset.sec.split(':'); edEdit(mm => { if (kk === 'out') mm.trans[i].out = +bb; else mm.trans[i].in = +bb; }); }; }
+function edFineSheet() { const tr = curMix().trans[ED.selT];
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Feinabstimmung</b>
+    <div class="er"><span>Start A</span><div class="es"><button class="sb" data-out="-1">‹ Beat</button><button class="sb" data-out="1">Beat ›</button></div></div>
+    <div class="er"><span>Einstieg B</span><div class="es"><button class="sb" data-in="-1">‹ Beat</button><button class="sb" data-in="1">Beat ›</button></div></div>
+    <div class="er"><span>Phase B</span><div class="es"><button class="sb sm" data-nud="-10">−10</button><button class="sb sm" data-nud="-1">−1</button><b>${(tr.nudge || 0) >= 0 ? '+' : ''}${tr.nudge || 0} ms</b><button class="sb sm" data-nud="1">+1</button><button class="sb sm" data-nud="10">+10</button></div></div>
+    <div class="er"><span>Grid B</span><div class="es"><button class="sb sm" data-gb="-0.005">−5 ms</button><button class="sb sm" data-gb="0.005">+5 ms</button></div></div>`);
+  bg.classList.add('side'); bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button'); if (!b) return; edClick({ target: b }); bg.remove(); edFineSheet(); }; }
+function edMoreSheet() {
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Übergang ${ED.selT + 1}</b><button class="it" data-e="fine">Feinabstimmung …</button><button class="it" data-e="copy">Kopieren</button><button class="it" data-e="paste" ${ED.clip ? '' : 'disabled'}>Einfügen</button>
+    <button class="tgl${S.pastePos ? ' on' : ''}" data-e="ppos"><i></i>Einfügen mit Länge &amp; Position</button><button class="it" data-e="all">Auf alle Übergänge anwenden</button><button class="it" data-e="psave">Als eigene Vorlage sichern …</button>`);
+  bg.classList.add('side'); bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button'); if (!b || b.disabled) return; bg.remove(); edClick({ target: b }); if (b.dataset.e === 'ppos') edMoreSheet(); }; }
 function secChips(t, mult, kind, cur, len) {
   const ps = partsOf(t, mult); if (!ps.length) return ''; const nB = Math.floor(gridOf(t, mult).bAt(t.dur));
   return `<div class="secs">${ps.map(p => { let b, txt; if (kind === 'out') { b = p.e >= nB - 2 ? Math.max(0, Math.floor((p.e - len) / 4) * 4) : p.e; txt = (p.e >= nB - 2 ? 'Ende ' : 'Nach ') + p.label; } else { b = p.b; txt = p.label; }
@@ -1446,7 +1474,7 @@ function secChips(t, mult, kind, cur, len) {
 function edClick(e) {
   const b = e.target.closest('button,summary'); if (!b || b.disabled) return; const d = b.dataset, i = ED.selT, m = curMix();
   if (d.e === 'back') { edLand(false); if (isLand()) go('order'); return; }
-  if (d.e === 'col') { if (b.dataset.dragged) return; return edCol(!ED.col); }
+  if (d.e === 'col') { if (b.dataset.dragged) return; return edPw(ED.pw ? 0 : 1); }
   if (d.e === 'add') return pickTracks();
   if (d.e === 'undo') return undo(); if (d.e === 'redo') return redo(); if (d.e === 'fit') return edFitAll(); if (d.e === 'set') return edSettings();
   if (b.id === 'ePlay') return MP.on ? mStop() : mPlay(MP.cur);
@@ -1454,10 +1482,13 @@ function edClick(e) {
   if (d.nav) return edSel(i + +d.nav);
   if (d.e === 'hear') { const L = mixLayout(m, trk), x = L.X[i]; return mPlay(Math.max(0, L.tOfB(x.bTs - 16))); }
   if (d.e === 'pre') return edPresets();
+  if (d.tab) { ED.tab = d.tab; return edPanel(); }
+  if (d.e === 'secA') return edSecSheet('out'); if (d.e === 'secB') return edSecSheet('in'); if (d.e === 'fine') return edFineSheet(); if (d.e === 'more') return edMoreSheet();
+  if (d.md) { const k = ED.lane, tr = m.trans[i], old = tr.modes[k] || {}, M = modeOf(d.md); return edEdit(mm => { const t2 = mm.trans[i]; t2.modes[k] = { m: d.md, v: old.m === d.md ? old.v : M.v }; if (d.md !== 'man') t2.lanes[k] = genLane(k, t2.modes[k]); t2.preset = 'custom'; }); }
   if (d.e === 'vdnew') return vdNew(i);
   if (d.vd != null) return vdOpen(i, null, +d.vd);
   if (d.e === 'mode') return edMode(ED.lane);
-  if (d.lane) { if (ED.lane === d.lane) return edMode(d.lane); ED.lane = d.lane; edPanel(); edDraw(); return; }
+  if (d.lane) { ED.lane = d.lane; edPanel(); edDraw(); return; }
   if (d.bars) return edEdit(mm => mm.trans[i].bars = +d.bars);
   if (d.out) return edEdit(mm => { const L = mixLayout(mm, trk); mm.trans[i].out = d.out === 'auto' ? null : Math.max(0, (L.X[i] ? L.X[i].out : 0) + +d.out); });
   if (d.in) return edEdit(mm => mm.trans[i].in = (mm.trans[i].in || 0) + +d.in);
@@ -1479,6 +1510,9 @@ function edClick(e) {
   if (d.gb) { const t = trk(m.items[i + 1].tid); if (t.gm) t.gm.forEach(mk => mk.t += +d.gb); else { t.t0 += +d.gb; if (t.t0 < 0) t.t0 += 4 * 60 / t.bpm; } DB.put('tracks', t); edDraw(); edReplay(); return toast(`Grid von Track B ${+d.gb > 0 ? '+' : '−'}5 ms`); }
 }
 document.addEventListener('toggle', e => { const f = e.target.dataset && e.target.dataset.fold; if (f && e.target.closest('#ePanel')) ED.open[f] = e.target.open; }, true);
+document.addEventListener('input', e => { if (!(e.target.dataset && e.target.dataset.mv && e.target.closest('#ePanel'))) return; const tr = curMix().trans[ED.selT], k = ED.lane; tr.modes[k].v = +e.target.value / 100; tr.lanes[k] = genLane(k, tr.modes[k]); tr.preset = 'custom'; e.target.nextElementSibling.textContent = e.target.value + ' %'; edDraw(); });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.mv && e.target.closest('#ePanel')) { saveMixes(); edPanel(); edReplay(); } });
+document.addEventListener('pointerdown', e => { if (e.target.dataset && e.target.dataset.mv && e.target.closest('#ePanel')) snap(); });
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.ec; if (!k || !e.target.closest('#ePanel')) return; const ec = curMix().trans[ED.selT].fx.echo; ec[k] = +e.target.value / 100; e.target.nextElementSibling.textContent = e.target.value + ' %'; edDraw(); });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.ec && e.target.closest('#ePanel')) { saveMixes(); edReplay(); } });
 document.addEventListener('pointerdown', e => { if (e.target.dataset && e.target.dataset.ec && e.target.closest('#ePanel')) snap(); });
