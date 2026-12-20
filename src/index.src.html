@@ -1524,7 +1524,7 @@ function vdRender() {
   const tg = (id, on, lbl) => `<button class="tgl${on ? ' on' : ''}" id="${id}"><i></i>${lbl}</button>`;
   box.innerHTML = `<div class="vdc vdL">
       <div class="vdh"><b>🎤 Vocal-Drop</b><small>in ${esc(v.eA.t.title || v.eA.t.file)} ab Takt ${barTxt(blA)}</small><button class="lnk" id="vdInfo" aria-label="Was ist ein Vocal-Drop?">ⓘ</button><button class="lnk" id="vdX" aria-label="Schließen" style="margin-left:0;color:#ccc">✕</button></div>
-      <div class="lbl">Ausschnitt aus <b style="color:#ff7cc5">${esc(v.eB.t.title || v.eB.t.file)}</b> · oben antippen springt · Mitte ziehen verschiebt · Ränder ändern die Länge</div>
+      <div class="lbl">Ausschnitt aus <b style="color:#ff7cc5">${esc(v.eB.t.title || v.eB.t.file)}</b></div>
       <canvas id="vdOv" class="wv" style="height:40px;touch-action:none"></canvas>
       <canvas id="vdDt" class="wv" style="flex:1;min-height:64px;touch-action:none"></canvas>
       <div class="er"><span>Länge</span>${seg('vlen', d.len, [[4, '1 Takt'], [8, '2 Takte'], [16, '4 Takte']])}<b class="v vdw">${esc(vdRangeTxt(d.src || 0, d.len))}</b></div>
