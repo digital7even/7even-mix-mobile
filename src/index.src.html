@@ -177,7 +177,7 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 .sheet-bg.side { align-items: stretch; justify-content: flex-end } .sheet-bg.side .sheet { width: min(420px, 60vw); border-radius: 22px 0 0 22px; overflow-y: auto; padding-top: 14px } .sheet-bg.side .grab { display: none }
 .pscroll { display: flex; flex-direction: column; gap: 4px }
 @media (orientation: landscape) and (max-height: 600px) { .sheet { max-height: 100vh; overflow-y: auto } }
-.toast { z-index: 40 !important }
+.toast { z-index: 40 !important; pointer-events: none } .toast button { pointer-events: auto }
 .mrow { gap: 10px } .mrow .nr { width: 20px; text-align: center; color: var(--mute); font-size: 12.5px } .mrow .x { width: 40px; height: 40px; border-radius: 12px; color: #aaa; font-size: 15px; flex: none }
 .sheet-bg.side.wide .sheet { width: min(640px, 82vw) }
 #vdBox { display: flex; flex-direction: column; gap: 8px } .vdh { display: flex; align-items: baseline; gap: 10px; padding: 0 2px } .vdh b { font: 600 17px P } .vdh small { color: var(--mute); font-size: 12.5px }
@@ -200,6 +200,9 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 @media (orientation: portrait) { .sheet-bg.full #vdBox { grid-template-columns: 1fr; overflow-y: auto } }
 #med .egrip { flex: none; width: 16px; display: grid; place-items: center; background: #121212; border-left: 1px solid var(--line); touch-action: none } #med .egrip i { width: 4px; height: 44px; border-radius: 2px; background: #555 }
 #med .ew.col .ep { display: none } #med .ew.col .egrip { width: 20px } #med .ew.col .egrip i { background: #b35cff }
+#med .secs { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin-top: -2px } #med .secs::-webkit-scrollbar { display: none }
+#med .secs button { flex: none; height: 30px; padding: 0 10px; border-radius: 9px; background: var(--p2); font-size: 12px; white-space: nowrap } #med .secs button.on { background: rgba(155, 44, 255, .35); color: #fff }
+.sheet button.it:disabled { opacity: .35 }
 .toast button { margin-left: 12px; color: #c9a6ff; font-weight: 600 }
 .toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
@@ -1110,9 +1113,11 @@ function edBind(el) {
     const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; EP.pts.set(e.pointerId, { x: px, y: py });
     if (EP.pts.size === 2) { clearTimeout(EP.hold); if (edrag && edrag.snapped) hist.u.pop(); const [a, b] = [...EP.pts.values()]; edrag = { k: 'pinch', d: Math.abs(a.x - b.x) || 1, pps: ED.pps, c: ED.x0 + (a.x + b.x) / 2 / ED.pps }; return; }
     const h = edHit(px, py), m = curMix(); edrag = { k: 'wait', h, x0: px, y0: py, px, py, vx0: ED.x0, t: Date.now(), moved: false };
-    if (h.k === 'drop') { const L = EG.L, dd = m.trans[h.g.i].drops[h.g.j]; snap(); edrag = { k: 'drop', g: h.g, part: h.part, b0: L.bOfT(h.T), at0: dd.at, len0: dd.len, src0: dd.src || 0, L, x0: px, y0: py, px, py, moved: false, snapped: true }; edDraw(); return; }
+    if (h.k === 'drop') { const L = EG.L, dd = m.trans[h.g.i].drops[h.g.j]; snap(); edrag = { k: 'drop', g: h.g, part: h.part, b0: L.bOfT(h.T), at0: dd.at, len0: dd.len, src0: dd.src || 0, L, x0: px, y0: py, px, py, moved: false, snapped: true }; edDraw();
+      EP.hold = setTimeout(() => { if (!edrag || edrag.k !== 'drop' || edrag.moved) return; hist.u.pop(); edrag = null; if (navigator.vibrate) try { navigator.vibrate(20); } catch { } edDraw(); edDropMenu(h.g.i, h.g.j); }, 450); return; }
     if (['pt', 'bend', 'ramp', 'tail', 'move', 'len'].includes(h.k)) { if (h.k !== 'move' && h.k !== 'len' && MP.on) { } snap(); edrag.snapped = true; const L = EG.L;
-      if (h.k === 'pt') { markManual(m.trans[ED.selT]); Object.assign(edrag, { k: 'pt', side: h.side, n: h.n }); }
+      if (h.k === 'pt') { Object.assign(edrag, { k: 'pt', side: h.side, n: h.n });
+        EP.hold = setTimeout(() => { if (!edrag || edrag.k !== 'pt' || edrag.moved) return; hist.u.pop(); edrag = null; if (navigator.vibrate) try { navigator.vibrate(20); } catch { } edDraw(); edPtMenu(h.side, h.n); }, 450); }
       if (h.k === 'bend') { const tr = m.trans[ED.selT]; markManual(tr); Object.assign(edrag, { k: 'bend', side: h.side, n: h.n, c0: tr.lanes[ED.lane][h.side][h.n][2] || 0 }); }
       if (h.k === 'ramp') { const x = L.X[h.i], rp = m.trans[h.i].ramp; if (rp.pos !== 'custom') { rp.pos = 'custom'; rp.a = x.r0 - x.bTs; rp.b = x.r1 - x.bTs; } Object.assign(edrag, { k: 'ramp', i: h.i, end: h.end, L, bTs: x.bTs }); }
       if (h.k === 'tail') { const x = L.X[h.i], eA = L.T[h.i], endA = eA.off + eA.g.bAt(eA.t.dur), lim = L.X[h.i + 1] ? L.X[h.i + 1].bTs : Infinity; Object.assign(edrag, { k: 'tail', i: h.i, L, bTe: x.bTe, max: Math.min(endA, lim) - x.bTe }); }
@@ -1120,13 +1125,13 @@ function edBind(el) {
       edDraw(); return; }
     // Track B des gewählten Übergangs gedrückt halten → Einstieg verschieben; anderen Track gedrückt halten → Track-Menü
     if (h.k === 'lane' && h.ti >= 0) EP.hold = setTimeout(() => { if (!edrag || edrag.k !== 'wait' || edrag.moved) return; if (navigator.vibrate) try { navigator.vibrate(20); } catch { }
-      const L = EG.L; if (h.ti === ED.selT + 1 && L.X[ED.selT] && h.inX === ED.selT) { snap(); edrag = { k: 'bin', i: ED.selT, b0: L.bOfT(h.T), in0: m.trans[ED.selT].in || 0, L, px: edrag.px, py: edrag.py, snapped: true, lbl: 'Einstieg Track B verschieben' }; edDraw(); }
-      else { edrag = null; edTrackMenu(h.ti, dropSpot(h.T, h.d)); } }, 450);
+      const L = EG.L; if (h.ti === ED.selT + 1 && L.X[ED.selT]) { snap(); edrag = { k: 'bin', h, i: ED.selT, b0: L.bOfT(h.T), in0: m.trans[ED.selT].in || 0, L, x0: edrag.px, y0: edrag.py, px: edrag.px, py: edrag.py, snapped: true, moved: false, lbl: 'Einstieg Track B: ziehen' }; edDraw(); }
+      else { edrag = null; edTrackMenu(h.ti, h); } }, 450);
   });
   el.addEventListener('pointermove', e => { if (!EP.pts.has(e.pointerId) || !edrag) return; const cv = $('#eCv'), r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; EP.pts.set(e.pointerId, { x: px, y: py });
     const m = curMix(), T = ED.x0 + px / ED.pps, d = edrag;
     if (d.k === 'pinch') { if (EP.pts.size < 2) return; const [a, b] = [...EP.pts.values()], f = (Math.abs(a.x - b.x) || 1) / d.d; ED.pps = clamp(d.pps * f, 0.3, 400); ED.x0 = d.c - (a.x + b.x) / 2 / ED.pps; edDraw(); return; }
-    if (!d.moved && Math.hypot(px - d.x0, py - d.y0) > 8) d.moved = true; if (!d.moved) return; d.px = px; d.py = py;
+    if (!d.moved && Math.hypot(px - d.x0, py - d.y0) > 8) { d.moved = true; clearTimeout(EP.hold); } if (!d.moved) return; d.px = px; d.py = py;
     if (d.k === 'wait') { clearTimeout(EP.hold); d.k = d.h.k === 'ruler' ? 'scrub' : 'pan'; if (d.k === 'scrub') d.was = MP.on; }
     if (d.k === 'pan') { ED.x0 = d.vx0 - (px - d.x0) / ED.pps; edDraw(); return; }
     if (d.k === 'scrub') { if (MP.on) mStop(); MP.cur = clamp(T, 0, EG.L.total); edHead(); return; }
@@ -1142,7 +1147,7 @@ function edBind(el) {
     if (d.k === 'len') { const bars = clamp(Math.round((d.L.bOfT(T) - d.bTs) / 4), 1, 128); m.trans[d.i].bars = bars; d.lbl = bars + ' Takte'; edDraw(); return; }
     const tr = m.trans[ED.selT], pts = tr.lanes[ED.lane][d.side], { G, L } = EG, x = L.X[ED.selT], dk = d.side === 'A' ? ED.selT % 2 : (ED.selT + 1) % 2;
     if (d.k === 'bend') { const p = pts[d.n], dir = Math.sign(p[1] - pts[d.n - 1][1]) || 1; p[2] = clamp(d.c0 - dir * (d.y0 - py) / 70, -1, 1); d.lbl = 'Biegung ' + Math.round(p[2] * 100); edDraw(); return; }
-    if (d.k === 'pt') { const n = d.n, last = pts.length - 1, a = (x.Ts - ED.x0) * ED.pps, b = (x.Te - ED.x0) * ED.pps; let u = (px - a) / (b - a), v = clamp(1 - (py - G.cy0[dk]) / (G.cy1[dk] - G.cy0[dk]), 0, 1);
+    if (d.k === 'pt') { if (!d.man) { d.man = true; markManual(tr); } const n = d.n, last = pts.length - 1, a = (x.Ts - ED.x0) * ED.pps, b = (x.Te - ED.x0) * ED.pps; let u = (px - a) / (b - a), v = clamp(1 - (py - G.cy0[dk]) / (G.cy1[dk] - G.cy0[dk]), 0, 1);
       const lo = n === 0 ? 0 : n === last ? 1 : pts[n - 1][0] + 1e-4, hi = n === 0 ? 0 : n === last ? 1 : pts[n + 1][0] - 1e-4; u = snapU(u, lo, hi, x.len); v = snapV(v); pts[n] = [u, v, pts[n][2] || 0];
       const beat = u * x.len; d.lbl = `${laneOf(ED.lane).n} ${laneTxt(ED.lane, v)} · Takt ${Math.floor(beat / 4) + 1}.${Math.floor(beat % 4) + 1}`; edDraw(); }
   });
@@ -1154,6 +1159,7 @@ function edBind(el) {
     if (d.snapped && !d.moved && (d.k === 'pt' || d.k === 'bend' || d.k === 'ramp' || d.k === 'tail' || d.k === 'len')) { hist.u.pop(); if (d.k === 'pt') edTapPoint(d); edDraw(); return; }
     if (d.k === 'tmove' && !d.moved) { hist.u.pop(); return edDraw(); }
     if (d.k === 'drop' && !d.moved) { hist.u.pop(); return vdOpen(d.g.i, null, d.g.j); }
+    if (d.k === 'bin' && !d.moved) { hist.u.pop(); edDraw(); return edTrackMenu(d.h.ti, d.h); }
     saveMixes(); edRender(); edReplay(); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('click', edClick);
@@ -1171,20 +1177,48 @@ function edTap(h, px, py) {
 // Punkt doppelt antippen: löschen (Anfang und Ende bleiben)
 function edTapPoint(d) { const now = Date.now(), dbl = now - EP.lastTap < 320 && Math.abs(d.px - EP.lastX) < 30; EP.lastTap = now; EP.lastX = d.px; if (!dbl) return;
   const pts = curMix().trans[ED.selT].lanes[ED.lane][d.side]; if (d.n > 0 && d.n < pts.length - 1) edEdit(m => { m.trans[ED.selT].lanes[ED.lane][d.side].splice(d.n, 1); markManual(m.trans[ED.selT]); }, true); EP.lastTap = 0; }
-function edTrackMenu(i, spot) {
-  const m = curMix(), it = m.items[i], t = it && trk(it.tid); if (!t) return;
+const pct = v => Math.round(v * 100) + ' %';
+let PTCLIP = null, DCLIP = null;
+function edTrackMenu(i, h) {
+  const m = curMix(), it = m.items[i], t = it && trk(it.tid); if (!t) return; const spot = h && h.T != null ? dropSpot(h.T, h.d) : null;
+  const L = EG.L, x = L.X[ED.selT], inSel = h && h.inX === ED.selT && h.u > 0 && h.u < 1, nu = inSel ? Math.round(h.u * x.len) / x.len : null, nv = inSel ? snapV(h.v) : null;
+  const ptFree = inSel && !curMix().trans[ED.selT].lanes[ED.lane][h.side].some(q => Math.abs(q[0] - nu) < 1e-4);
   const bg = sheet(`<div class="lbl" style="padding:0 6px 6px">${i + 1}. ${esc(t.title || t.file)} · ${t.bpm.toFixed(2)} BPM</div>
-    ${spot ? `<button class="it" data-a="vd" style="color:#ff7cc5">🎤 Vocal-Drop hier setzen · Takt ${barTxt(spot.bl)}</button>` : ''}<div class="lbl" style="padding:0 6px">Tempo im Mix</div>
+    ${inSel ? `<button class="it" data-a="np" ${ptFree ? '' : 'disabled'}>Neuen Punkt hier · ${laneOf(ED.lane).n} ${pct(nv)}</button>${PTCLIP ? `<button class="it" data-a="pp" ${ptFree ? '' : 'disabled'}>Kopierten Punkt hier einfügen · ${pct(PTCLIP.v)}</button>` : ''}` : ''}
+    ${spot ? `<button class="it" data-a="vd" style="color:#ff7cc5">🎤 Vocal-Drop hier setzen · Takt ${barTxt(spot.bl)}</button>${DCLIP ? `<button class="it" data-a="vdp" style="color:#ff7cc5">🎤 Vocal-Drop einfügen · B Takt ${Math.floor((DCLIP.src || 0) / 4) + 1}</button>` : ''}` : ''}<div class="lbl" style="padding:0 6px">Tempo im Mix</div>
     <div class="seg">${[[.5, '½×'], [1, '1×'], [2, '2×']].map(([v, n]) => `<button data-mult="${v}" class="${(it.mult || 1) === v ? 'on' : ''}">${n}</button>`).join('')}</div>
     <button class="it" data-a="grid">Beatgrid prüfen</button><button class="it bad" data-a="rm">Aus dem Mix entfernen</button><button class="it" data-a="x">Schließen</button>`);
   bg.onclick = e => { const a = e.target.closest('[data-a],[data-mult]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
     if (a.dataset.mult) edEdit(mm => { mm.items[i].mult = +a.dataset.mult; });
     if (a.dataset.a === 'grid') { G.id = t.id; G.z0 = null; G.cue = null; edLand(false); go('grid'); }
     if (a.dataset.a === 'rm') rmFromMix(i);
-    if (a.dataset.a === 'vd') vdOpen(spot.i, spot.P, null); };
+    if (a.dataset.a === 'np' || a.dataset.a === 'pp') { const v = a.dataset.a === 'pp' ? PTCLIP.v : nv; edEdit(mm => { const tr = mm.trans[ED.selT], pts = tr.lanes[ED.lane][h.side]; let k = pts.findIndex(q => q[0] > nu); if (k < 0) k = pts.length - 1; pts.splice(k, 0, [nu, v, 0]); markManual(tr); }, true); }
+    if (a.dataset.a === 'vd') vdOpen(spot.i, spot.P, null);
+    if (a.dataset.a === 'vdp') edEdit(mm => { const L2 = mixLayout(mm, trk), x2 = L2.X[spot.i], eA = L2.T[spot.i], eB = L2.T[spot.i + 1], dd = clone(DCLIP); dd.len = Math.min(dd.len, Math.max(1, Math.floor(eA.bE - spot.P))); dd.src = clamp(dd.src || 0, 0, Math.max(0, Math.floor(eB.g.bAt(eB.t.dur)) - dd.len)); dd.at = spot.P - x2.bTs; (mm.trans[spot.i].drops = mm.trans[spot.i].drops || []).push(dd); }); };
   bg.classList.add('side');
 }
 
+// Punkt gedrückt halten: kopieren, einfügen, löschen
+function edPtMenu(side, n) {
+  const tr = curMix().trans[ED.selT], pts = tr.lanes[ED.lane][side], v = pts[n][1], mid = n > 0 && n < pts.length - 1;
+  const bg = sheet(`<div class="lbl" style="padding:0 6px 6px">Punkt · ${laneOf(ED.lane).n} ${laneTxt(ED.lane, v)}</div>
+    <button class="it" data-a="cp">Punkt kopieren · ${pct(v)}</button><button class="it" data-a="ps" ${PTCLIP ? '' : 'disabled'}>Punkt einfügen${PTCLIP ? ' · ' + pct(PTCLIP.v) : ''}</button>
+    <button class="it bad" data-a="del" ${mid ? '' : 'disabled'}>Punkt löschen</button><button class="it" data-a="x">Abbrechen</button>`); bg.classList.add('side');
+  bg.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
+    if (a.dataset.a === 'cp') { PTCLIP = { v }; toast('Punkt kopiert · ' + pct(v)); }
+    if (a.dataset.a === 'ps') edEdit(mm => { const t2 = mm.trans[ED.selT]; t2.lanes[ED.lane][side][n][1] = PTCLIP.v; markManual(t2); }, true);
+    if (a.dataset.a === 'del') edEdit(mm => { const t2 = mm.trans[ED.selT]; t2.lanes[ED.lane][side].splice(n, 1); markManual(t2); }, true); };
+}
+// Vocal-Drop gedrückt halten: bearbeiten, kopieren, duplizieren, löschen
+function edDropMenu(i, j) {
+  const bg = sheet(`<div class="lbl" style="padding:0 6px 6px">🎤 Vocal-Drop</div><button class="it" data-a="ed">Bearbeiten …</button><button class="it" data-a="cp">Kopieren</button>
+    <button class="it" data-a="dup">Duplizieren · direkt dahinter</button><button class="it bad" data-a="del">Löschen</button><button class="it" data-a="x">Abbrechen</button>`); bg.classList.add('side');
+  bg.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return; const m = curMix();
+    if (a.dataset.a === 'ed') vdOpen(i, null, j);
+    if (a.dataset.a === 'cp') { DCLIP = clone(m.trans[i].drops[j]); delete DCLIP.draft; toast('Vocal-Drop kopiert – Track A gedrückt halten zum Einfügen'); }
+    if (a.dataset.a === 'dup') { const L = mixLayout(m, trk), d = clone(m.trans[i].drops[j]), x = L.X[i], eA = L.T[i]; d.at += d.len; if (x.bTs + d.at + d.len > eA.bE + 1e-6) return toast('Dahinter ist in Track A kein Platz mehr'); edEdit(mm => mm.trans[i].drops.push(d)); }
+    if (a.dataset.a === 'del') edEdit(mm => { mm.trans[i].drops.splice(j, 1); }); };
+}
 // Seitenleiste: alle Einstellungen des gewählten Übergangs
 function edPanel() {
   const el = $('#ePanel'); if (!el) return; const m = curMix(), L = mixLayout(m, trk), i = ED.selT, tr = m.trans[i], x = L.X[i]; if (!tr || !x) { el.innerHTML = ''; return; }
@@ -1201,7 +1235,9 @@ function edPanel() {
     <button class="esel" data-e="pre"><small>Vorlage</small><b>${esc(presetName(tr))}</b><span>▾</span></button>
     <div class="lbl">Länge in Takten</div><div class="seg sm">${[2, 4, 8, 16, 32, 64].map(b => `<button data-bars="${b}" class="${tr.bars === b ? 'on' : ''}">${b}</button>`).join('')}</div>
     ${stp('Start in A', x.out != null ? bTxt(x.out) : '–', 'data-out="-4"', 'data-out="4"', tr.out != null ? '<button class="sb sm" data-out="auto">auto</button>' : '')}
+    ${secChips(A, m.items[i].mult, 'out', x.out, tr.bars * 4)}
     ${stp('Einstieg B', bTxt(tr.in || 0), 'data-in="-4"', 'data-in="4"')}
+    ${secChips(B, m.items[i + 1].mult, 'in', tr.in || 0)}
     <div class="lbl" style="margin-top:4px">Kurven je Spur – antippen zum Bearbeiten</div>
     <div class="lanes">${LANES.map(l => { const md = tr.modes[l.k] || { m: 'none' }, M = modeOf(md.m), v = md.v ?? M.v;
       return `<button class="ln${ED.lane === l.k ? ' on' : ''}${md.m === 'none' ? ' off' : ''}" data-lane="${l.k}"><i style="background:${l.c}"></i><b>${l.n}</b><small>${M.n}${M.v != null && md.m !== 'man' ? ' ' + Math.round(v * 100) + ' %' : ''}</small></button>`; }).join('')}</div>
@@ -1227,8 +1263,14 @@ function edPanel() {
       <div class="er"><span>Phase B</span><div class="es"><button class="sb sm" data-nud="-10">−10</button><button class="sb sm" data-nud="-1">−1</button><b>${(tr.nudge || 0) >= 0 ? '+' : ''}${tr.nudge || 0} ms</b><button class="sb sm" data-nud="1">+1</button><button class="sb sm" data-nud="10">+10</button></div></div></details>
     <details class="fold" data-fold="more"${op('more')}><summary>Übertragen</summary>
       <button class="btn" data-e="all">Auf alle Übergänge anwenden</button><div class="row2b"><button class="btn" data-e="copy">Kopieren</button><button class="btn" data-e="paste" ${ED.clip ? '' : 'disabled'}>Einfügen</button></div></details>
-    <div class="lbl hint">Ein Finger blättert · zwei Finger zoomen · Punkte ziehen · doppelt tippen setzt oder löscht einen Punkt · Raute biegt · Track B halten und ziehen verschiebt seinen Einstieg · oben am Reiter ziehen verschiebt den Übergang, am weißen Rand die Länge</div>`;
+    <div class="lbl hint">Ein Finger blättert · zwei Finger zoomen · Punkte ziehen · doppelt tippen setzt oder löscht einen Punkt · Raute biegt · Track B halten und ziehen verschiebt seinen Einstieg · Punkt, Vocal-Drop oder Track halten öffnet ein Menü (kopieren, einfügen …) · oben am Reiter ziehen verschiebt den Übergang, am weißen Rand die Länge</div>`;
   el.scrollTop = keep; ED.ps = keep; requestAnimationFrame(() => { el.scrollTop = keep; ED.ps = keep; });
+}
+// Schnellwahl über erkannte Abschnitte: Ausstieg nach einem Abschnitt in A, Einstieg an einem Abschnitt in B
+function secChips(t, mult, kind, cur, len) {
+  const ps = partsOf(t, mult); if (!ps.length) return ''; const nB = Math.floor(gridOf(t, mult).bAt(t.dur));
+  return `<div class="secs">${ps.map(p => { let b, txt; if (kind === 'out') { b = p.e >= nB - 2 ? Math.max(0, Math.floor((p.e - len) / 4) * 4) : p.e; txt = (p.e >= nB - 2 ? 'Ende ' : 'Nach ') + p.label; } else { b = p.b; txt = p.label; }
+    return `<button class="${cur === b ? 'on' : ''}" data-sec="${kind}:${b}" style="box-shadow:inset 3px 0 0 ${PT[p.type].c}">${esc(txt)}</button>`; }).join('')}</div>`;
 }
 function edClick(e) {
   const b = e.target.closest('button,summary'); if (!b || b.disabled) return; const d = b.dataset, i = ED.selT, m = curMix();
@@ -1248,6 +1290,7 @@ function edClick(e) {
   if (d.bars) return edEdit(mm => mm.trans[i].bars = +d.bars);
   if (d.out) return edEdit(mm => { const L = mixLayout(mm, trk); mm.trans[i].out = d.out === 'auto' ? null : Math.max(0, (L.X[i] ? L.X[i].out : 0) + +d.out); });
   if (d.in) return edEdit(mm => mm.trans[i].in = (mm.trans[i].in || 0) + +d.in);
+  if (d.sec) { const [kind, bb] = d.sec.split(':'); return edEdit(mm => { if (kind === 'out') mm.trans[i].out = +bb; else mm.trans[i].in = +bb; }); }
   if (d.nud) return edEdit(mm => mm.trans[i].nudge = (mm.trans[i].nudge || 0) + +d.nud);
   if (d.rpos) { const L0 = mixLayout(m, trk), x0 = L0.X[i]; return edEdit(mm => { const r = mm.trans[i].ramp; if (d.rpos === 'custom' && x0 && x0.r0 != null) { r.a = x0.r0 - x0.bTs; r.b = x0.r1 - x0.bTs; } r.pos = d.rpos; }); }
   if (d.rshape) return edEdit(mm => mm.trans[i].ramp.shape = d.rshape);
@@ -1490,7 +1533,7 @@ async function runQueue() {
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
   const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
   const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
-  window.__app = { S, queue, G, GD, OD, MP, ED, backKey, edPt: () => { const { L, G: g } = EG, x = L.X[ED.selT], pts = curMix().trans[ED.selT].lanes[ED.lane].A, X = t => (t - ED.x0) * ED.pps, d = ED.selT % 2, p = pts[1] || pts[0]; return { x: X(x.Ts) + p[0] * (X(x.Te) - X(x.Ts)), y: g.cy0[d] + (1 - p[1]) * (g.cy1[d] - g.cy0[d]) }; } }; // für Tests // für Tests
+  window.__app = { S, queue, G, GD, OD, MP, ED, backKey, edHit: (x, y) => edHit(x, y), edrag: () => edrag, edPt: () => { const { L, G: g } = EG, x = L.X[ED.selT], pts = curMix().trans[ED.selT].lanes[ED.lane].A, X = t => (t - ED.x0) * ED.pps, d = ED.selT % 2, p = pts[1] || pts[0]; return { x: X(x.Ts) + p[0] * (X(x.Te) - X(x.Ts)), y: g.cy0[d] + (1 - p[1]) * (g.cy1[d] - g.cy0[d]) }; } }; // für Tests // für Tests
 })();
 }
 </script>
