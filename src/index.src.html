@@ -88,6 +88,25 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 .empty { text-align: center; padding: 50px 20px; color: var(--mute) } .empty b { display: block; color: #fff; font: 600 17px P; margin-bottom: 6px }
 .soon { text-align: center; padding: 70px 24px; color: var(--mute) } .soon .ic { font-size: 40px; margin-bottom: 12px } .soon b { display: block; color: #fff; font: 600 18px P; margin-bottom: 6px }
 .foot { text-align: center; font-size: 11.5px; color: #555; padding: 10px 0 }
+/* Reihenfolge */
+.osum { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px }
+.osum .big { font: 600 17px P } .osum .bad { color: #ff7b7b } .osum .ok { color: var(--ok) }
+.chip.on { background: rgba(155, 44, 255, .28); border-color: transparent; color: #fff; font-weight: 600 }
+.olist { display: flex; flex-direction: column; position: relative }
+.orow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #1d1d1d; background: var(--bg); position: relative; transition: transform .16s }
+.orow .hd { width: 34px; height: 44px; display: grid; place-items: center; color: #666; touch-action: none; flex: none; margin-left: -6px }
+.orow .hd svg { width: 18px; height: 18px }
+.orow .nr { width: 20px; text-align: center; font-size: 12.5px; color: var(--mute); flex: none }
+.orow .cv { width: 42px; height: 42px }
+.orow .rt { min-width: 70px }
+.orow .dl { font-size: 12px; font-weight: 600 }
+.orow .dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-left: 5px; vertical-align: 1px }
+.orow .gw { color: #ffb547; font-size: 11.5px; font-weight: 600 }
+.orow.lift { z-index: 3; transition: none; background: #1c1c1c; border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .7) }
+.pick { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column }
+.pick label { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #222 }
+.pick input { width: 22px; height: 22px; accent-color: #b35cff; flex: none }
+.toast button { margin-left: 12px; color: #c9a6ff; font-weight: 600 }
 .toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
 .sheet { width: 100%; background: #171717; border-radius: 22px 22px 0 0; padding: 8px 16px calc(16px + var(--sb)); display: flex; flex-direction: column; gap: 6px }
@@ -120,14 +139,16 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SET = { bpmLo: 140, bpmHi: 220, lufs: -11 }; // wie die Standardwerte am Desktop
-const S = { view: 'start', tracks: [], prog: {} };
+const S = { view: 'start', tracks: [], prog: {}, mixes: [] };
 const DB = makeStore(() => { });
 const trk = id => S.tracks.find(t => t.id === id);
 const fmtT = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const camS = t => { const c = cam(t); return c ? c.n + c.l : '–'; };
 const keyCol = t => { const c = cam(t); return c ? `hsl(${(c.n - 1) * 30},70%,${c.l === 'A' ? 62 : 72}%)` : 'var(--p3)'; };
 let toastT = 0;
-function toast(msg) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); } el.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 2600); }
+function toast(msg, undo) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); } el.textContent = msg;
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Rückgängig'; b.onclick = () => { el.remove(); undo(); }; el.appendChild(b); }
+  clearTimeout(toastT); toastT = setTimeout(() => el.remove(), undo ? 5000 : 2600); }
 
 /* ---------- Navigation ---------- */
 const VIEWS = [
@@ -147,7 +168,7 @@ function go(v) {
   const V = VIEWS.find(x => x.k === v);
   $('#ab').innerHTML = v === 'start' ? `<img class="lg" src="/*ICON*/" alt=""><h1 class="wm"><b>7even</b>MIX<span class="mob">MOBILE</span></h1>`
     : `<h1><span class="stp">Schritt ${V.step} von 4</span>${V.n}</h1>`;
-  $('#fab').hidden = v !== 'tracks';
+  $('#fab').hidden = v !== 'tracks' && v !== 'order';
   $('main').classList.toggle('fit', v === 'grid'); render(); $('main').scrollTop = 0;
   try { history.replaceState(null, '', '#' + v); } catch { }
 }
@@ -155,7 +176,7 @@ function go(v) {
 window.addEventListener('popstate', () => { });
 
 /* ---------- Ansichten ---------- */
-function render() { if (S.view === 'start') renderStart(); else if (S.view === 'tracks') renderTracks(); else if (S.view === 'grid') renderGrid(); else renderSoon(); }
+function render() { if (S.view === 'start') renderStart(); else if (S.view === 'tracks') renderTracks(); else if (S.view === 'grid') renderGrid(); else if (S.view === 'order') renderOrder(); else renderSoon(); }
 // Begrüßung nach Tageszeit
 const greet = (h = new Date().getHours()) => h >= 5 && h < 11 ? 'Guten Morgen' : h >= 11 && h < 18 ? 'Guten Tag' : 'Guten Abend';
 function renderStart() {
@@ -171,7 +192,7 @@ function renderStart() {
 }
 function renderSoon() {
   const V = VIEWS.find(x => x.k === S.view);
-  $('#v-' + S.view).innerHTML = `<div class="soon"><div class="ic">🛠</div><b>${V.n} kommt bald</b>In dieser Testversion gibt es zuerst Start, Tracks und Beatgrid.</div>`;
+  $('#v-' + S.view).innerHTML = `<div class="soon"><div class="ic">🛠</div><b>${V.n} kommt bald</b>In dieser Testversion gibt es zuerst Start, Tracks, Beatgrid und Reihenfolge.</div>`;
 }
 function stTxt(t) {
   if (t.status === 'läuft') return `Analyse ${Math.round((S.prog[t.id] || 0) * 100)} %`;
@@ -224,7 +245,7 @@ function renderGrid() {
   if (!G.tip) setTimeout(() => { G.tip = true; const tp = $('#gTip'); if (tp) tp.style.opacity = '0'; }, 4000); // Hinweis nur einmal je Start
   gSyncPlay(); drawGrid();
 }
-function setChip(txt) { const ab = $('#ab'); if (!ab || S.view !== 'grid') return; let c = ab.querySelector('.chip'); if (!txt) { if (c) c.remove(); return; } if (!c) { c = document.createElement('span'); c.className = 'chip'; c.style.cssText = 'height:30px;font-size:12px'; ab.appendChild(c); } c.textContent = txt; }
+const setChip = txt => setChipFor('grid', txt);
 // Canvas in Gerätepixeln anlegen
 function setupCv(cv) { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1, w = Math.max(1, r.width * d | 0), h = Math.max(1, r.height * d | 0); if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, W: r.width, H: r.height }; }
 const WCOL = new Map();
@@ -362,14 +383,106 @@ function trackMenu(id) {
   document.body.appendChild(bg);
   bg.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
     if (a.dataset.a === 're') { t.status = 'wartet'; enqueue([t.id]); }
-    if (a.dataset.a === 'del') { const i = S.tracks.indexOf(t); if (i >= 0) S.tracks.splice(i, 1); const qi = queue.indexOf(t.id); if (qi > 0) queue.splice(qi, 1); await DB.del('tracks', t.id); await DB.del('blobs', t.id); render(); toast('Track entfernt'); } };
+    if (a.dataset.a === 'del') { const i = S.tracks.indexOf(t); if (i >= 0) S.tracks.splice(i, 1); const qi = queue.indexOf(t.id); if (qi > 0) queue.splice(qi, 1); await DB.del('tracks', t.id); await DB.del('blobs', t.id); for (const m of S.mixes) if (m.items.some(x => x.tid === t.id)) { m.items = m.items.filter(x => x.tid !== t.id); syncTrans(m); saveMixes(); } render(); toast('Track entfernt'); } };
 }
 
+/* ---------- Schritt 3: Reihenfolge ---------- */
+// Gleiches Mix-Format wie am Desktop (items mit u/tid/mult, Übergänge je Paar), damit Mixe später austauschbar sind
+const { itBpm, orderCost, pathCost, arrange } = makeOrder(trk);
+const compatCol = c => ['#ff6b6b', 'var(--mid)', 'var(--ok)'][c] || '#555';
+const compatTxt = c => ['Tonart-Clash', 'mit Spannung', 'harmonisch'][c] || 'Key unbekannt';
+function curMix() { if (!S.mixes.length) S.mixes.push({ id: uid(), name: 'Mein Mix', tempo: { mode: 'track', bpm: 155 }, keylock: true, items: [], trans: [] }); return S.mixes[0]; }
+function defTrans() { const t = { bars: 16, out: null, in: 0, nudge: 0, ramp: { pos: 'in', bars: 16 } }; applyPreset(t, BUILTIN[0]); return t; }
+function syncTrans(m) { // Übergänge an Paare binden; nicht mehr benachbarte Paare wandern ins Archiv (wie am Desktop)
+  const arch = m.tarch || (m.tarch = {}), outOf = {};
+  for (const t of m.trans) if (t.key) { arch[t.key] = t; outOf[t.key.split('>')[0]] = t; }
+  m.trans = m.items.slice(0, -1).map((it, i) => { const key = it.u + '>' + m.items[i + 1].u; let t = arch[key];
+    if (!t) { const base = outOf[it.u]; t = base ? Object.assign(clone(base), { key, in: 0, nudge: 0 }) : Object.assign(defTrans(), { key }); delete t.drops; }
+    return fixTrans(t); });
+  const us = new Set(m.items.map(x => x.u)); for (const k of Object.keys(arch)) { const [a, b] = k.split('>'); if (!us.has(a) || !us.has(b)) delete arch[k]; }
+}
+let saveMT = 0; function saveMixes() { clearTimeout(saveMT); saveMT = setTimeout(() => DB.put('kv', { id: 'mixes', v: S.mixes }), 250); }
+function mixEdit(fn, undoMsg) { const m = curMix(), before = clone(m.items); fn(m); syncTrans(m); saveMixes(); renderOrder();
+  if (undoMsg) toast(undoMsg, () => { m.items = before; syncTrans(m); saveMixes(); renderOrder(); }); }
+function addToMix(ids) { const ok = ids.map(trk).filter(t => t && t.bpm); if (!ok.length) return; mixEdit(m => m.items.push(...ok.map(t => ({ u: uid(), tid: t.id, mult: 1 })))); toast(ok.length + (ok.length === 1 ? ' Track' : ' Tracks') + ' im Mix'); }
+const HANDLE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+function renderOrder() {
+  const el = $('#v-order'), m = curMix(), its = m.items.filter(it => trk(it.tid)), ana = S.tracks.filter(t => t.bpm);
+  setChipFor('order', its.length ? its.length + ' Tracks' : '');
+  if (!its.length) { el.innerHTML = `<div class="empty"><b>Der Mix ist noch leer</b>${ana.length ? 'Übernimm deine analysierten Tracks – die Reihenfolge schlägt die App gleich vor.' : 'Füge zuerst unter „Tracks“ Musik hinzu.'}</div>
+    ${ana.length ? `<button class="btn pri" id="oAll" style="align-self:center">Alle ${ana.length} Tracks übernehmen</button>` : ''}`; return; }
+  let clash = 0, drop = 0, unchecked = 0;
+  const rows = its.map((it, i) => { const t = trk(it.tid), pv = i ? its[i - 1] : null, d = pv ? itBpm(it) - itBpm(pv) : 0, c = pv ? compat(trk(pv.tid), t) : -2;
+    if (c === 0) clash++; if (d < -0.5) drop++; if (!t.gridOk) unchecked++;
+    const dc = d < -0.5 ? '#ff6b6b' : d > 5 ? 'var(--mid)' : 'var(--ok)';
+    return `<div class="orow" data-oi="${i}"><div class="hd">${HANDLE}</div><span class="nr">${i + 1}</span>${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}
+      <div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')}${!t.gridOk && gridUnsure(t) ? ' · <span class="gw">! Grid prüfen</span>' : ''}</small></div>
+      <div class="rt">${(t.gm ? '~' : '') + itBpm(it).toFixed(1)} ${pv ? `<span class="dl" style="color:${dc}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</span>` : ''}
+        <small><span class="key" style="background:${keyCol(t)}">${camS(t)}</span>${pv ? `<span class="dot" style="background:${compatCol(c)}"></span>` : '<span class="dot" style="background:transparent"></span>'}</small></div></div>`; }).join('');
+  const b0 = itBpm(its[0]), b1 = itBpm(its[its.length - 1]), mode = m.ord || '';
+  el.innerHTML = `<div class="card osum"><span class="big">Tempo ${b0.toFixed(1)} → ${b1.toFixed(1)} BPM</span>
+      <span class="lbl">${drop ? `<span class="bad">${drop}× fällt das Tempo</span>` : '<span class="ok">Tempo steigt stetig</span>'} · ${clash ? `<span class="bad">${clash === 1 ? '1 Tonart-Clash' : clash + ' Tonart-Clashes'}</span>` : '<span class="ok">alle Übergänge harmonisch oder mit Spannung</span>'}</span>
+      ${unchecked ? `<span class="lbl">${unchecked} ${unchecked === 1 ? 'Beatgrid' : 'Beatgrids'} noch nicht geprüft</span>` : ''}</div>
+    <div class="chips"><button class="chip${mode === 'auto' ? ' on' : ''}" data-ord="auto">✦ Automatisch</button><button class="chip${mode === 'tempo' ? ' on' : ''}" data-ord="tempo">Nach Tempo</button><button class="chip${mode === 'key' ? ' on' : ''}" data-ord="key">Nach Tonart</button></div>
+    <div class="lbl">Am Griff ziehen zum Umsortieren · antippen für mehr</div>
+    <div class="olist" id="oList">${rows}</div>`;
+}
+function setChipFor(v, txt) { const ab = $('#ab'); if (!ab || S.view !== v) return; let c = ab.querySelector('.chip'); if (!txt) { if (c) c.remove(); return; } if (!c) { c = document.createElement('span'); c.className = 'chip'; c.style.cssText = 'height:30px;font-size:12px'; ab.appendChild(c); } c.textContent = txt; }
+$('#v-order').addEventListener('click', e => {
+  if (OD.justDropped) return;
+  if (e.target.closest('#oAll')) { addToMix(S.tracks.filter(t => t.bpm).map(t => t.id)); const m = curMix(); if (m.items.length > 1) { m.items = arrange(m.items, 'auto'); m.ord = 'auto'; syncTrans(m); saveMixes(); renderOrder(); } return; }
+  const o = e.target.closest('[data-ord]'); if (o) { const m = curMix(); if (m.items.length < 2) return; const k = o.dataset.ord;
+    mixEdit(mm => { mm.items = arrange(mm.items, k); mm.ord = k; }, { tempo: 'Nach Tempo sortiert', key: 'Harmonisch nach Tonart sortiert', auto: 'Automatisch angeordnet' }[k]); return; }
+  const r = e.target.closest('.orow'); if (r && !e.target.closest('.hd')) orderMenu(+r.dataset.oi);
+});
+function orderMenu(i) {
+  const m = curMix(), it = m.items[i], t = it && trk(it.tid); if (!t) return;
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet"><div class="grab"></div><div class="lbl" style="padding:0 6px 6px">${i + 1}. ${esc(t.title || t.file)} · ${itBpm(it).toFixed(1)} BPM</div>
+    <button class="it" data-a="grid">Beatgrid ${t.gridOk ? 'ansehen' : 'prüfen'}</button>
+    ${i > 0 ? '<button class="it" data-a="up">Nach oben</button>' : ''}${i < m.items.length - 1 ? '<button class="it" data-a="down">Nach unten</button>' : ''}
+    <button class="it bad" data-a="rm">Aus dem Mix entfernen</button><button class="it" data-a="x">Abbrechen</button></div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
+    if (a.dataset.a === 'grid') { gStop(); G.id = t.id; G.z0 = null; G.cue = null; go('grid'); }
+    if (a.dataset.a === 'up' || a.dataset.a === 'down') mixEdit(mm => { const j = a.dataset.a === 'up' ? i - 1 : i + 1; [mm.items[i], mm.items[j]] = [mm.items[j], mm.items[i]]; mm.ord = ''; });
+    if (a.dataset.a === 'rm') mixEdit(mm => { mm.items.splice(i, 1); }, 'Aus dem Mix entfernt'); };
+}
+// Tracks zum Mix hinzufügen: Auswahl aus der Bibliothek
+function pickTracks() {
+  const m = curMix(), inMix = new Set(m.items.map(x => x.tid)), ana = S.tracks.filter(t => t.bpm && !inMix.has(t.id));
+  if (!ana.length) { toast(S.tracks.some(t => t.bpm) ? 'Alle analysierten Tracks sind schon im Mix' : 'Füge zuerst unter „Tracks“ Musik hinzu'); return; }
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet"><div class="grab"></div><div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px 6px"><b style="font:600 17px P">Tracks hinzufügen</b><button class="chip" data-a="all">Alle</button></div>
+    <div class="pick">${ana.map(t => `<label><input type="checkbox" value="${t.id}"><div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')}</small></div><div class="rt">${t.bpm.toFixed(1)}<small><span class="key" style="background:${keyCol(t)}">${camS(t)}</span></small></div></label>`).join('')}</div>
+    <button class="btn pri" data-a="ok" style="margin-top:8px">Hinzufügen</button></div>`;
+  document.body.appendChild(bg);
+  const upd = () => { const n = bg.querySelectorAll('input:checked').length; bg.querySelector('[data-a=ok]').textContent = n ? (n === 1 ? '1 Track hinzufügen' : n + ' Tracks hinzufügen') : 'Hinzufügen'; };
+  bg.addEventListener('change', upd);
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'all') { const ins = [...bg.querySelectorAll('input')], on = !ins.every(x => x.checked); ins.forEach(x => x.checked = on); upd(); }
+    if (a.dataset.a === 'ok') { const ids = [...bg.querySelectorAll('input:checked')].map(x => x.value); bg.remove(); if (ids.length) { addToMix(ids); curMix().ord = ''; } } };
+}
+// Umsortieren am Griff: Zeile hebt sich an, die anderen rücken zur Seite
+const OD = { i: null };
+document.addEventListener('pointerdown', e => { const h = e.target.closest('#oList .hd'); if (!h) return; e.preventDefault();
+  const row = h.closest('.orow'), rows = [...$('#oList').querySelectorAll('.orow')], hgt = row.getBoundingClientRect().height;
+  Object.assign(OD, { i: +row.dataset.oi, to: +row.dataset.oi, y0: e.clientY, row, rows, hgt, id: e.pointerId, sc: $('main').scrollTop }); row.classList.add('lift'); h.setPointerCapture(e.pointerId);
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch { } });
+document.addEventListener('pointermove', e => { if (OD.i == null || e.pointerId !== OD.id) return;
+  const mn = $('main'), r = mn.getBoundingClientRect(); if (e.clientY > r.bottom - 50) mn.scrollTop += 8; else if (e.clientY < r.top + 50) mn.scrollTop -= 8;
+  const dy = e.clientY - OD.y0 + (mn.scrollTop - OD.sc), n = OD.rows.length; OD.to = Math.max(0, Math.min(n - 1, OD.i + Math.round(dy / OD.hgt)));
+  OD.row.style.transform = `translateY(${dy}px)`;
+  OD.rows.forEach((x, k) => { if (k === OD.i) return; const sh = OD.to > OD.i && k > OD.i && k <= OD.to ? -OD.hgt : OD.to < OD.i && k < OD.i && k >= OD.to ? OD.hgt : 0; x.style.transform = sh ? `translateY(${sh}px)` : ''; }); });
+const odEnd = e => { if (OD.i == null || e.pointerId !== OD.id) return; const { i, to } = OD; OD.i = null; OD.justDropped = true; setTimeout(() => OD.justDropped = false, 50);
+  if (to !== i) mixEdit(m => { const [x] = m.items.splice(i, 1); m.items.splice(to, 0, x); m.ord = ''; }); else renderOrder(); };
+document.addEventListener('pointerup', odEnd); document.addEventListener('pointercancel', odEnd);
+
 /* ---------- Import ---------- */
-$('#fab').onclick = () => $('#file').click();
+$('#fab').onclick = () => S.view === 'order' ? pickTracks() : $('#file').click();
 document.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'add') { go('tracks'); $('#file').click(); }
-  if (a.dataset.act === 'mix') toast('Mixe kommen in der nächsten Testversion'); });
+  if (a.dataset.act === 'mix') go('order'); });
 $('#file').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) await importFiles(fs); };
 async function artThumb(pic) {
   if (!pic || !pic.data || pic.data.length < 100) return null;
@@ -427,10 +540,11 @@ async function runQueue() {
 (async () => {
   await DB.open();
   S.tracks = (await DB.all('tracks')).sort((a, b) => (a.added || 0) - (b.added || 0));
+  { const r = await DB.get('kv', 'mixes'); S.mixes = (r && r.v) || []; S.mixes.forEach(fixMix); }
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
   const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
   const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
-  window.__app = { S, queue, G, GD }; // für Tests
+  window.__app = { S, queue, G, GD, OD }; // für Tests
 })();
 }
 </script>
