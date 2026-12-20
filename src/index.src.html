@@ -22,7 +22,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ab .lg { height: 28px }
 /* Beatgrid */
 .gh { display: flex; align-items: center; gap: 12px; touch-action: pan-y }
-.gh .cv { width: 56px; height: 56px }
+.gh .cv { width: 48px; height: 48px }
 .gh .tt b { font: 600 17px P }
 .unsure { color: var(--mid) }
 .pbtn { height: 38px; padding: 0 14px; border-radius: 19px; background: rgba(255, 46, 147, .18); color: #ff8cc6; font-weight: 600; font-size: 14px; flex: none }
@@ -30,13 +30,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .dots { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap } .dots i { width: 7px; height: 7px; border-radius: 4px; background: #444 } .dots i.on { width: 20px; background: #c9a6ff } .dots i.ok { background: var(--ok) } .dots i.warn { background: var(--mid) }
 .dots.on i.on { width: 20px }
 .wv { display: block; width: 100%; border-radius: 10px; background: #0b0b0b; touch-action: none }
-.zwrap { position: relative }
+.zwrap { position: relative; flex: 1; min-height: 110px }
+.zwrap #gZm { position: absolute; inset: 0; height: 100% }
+main.fit { display: flex; flex-direction: column; padding-bottom: 12px }
+main.fit #v-grid.on { flex: 1; min-height: 520px; gap: 10px }
+.zwrap .hold { position: absolute; top: 8px; right: 8px; padding: 5px 9px; border-radius: 9px; background: #ff2e93; font: 600 12px P; pointer-events: none }
 .zwrap .tip { position: absolute; left: 8px; bottom: 8px; padding: 5px 9px; border-radius: 9px; background: rgba(18, 18, 18, .9); border: 1px solid #333; font-size: 11.5px; color: #ccc; pointer-events: none; transition: opacity .4s }
 .zrow { display: flex; align-items: center; justify-content: space-between }
 .step { display: flex; align-items: center; gap: 6px }
-.sb { min-width: 42px; height: 42px; padding: 0 8px; border-radius: 12px; background: #262626; display: inline-grid; place-items: center; font-size: 14px; font-weight: 600 }
-.sb.sm { min-width: 38px; height: 34px; font-size: 12.5px; border-radius: 10px }
-.ctl { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px }
+.sb { min-width: 42px; height: 40px; padding: 0 8px; border-radius: 12px; background: #262626; display: inline-grid; place-items: center; font-size: 14px; font-weight: 600 }
+.sb.sm { min-width: 38px; height: 30px; font-size: 12.5px; border-radius: 10px }
+.ctl { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px }
 .kv { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .kv .val { font: 600 18px P; min-width: 76px; text-align: center }
 .sub { display: flex; gap: 6px; justify-content: flex-end }
@@ -144,7 +148,7 @@ function go(v) {
   $('#ab').innerHTML = v === 'start' ? `<img class="lg" src="/*ICON*/" alt=""><h1 class="wm"><b>7even</b>MIX<span class="mob">MOBILE</span></h1>`
     : `<h1><span class="stp">Schritt ${V.step} von 4</span>${V.n}</h1>`;
   $('#fab').hidden = v !== 'tracks';
-  render(); $('main').scrollTop = 0;
+  $('main').classList.toggle('fit', v === 'grid'); render(); $('main').scrollTop = 0;
   try { history.replaceState(null, '', '#' + v); } catch { }
 }
 // Android-Zurück-Taste: zur Startseite, dort App verlassen
@@ -205,8 +209,8 @@ function renderGrid() {
       <div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')} · <span class="key" style="background:${keyCol(t)}">${camS(t)}</span>${uns ? ' · <span class="unsure">unsicher</span>' : t.gridOk ? ' · <span style="color:var(--ok)">geprüft ✓</span>' : ''}</small></div>
       <button class="pbtn" id="gPlay">▶ Vorhören</button></div>
     ${dots}
-    <canvas class="wv" id="gOv" style="height:36px"></canvas>
-    <div class="zwrap"><canvas class="wv" id="gZm" style="height:180px"></canvas>${G.tip ? '' : '<div class="tip" id="gTip">Linie ziehen: Raster verschieben · zwei Finger: Zoom</div>'}</div>
+    <canvas class="wv" id="gOv" style="height:34px"></canvas>
+    <div class="zwrap"><canvas class="wv" id="gZm"></canvas>${G.tip ? '' : '<div class="tip" id="gTip">Wischen · 2 Finger: Zoom · Linie 1,5 s halten</div>'}</div>
     <div class="zrow"><div class="step"><button class="sb" data-gz="2">−</button><span class="lbl" style="min-width:62px;text-align:center" id="gSpan">${G.span / 4} Takte</span><button class="sb" data-gz="0.5">＋</button></div>
       <button class="chip" id="gFrom">Ab Taktmarker ▶</button></div>
     ${t.gm ? '<div class="note">Flex-Grid: Tempowechsel im Track. Feinarbeit an den Markern am besten am PC.</div>' : ''}
@@ -216,7 +220,7 @@ function renderGrid() {
       <div class="kv"><span class="lbl">Raster</span><div class="step"><button class="sb" data-ig="-0.01">«</button><button class="sb" data-ig="-0.001">‹</button><span class="lbl" style="width:44px;text-align:center">1 ms</span><button class="sb" data-ig="0.001">›</button><button class="sb" data-ig="0.01">»</button></div></div>
       <div class="kv"><span class="lbl">Taktmarker</span><div class="step"><button class="sb" data-id="-1">‹</button><span class="lbl" style="width:44px;text-align:center">1 Beat</span><button class="sb" data-id="1">›</button></div></div>
     </div>
-    <div class="acts"><button class="btn" id="gMore">⋯ Mehr</button><button class="btn pri" id="gOk">Grid stimmt ✓ – weiter</button></div>`;
+    <div class="acts"><button class="btn" id="gMore">⋯ Mehr</button><button class="btn pri" id="gOk">Grid stimmt ✓</button></div>`;
   if (!G.tip) setTimeout(() => { G.tip = true; const tp = $('#gTip'); if (tp) tp.style.opacity = '0'; }, 4000); // Hinweis nur einmal je Start
   gSyncPlay(); drawGrid();
 }
@@ -263,10 +267,11 @@ function drawGrid() {
       const db = ((k % 4) + 4) % 4 === 0, m = mk.has(k); if (!!(db || m) !== top) continue; let x = (gr.bt(k) - z0) / span * W; if (x < -3 || gr.bt(k) < -0.003) continue; if (top) x = Math.max(1, x);
       g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - (top ? 2 : 1.5), 0, top ? 4 : 3, H);
       g.fillStyle = m ? '#ffb547' : db ? '#ff2e93' : 'rgba(255,255,255,.9)'; g.fillRect(x - (top ? 1 : .5), 0, top ? 2 : 1, H);
+      if (GD.grab === k) { g.fillStyle = 'rgba(255,46,147,.35)'; g.fillRect(x - 7, 0, 14, H); g.fillStyle = '#fff'; g.fillRect(x - 1.5, 0, 3, H); }
       if (db) { g.fillStyle = '#ff2e93'; g.font = '600 12px system-ui, sans-serif'; g.fillText(String(Math.floor(k / 4) + 1), x + 4, 14); }
     }
     if (pos != null) { const x = (pos - z0) / span * W; if (x >= 0 && x <= W) { g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, H); } }
-    if (GD.lbl) { g.fillStyle = 'rgba(14,14,14,.88)'; g.fillRect(8, 8, 150, 22); g.fillStyle = '#fff'; g.font = '600 12px system-ui, sans-serif'; g.fillText(GD.lbl, 14, 23); } }
+    if (GD.lbl) { g.fillStyle = GD.grab != null ? '#ff2e93' : 'rgba(14,14,14,.88)'; g.fillRect(8, 8, 150, 22); g.fillStyle = '#fff'; g.font = '600 12px system-ui, sans-serif'; g.fillText(GD.lbl, 14, 23); } }
   if (playing && !G.raf) G.raf = requestAnimationFrame(() => { G.raf = 0; if (S.view === 'grid') drawGrid(); });
 }
 // Ziehen im Zoom: an einer Schlaglinie = ganzes Raster verschieben, sonst Ansicht verschieben; zwei Finger = Zoom; Tippen = Vorhörpunkt
@@ -278,24 +283,26 @@ function gPointer(e) {
     if (GD.pts.size === 2) { const [a, b] = [...GD.pts.values()]; GD.pinch = { d: Math.abs(a - b) || 1, span: G.span, c: G.z0 + (a + b) / 2 / GD.geo.W * GD.geo.span }; GD.pan = GD.grab = null; return; }
     const { z0, span, W, gr } = GD.geo, T = z0 + x / W * span; let near = null, best = 16;
     if (!t.gm) for (let k = Math.ceil(gr.bAt(z0)) - 1; gr.bt(k) < z0 + span; k++) { const d = Math.abs((gr.bt(k) - z0) / span * W - x); if (d < best) { best = d; near = k; } }
-    GD.start = { x, z0, t0: t.t0, T, moved: false }; GD.grab = near != null ? near : null; GD.pan = GD.grab == null;
-    return;
+    GD.start = { x, z0, t0: t.t0, T, moved: false }; GD.grab = null; GD.pan = true; clearTimeout(GD.hold);
+    if (near != null) GD.hold = setTimeout(() => { if (!GD.start || GD.start.moved || GD.pinch) return; // 1,5 s still gehalten: Linie greifen
+      GD.grab = near; GD.pan = false; GD.start.x = GD.last; GD.start.z0 = G.z0; GD.lbl = 'Raster verschieben'; const tp = $('#gTip'); if (tp) tp.style.opacity = '0'; if (navigator.vibrate) try { navigator.vibrate(30); } catch { } drawGrid(); }, 1500);
+    GD.last = x; return;
   }
   if (e.type === 'pointermove') {
     if (!GD.pts.has(e.pointerId)) return; GD.pts.set(e.pointerId, x);
     if (GD.pinch && GD.pts.size === 2) { const [a, b] = [...GD.pts.values()], f = GD.pinch.d / (Math.abs(a - b) || 1); G.span = Math.max(4, Math.min(256, Math.round(GD.pinch.span * f))); const sp = G.span * 60 / t.bpm; G.z0 = GD.pinch.c - sp / 2; $('#gSpan').textContent = (G.span / 4) + ' Takte'; drawGrid(); return; }
-    if (!GD.start) return; const dx = x - GD.start.x; if (Math.abs(dx) > 4) GD.start.moved = true; if (!GD.start.moved) return;
+    GD.last = x; if (!GD.start) return; const dx = x - GD.start.x; if (GD.grab == null && Math.abs(dx) > 8) { GD.start.moved = true; clearTimeout(GD.hold); } else if (GD.grab != null && Math.abs(dx) > 1) GD.start.moved = true; if (!GD.start.moved) return;
     const dt = dx / GD.geo.W * GD.geo.span;
     if (GD.grab != null) { t.t0 = GD.start.t0 + dt; GD.lbl = `Raster ${dt >= 0 ? '+' : '−'}${Math.abs(Math.round(dt * 1000))} ms`; }
     else G.z0 = GD.start.z0 - dt;
     drawGrid(); return;
   }
   // loslassen
-  GD.pts.delete(e.pointerId);
+  GD.pts.delete(e.pointerId); clearTimeout(GD.hold);
   if (GD.pinch) { if (GD.pts.size < 2) GD.pinch = null; GD.start = null; return; }
   if (!GD.start) return;
-  if (!GD.start.moved) { G.cue = Math.max(0, GD.start.T); const a = $('#aud'); if (a.dataset.t === t.id) a.currentTime = G.cue; }
-  else if (GD.grab != null) { const P = 60 / t.bpm; t.t0 = ((t.t0 % (4 * P)) + 4 * P) % (4 * P); gSave(t); }
+  if (!GD.start.moved && GD.grab == null) { G.cue = Math.max(0, GD.start.T); const a = $('#aud'); if (a.dataset.t === t.id) a.currentTime = G.cue; }
+  else if (GD.grab != null && GD.start.moved) { const P = 60 / t.bpm; t.t0 = ((t.t0 % (4 * P)) + 4 * P) % (4 * P); gSave(t); }
   GD.start = null; GD.grab = null; GD.pan = false; GD.lbl = ''; drawGrid();
 }
 for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(ev, gPointer);
@@ -342,9 +349,11 @@ addEventListener('resize', () => { OVC.key = ''; if (S.view === 'grid') drawGrid
 
 /* ---------- Gedrückt halten: Menü für einen Track ---------- */
 let pressT = 0, pressId = null;
-$('#v-tracks').addEventListener('pointerdown', e => { const r = e.target.closest('.row'); if (!r) return; pressId = r.dataset.id; clearTimeout(pressT); pressT = setTimeout(() => trackMenu(pressId), 550); });
+$('#v-tracks').addEventListener('pointerdown', e => { const r = e.target.closest('.row'); if (!r) return; pressId = r.dataset.id; clearTimeout(pressT); pressT = setTimeout(() => { pressId = null; trackMenu(r.dataset.id); }, 550); });
+$('#v-tracks').addEventListener('click', e => { const r = e.target.closest('.row'); if (!r || pressId !== r.dataset.id) return; pressId = null; clearTimeout(pressT);
+  const t = trk(r.dataset.id); if (!t || !t.bpm || !t.wave) { toast('Track wird noch analysiert'); return; } gStop(); G.id = t.id; G.z0 = null; G.cue = null; go('grid'); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) $('#v-tracks').addEventListener(ev, () => clearTimeout(pressT), true);
-$('main').addEventListener('scroll', () => clearTimeout(pressT), { passive: true });
+$('main').addEventListener('scroll', () => { clearTimeout(pressT); pressId = null; }, { passive: true });
 function trackMenu(id) {
   const t = trk(id); if (!t) return; if (navigator.vibrate) try { navigator.vibrate(15); } catch { }
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
