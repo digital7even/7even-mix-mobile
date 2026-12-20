@@ -151,7 +151,9 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .pdel { margin-left: 8px; color: #ff8a8a; font-size: 12px }
 .gmk { display: flex; gap: 6px; flex-wrap: wrap; align-items: center } .gmk button { height: 30px; padding: 0 10px; border-radius: 9px; background: rgba(255, 181, 71, .16); color: #ffcf85; font-size: 12.5px }
 .fxbox { display: flex; flex-direction: column; gap: 6px; background: var(--p1); border: 1px solid #4a3a1c; border-radius: 14px; padding: 8px 10px } .fxh { display: flex; align-items: center; justify-content: space-between } .fxh b { color: #ffcf85; font-size: 13px } .fxh .chip { height: 30px; font-size: 12px }
-.fxl { display: flex; flex-direction: column; gap: 4px } .fxc { display: flex; align-items: stretch; border-radius: 9px; background: rgba(255, 181, 71, .12); overflow: hidden } .fxc button { padding: 6px 9px; font-size: 12.5px; color: #ffd9a0; text-align: left } .fxc button:first-child { flex: 1 } .fxc .fxb { font-weight: 700; color: #fff; background: rgba(255, 181, 71, .2) } .fxc .fxx { color: #ff9a9a } .fxp { background: rgba(255, 181, 71, .25) }
+.fxl { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none } .fxl::-webkit-scrollbar { display: none } .fxl .fxc { flex: none } .fxl .fxc button { white-space: nowrap }
+.fxh { gap: 6px } .fxh b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .fxi { height: 30px; padding: 0 10px; border-radius: 9px; background: #2a2a2a; font-size: 12.5px; font-weight: 600; flex: none } .fxi:disabled { opacity: .35 } .fxi[data-fxset="in"] { background: rgba(255, 181, 71, .22); color: #ffd9a0 }
+#v-grid.fxon .ctl { gap: 5px; padding: 8px 12px } #v-grid.fxon .sb { height: 34px } #v-grid.fxon .sb.sm { height: 28px } #v-grid.fxon .acts .btn { height: 42px } #v-grid.fxon .zwrap { min-height: 96px } #v-grid.fxon { gap: 8px !important } .fxc { display: flex; align-items: stretch; border-radius: 9px; background: rgba(255, 181, 71, .12); overflow: hidden } .fxc button { padding: 6px 9px; font-size: 12.5px; color: #ffd9a0; text-align: left } .fxc button:first-child { flex: 1 } .fxc .fxb { font-weight: 700; color: #fff; background: rgba(255, 181, 71, .2) } .fxc .fxx { color: #ff9a9a } .fxp { background: rgba(255, 181, 71, .25) }
 .fxbox .row2b { display: flex; gap: 6px } .fxbox .btn { flex: 1; height: 38px } .fxbox .btn:disabled { opacity: .4 }
 /* Seitenleiste kompakt */
 #med .ep { overflow: hidden !important; padding: 8px 10px !important; gap: 7px !important }
@@ -403,6 +405,7 @@ function renderGrid() {
       <div class="kv"><span class="lbl">Taktmarker</span><div class="step"><button class="sb" data-id="-1">‹</button><span class="lbl" style="width:44px;text-align:center">1 Beat</span><button class="sb" data-id="1">›</button></div></div>
     </div>
     <div class="acts"><button class="btn" id="gMore">⋯ Mehr</button><button class="btn pri" id="gOk">Grid stimmt ✓</button></div>`;
+  el.classList.toggle('fxon', !!(G.flexUi || t.gm || t.fx));
   if (!G.tip) setTimeout(() => { G.tip = true; const tp = $('#gTip'); if (tp) tp.style.opacity = '0'; }, 4000); // Hinweis nur einmal je Start
   gSyncPlay(); drawGrid();
 }
@@ -453,7 +456,7 @@ function drawGrid() {
       g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - (top ? 2 : 1.5), 0, top ? 4 : 3, H);
       g.fillStyle = m ? '#ffb547' : db ? '#ff2e93' : 'rgba(255,255,255,.9)'; g.fillRect(x - (top ? 1 : .5), 0, top ? 2 : 1, H);
       if (GD.grab === k) { g.fillStyle = 'rgba(255,46,147,.35)'; g.fillRect(x - 7, 0, 14, H); g.fillStyle = '#fff'; g.fillRect(x - 1.5, 0, 3, H); }
-      if (db && (fo.has(k) || ((k / 4) % lblEvery) === 0)) { g.fillStyle = '#ff2e93'; g.font = '600 12px system-ui, sans-serif'; g.fillText(String(Math.floor(k / 4) + 1) + (fo.has(k) ? ' · Flex Out' : ''), x + 4, 14); }
+      if (db && (fo.has(k) || ((k / 4) % lblEvery) === 0)) { g.fillStyle = '#ff2e93'; g.font = '600 12px system-ui, sans-serif'; g.fillText(String(Math.floor(k / 4) + 1) + (fo.has(k) ? ' · Out' : ''), x + 4, 14); }
     }
     if (pos != null) { const x = (pos - z0) / span * W; if (x >= 0 && x <= W) { g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, H); } }
     if (GD.lbl) { g.fillStyle = GD.grab != null ? '#ff2e93' : 'rgba(14,14,14,.88)'; g.fillRect(8, 8, 150, 22); g.fillStyle = '#fff'; g.font = '600 12px system-ui, sans-serif'; g.fillText(GD.lbl, 14, 23); } }
@@ -543,11 +546,9 @@ function flexRow(t) {
     if (fi) { fi.regs.forEach(r => { ch.push(`<span class="fxc"><button data-fxgo="${r.t0.toFixed(3)}">${fxBpm(fi.base)} → ${fxBpm(r.bpm)} BPM · ${fmtT(r.t0)} (Takt ${tk(r.b0)})</button></span>`); if (r.t1 < t.dur - 2) ch.push(`<span class="fxc"><button data-fxgo="${r.t1.toFixed(3)}">zurück auf ${fxBpm(fi.base)} · ${fmtT(r.t1)}</button></span>`); });
       fi.shifts.forEach(x => ch.push(`<span class="fxc"><button data-fxgo="${x.t.toFixed(3)}">Versatz ${x.ms > 0 ? '+' : ''}${x.ms} ms · Takt ${tk(x.b)}</button></span>`)); }
     if (!ch.length) t.gm.forEach(q => { if (!q.c) ch.push(`<span class="fxc"><button data-fxgo="${q.t.toFixed(3)}">Marker Takt ${tk(q.b)}</button><button class="fxx" data-gmx="${q.b}">✕</button></span>`); }); }
-  const head = t.fx || pend ? 'Flex-Grid (von Hand)' : t.gm ? (flexInfo(t) && flexInfo(t).auto ? 'Flex-Grid erkannt' : 'Flex-Grid (angepasst)') : 'Flex-Grid';
-  return `<div class="fxbox"><div class="fxh"><b>${head}</b>${t.gm || t.fx ? '<button class="chip" data-fxoff="1">Festes Grid</button>' : ''}</div>
-    <div class="fxl">${ch.join('')}</div>
-    <div class="row2b"><button class="btn" data-fxset="in">Flex In</button><button class="btn" data-fxset="out" ${pend ? '' : 'disabled'}>Flex Out</button></div>
-    <div class="lbl">${pend ? 'Jetzt auf die erste Kick des neuen Abschnitts tippen → „Flex Out“.' : 'Auf die Stelle tippen, ab der überbrückt wird → „Flex In“. Dann auf die erste Kick danach tippen → „Flex Out“.'}</div></div>`;
+  const head = t.fx || pend ? 'Flex von Hand' : t.gm ? (flexInfo(t) && flexInfo(t).auto ? 'Flex erkannt' : 'Flex angepasst') : 'Flex-Grid';
+  return `<div class="fxbox"><div class="fxh"><b>${head}</b><button class="fxi" data-fxset="in">Flex In</button><button class="fxi" data-fxset="out" ${pend ? '' : 'disabled'}>Flex Out</button>${t.gm || t.fx ? '<button class="fxi" data-fxoff="1" aria-label="Festes Grid">Fest</button>' : ''}</div>
+    ${ch.length ? `<div class="fxl">${ch.join('')}</div>` : `<div class="lbl">Auf die Stelle tippen → „Flex In“, dann auf die erste Kick danach → „Flex Out“.</div>`}</div>`;
 }
 let FXIN = null;
 function fxBuild(t) {
