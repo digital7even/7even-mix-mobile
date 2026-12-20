@@ -1433,7 +1433,7 @@ function edPanel() {
       <div class="cd"><div class="er"><b>Tempo-Wechsel</b><span>${x.tA ? x.tA.toFixed(1) + ' → ' + x.tB.toFixed(1) + ' BPM' : ''}</span></div>${chips('rpos', tr.ramp.pos, [['before', 'Vorher'], ['in', 'Im Übergang'], ['after', 'Danach'], ['custom', 'Eigener']], 'wr')}</div>
       <div class="cd"><div class="er"><span>Verlauf</span></div>${chips('rshape', tr.ramp.shape || 'lin', [['lin', 'Gleichmäßig'], ['smooth', 'Weich'], ['steps', 'Stufen']])}
         ${tr.ramp.pos === 'in' ? '' : `<div class="er"><span>Länge</span>${chips('rbars', tr.ramp.bars, [4, 8, 16, 32].map(b => [b, b + ' T']), 'in')}</div>`}</div>`}
-      <div class="lbl" style="padding:0 2px">Orange Punkte in der Tempo-Spur lassen sich auch ziehen.</div></div>`;
+      ${pw < 3 ? '<div class="lbl" style="padding:0 2px">Orange Punkte in der Tempo-Spur lassen sich auch ziehen.</div>' : ''}</div>`;
   const drops = (tr.drops || []).filter(q => !q.draft);
   const S4 = `<div class="pc">
       <div class="cd"><div class="er"><b>🎤 Vocal-Drops</b><button class="lnk" data-e="vdnew">＋ setzen</button></div>
