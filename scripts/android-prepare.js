@@ -23,5 +23,21 @@ const gradle = path.join(R, 'android', 'app', 'build.gradle');
 let g = fs.readFileSync(gradle, 'utf8');
 if (versionName) g = g.replace(/versionName\s+"[^"]*"/, `versionName "${versionName}"`);
 if (versionCode) g = g.replace(/versionCode\s+\d+/, `versionCode ${+versionCode}`);
+// Fester Signierschlüssel (nur auf GitHub, aus den Secrets): Datei und Passwort kommen über Umgebungsvariablen, nie ins Repo
+let signed = false;
+if (process.env.ANDROID_KEYSTORE_FILE) {
+  if (!/signingConfigs\s*\{/.test(g)) g = g.replace(/(\n\s*buildTypes\s*\{)/, `
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias "7evenmix"
+            keyPassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        }
+    }$1`);
+  g = g.replace(/(buildTypes\s*\{\s*release\s*\{)/, '$1\n            signingConfig signingConfigs.release');
+  signed = /signingConfig signingConfigs\.release/.test(g);
+  if (!signed) { console.error('Signatur konnte nicht in build.gradle eingetragen werden'); process.exit(1); }
+}
 fs.writeFileSync(gradle, g);
-console.log(`Android angepasst: Icons, ${n} Startbilder, Version ${versionName || '-'} (${versionCode || '-'})`);
+console.log(`Android angepasst: Icons, ${n} Startbilder, Version ${versionName || '-'} (${versionCode || '-'}), ${signed ? 'fester Schlüssel' : 'Test-Schlüssel'}`);

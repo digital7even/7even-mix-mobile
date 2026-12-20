@@ -20,6 +20,28 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ab h1 { font: 700 22px P; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .ab .stp { display: block; font: 600 10.5px P; letter-spacing: .08em; text-transform: uppercase; background: linear-gradient(90deg, #ff8a3d, #ff2e93, #8b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: -3px }
 .ab .lg { height: 28px }
+/* Beatgrid */
+.gh { display: flex; align-items: center; gap: 12px; touch-action: pan-y }
+.gh .cv { width: 56px; height: 56px }
+.gh .tt b { font: 600 17px P }
+.unsure { color: var(--mid) }
+.pbtn { height: 38px; padding: 0 14px; border-radius: 19px; background: rgba(255, 46, 147, .18); color: #ff8cc6; font-weight: 600; font-size: 14px; flex: none }
+.pbtn.on { background: var(--grad); color: #fff }
+.dots { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap } .dots i { width: 7px; height: 7px; border-radius: 4px; background: #444 } .dots i.on { width: 20px; background: #c9a6ff } .dots i.ok { background: var(--ok) } .dots i.warn { background: var(--mid) }
+.dots.on i.on { width: 20px }
+.wv { display: block; width: 100%; border-radius: 10px; background: #0b0b0b; touch-action: none }
+.zwrap { position: relative }
+.zwrap .tip { position: absolute; left: 8px; bottom: 8px; padding: 5px 9px; border-radius: 9px; background: rgba(18, 18, 18, .9); border: 1px solid #333; font-size: 11.5px; color: #ccc; pointer-events: none; transition: opacity .4s }
+.zrow { display: flex; align-items: center; justify-content: space-between }
+.step { display: flex; align-items: center; gap: 6px }
+.sb { min-width: 42px; height: 42px; padding: 0 8px; border-radius: 12px; background: #262626; display: inline-grid; place-items: center; font-size: 14px; font-weight: 600 }
+.sb.sm { min-width: 38px; height: 34px; font-size: 12.5px; border-radius: 10px }
+.ctl { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px }
+.kv { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.kv .val { font: 600 18px P; min-width: 76px; text-align: center }
+.sub { display: flex; gap: 6px; justify-content: flex-end }
+.acts { display: flex; gap: 8px } .acts .btn { flex: 1 } .acts .btn.pri { flex: 2.4 }
+.note { font-size: 12.5px; color: var(--mid) }
 /* Kennzeichen hinter der Wortmarke */
 .ab .mob { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid #555; border-radius: 5px; font: 500 9.5px/1.2 P; letter-spacing: .12em; color: #bbb; position: relative; top: -2px }
 /* Wortmarke wie am Desktop: „7even“ mit Farbverlauf, „MIX“ leicht */
@@ -81,6 +103,7 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 </main>
 <button class="fab" id="fab" hidden>＋ Tracks</button>
 <nav id="nav"></nav>
+<audio id="aud" preload="auto" hidden></audio>
 <input type="file" id="file" accept="audio/*,.mp3,.flac,.wav,.m4a,.aiff,.aif" multiple hidden>
 <script type="text/plain" id="wk">/*WORKER*/</script>
 <script type="text/plain" id="wl">/*WORKLET*/</script>
@@ -114,6 +137,7 @@ const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 $('#nav').innerHTML = VIEWS.map(v => `<button data-v="${v.k}"><i>${svg(v.ic)}</i>${v.n}</button>`).join('');
 $('#nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
 function go(v) {
+  if (v !== 'grid') gStop();
   S.view = v; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   const V = VIEWS.find(x => x.k === v);
@@ -127,7 +151,7 @@ function go(v) {
 window.addEventListener('popstate', () => { });
 
 /* ---------- Ansichten ---------- */
-function render() { if (S.view === 'start') renderStart(); else if (S.view === 'tracks') renderTracks(); else renderSoon(); }
+function render() { if (S.view === 'start') renderStart(); else if (S.view === 'tracks') renderTracks(); else if (S.view === 'grid') renderGrid(); else renderSoon(); }
 // Begrüßung nach Tageszeit
 const greet = (h = new Date().getHours()) => h >= 5 && h < 11 ? 'Guten Morgen' : h >= 11 && h < 18 ? 'Guten Tag' : 'Guten Abend';
 function renderStart() {
@@ -143,7 +167,7 @@ function renderStart() {
 }
 function renderSoon() {
   const V = VIEWS.find(x => x.k === S.view);
-  $('#v-' + S.view).innerHTML = `<div class="soon"><div class="ic">🛠</div><b>${V.n} kommt bald</b>In dieser Testversion gibt es zuerst Start und Tracks.</div>`;
+  $('#v-' + S.view).innerHTML = `<div class="soon"><div class="ic">🛠</div><b>${V.n} kommt bald</b>In dieser Testversion gibt es zuerst Start, Tracks und Beatgrid.</div>`;
 }
 function stTxt(t) {
   if (t.status === 'läuft') return `Analyse ${Math.round((S.prog[t.id] || 0) * 100)} %`;
@@ -161,6 +185,160 @@ function renderTracks() {
       <div class="rt">${t.bpm ? t.bpm.toFixed(2) : '–'}<small>${t.bpm ? `<span class="key" style="background:${keyCol(t)}">${camS(t)}</span>` : ''}</small></div></div>`; }).join('')}</div>`
     : `<div class="empty"><b>Noch keine Tracks</b>Tippe auf „＋ Tracks“ und wähle Musik von deinem Handy.</div>`);
 }
+
+
+/* ---------- Schritt 2: Beatgrid ---------- */
+// Ein Track pro Seite: Raster prüfen, bei Bedarf korrigieren, „Grid stimmt“ und weiter zum nächsten
+const G = { id: null, z0: null, span: 16, url: '', urlId: null, raf: 0, cue: null };
+const gList = () => S.tracks.filter(t => t.bpm && t.wave);
+const gCur = () => { const l = gList(); let t = l.find(x => x.id === G.id); if (!t) { t = l.find(x => !x.gridOk && gridUnsure(x)) || l.find(x => !x.gridOk) || l[0]; G.id = t ? t.id : null; G.z0 = null; G.cue = null; } return t; };
+const gDef = t => gridOf(t, 1).bt(0) - G.span * 60 / t.bpm * 0.08; // etwas vor Takt 1 beginnen
+// Abschnitte bei halbem/doppeltem Tempo mitskalieren (wie am Desktop)
+function normParts(a) { const o = []; a.slice().sort((x, y) => x.b - y.b).forEach(p => { if (o.length && o[o.length - 1].type === p.type) return; if (o.length && p.b <= o[o.length - 1].b) return; o.push({ b: p.b, type: p.type, u: !!p.u }); }); if (o.length) o[0].b = 0; return o; }
+function renderGrid() {
+  const el = $('#v-grid'), l = gList(), t = gCur();
+  if (!t) { el.innerHTML = `<div class="empty"><b>Noch keine analysierten Tracks</b>Füge unter „Tracks“ Musik hinzu – nach der Analyse prüfst du hier das Beatgrid.</div>`; setChip(''); return; }
+  const ok = l.filter(x => x.gridOk).length, uns = !t.gridOk && gridUnsure(t), i = l.indexOf(t);
+  setChip(`${ok} von ${l.length} geprüft`);
+  const dots = l.length <= 14 ? `<div class="dots">${l.map(x => `<i class="${x === t ? 'on' : x.gridOk ? 'ok' : gridUnsure(x) ? 'warn' : ''}"></i>`).join('')}</div>` : `<div class="lbl" style="text-align:center">Track ${i + 1} von ${l.length}</div>`;
+  el.innerHTML = `<div class="gh" id="gHead">${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}
+      <div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')} · <span class="key" style="background:${keyCol(t)}">${camS(t)}</span>${uns ? ' · <span class="unsure">unsicher</span>' : t.gridOk ? ' · <span style="color:var(--ok)">geprüft ✓</span>' : ''}</small></div>
+      <button class="pbtn" id="gPlay">▶ Vorhören</button></div>
+    ${dots}
+    <canvas class="wv" id="gOv" style="height:36px"></canvas>
+    <div class="zwrap"><canvas class="wv" id="gZm" style="height:180px"></canvas>${G.tip ? '' : '<div class="tip" id="gTip">Linie ziehen: Raster verschieben · zwei Finger: Zoom</div>'}</div>
+    <div class="zrow"><div class="step"><button class="sb" data-gz="2">−</button><span class="lbl" style="min-width:62px;text-align:center" id="gSpan">${G.span / 4} Takte</span><button class="sb" data-gz="0.5">＋</button></div>
+      <button class="chip" id="gFrom">Ab Taktmarker ▶</button></div>
+    ${t.gm ? '<div class="note">Flex-Grid: Tempowechsel im Track. Feinarbeit an den Markern am besten am PC.</div>' : ''}
+    <div class="card ctl">
+      <div class="kv"><span class="lbl">Tempo</span><div class="step"><button class="sb" data-ib="-0.01">−0,01</button><span class="val">${t.bpm.toFixed(2)}</span><button class="sb" data-ib="0.01">+0,01</button></div></div>
+      <div class="sub"><button class="sb sm" data-ib="half">÷2</button><button class="sb sm" data-ib="dbl">×2</button><button class="sb sm" data-ib="round">runden</button></div>
+      <div class="kv"><span class="lbl">Raster</span><div class="step"><button class="sb" data-ig="-0.01">«</button><button class="sb" data-ig="-0.001">‹</button><span class="lbl" style="width:44px;text-align:center">1 ms</span><button class="sb" data-ig="0.001">›</button><button class="sb" data-ig="0.01">»</button></div></div>
+      <div class="kv"><span class="lbl">Taktmarker</span><div class="step"><button class="sb" data-id="-1">‹</button><span class="lbl" style="width:44px;text-align:center">1 Beat</span><button class="sb" data-id="1">›</button></div></div>
+    </div>
+    <div class="acts"><button class="btn" id="gMore">⋯ Mehr</button><button class="btn pri" id="gOk">Grid stimmt ✓ – weiter</button></div>`;
+  if (!G.tip) setTimeout(() => { G.tip = true; const tp = $('#gTip'); if (tp) tp.style.opacity = '0'; }, 4000); // Hinweis nur einmal je Start
+  gSyncPlay(); drawGrid();
+}
+function setChip(txt) { const ab = $('#ab'); if (!ab || S.view !== 'grid') return; let c = ab.querySelector('.chip'); if (!txt) { if (c) c.remove(); return; } if (!c) { c = document.createElement('span'); c.className = 'chip'; c.style.cssText = 'height:30px;font-size:12px'; ab.appendChild(c); } c.textContent = txt; }
+// Canvas in Gerätepixeln anlegen
+function setupCv(cv) { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1, w = Math.max(1, r.width * d | 0), h = Math.max(1, r.height * d | 0); if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, W: r.width, H: r.height }; }
+const WCOL = new Map();
+function waveCol(lo, mi, hi, a) { const m = Math.max(lo, mi, hi, 1), r = lo / m * 31 + .5 | 0, gq = mi / m * 31 + .5 | 0, b = hi / m * 31 + .5 | 0, aq = a * 20 + .5 | 0, k = (((r << 5 | gq) << 5 | b) << 5) | aq;
+  let c = WCOL.get(k); if (!c) { c = `rgba(${60 + 195 * r / 31 | 0},${60 + 195 * gq / 31 | 0},${70 + 185 * b / 31 | 0},${aq / 20})`; WCOL.set(k, c); } return c; }
+// Wellenform wie am Desktop: Spitzen und Effektivwerte, Farbe aus den Frequenzbändern
+function drawWave(g, t, x0, w, yc, hh, tauAt) {
+  const W = t.wave; if (!W || !W.hp) return; const HR = W.hr, nh = W.hp.length, dp = devicePixelRatio || 1, st = Math.ceil(dp / 2) / dp;
+  const lerp = (arr, x) => { const i = Math.floor(x); if (i < 0) return arr[0]; if (i >= arr.length - 1) return arr[arr.length - 1]; const f = x - i; return arr[i] * (1 - f) + arr[i + 1] * f; };
+  for (let px = 0; px < w; px += st) {
+    const a = tauAt(px), b = tauAt(px + st), lo = Math.min(a, b) * HR, hi = Math.max(a, b) * HR; if (hi < 0 || lo >= nh) continue;
+    let p = 0, q = 0;
+    if (hi - lo >= 1) { const i0 = Math.max(0, Math.floor(lo)), i1 = Math.min(nh, Math.ceil(hi)); for (let i = i0; i < i1; i++) { if (W.hp[i] > p) p = W.hp[i]; if (W.hq[i] > q) q = W.hq[i]; } }
+    else { const c = (lo + hi) / 2 - 0.5; p = lerp(W.hp, c); q = lerp(W.hq, c); }
+    const yp = p / 255 * hh; if (yp < 0.4) continue;
+    const yq = Math.min(yp, q / 255 * hh * 1.35), k = (lo + hi) / 2 / HR * W.fr, l = lerp(W.lo, k), m = lerp(W.mi, k), h = lerp(W.hi, k);
+    g.fillStyle = waveCol(l, m, h, 0.5); g.fillRect(x0 + px, yc - yp, st, 2 * yp);
+    g.fillStyle = waveCol(l, m, h, 1); g.fillRect(x0 + px, yc - yq, st, 2 * yq);
+  }
+}
+const OVC = { key: '', cv: null };
+function drawGrid() {
+  const t = gCur(), ov = $('#gOv'), zm = $('#gZm'); if (!t || !ov || !zm) return;
+  const gr = gridOf(t, 1), a = $('#aud'), playing = a.dataset.t === t.id && !a.paused, pos = a.dataset.t === t.id ? a.currentTime : null;
+  if (G.z0 == null) G.z0 = gDef(t);
+  const spanS = () => G.span * 60 / gr.bpmAt(gr.bAt(G.z0));
+  if (playing && !GD.pan) G.z0 = pos - spanS() * 0.3;
+  { const { g, W, H } = setupCv(ov), d = devicePixelRatio || 1, key = t.id + '|' + ov.width + '|' + ov.height;
+    if (OVC.key !== key) { OVC.key = key; OVC.cv = document.createElement('canvas'); OVC.cv.width = ov.width; OVC.cv.height = ov.height; const og = OVC.cv.getContext('2d'); og.setTransform(d, 0, 0, d, 0, 0); drawWave(og, t, 0, W, H / 2, H / 2 - 2, px => px / W * t.dur); }
+    g.clearRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(OVC.cv, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
+    g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(G.z0 / t.dur * W, 0, Math.max(3, spanS() / t.dur * W), H);
+    if (pos != null) { g.fillStyle = '#fff'; g.fillRect(pos / t.dur * W, 0, 1.5, H); } }
+  { const { g, W, H } = setupCv(zm), z0 = G.z0, span = spanS(); g.clearRect(0, 0, W, H);
+    GD.geo = { z0, span, W, gr };
+    const step = span / (W * (devicePixelRatio || 1)), za = Math.round(z0 / step) * step;
+    drawWave(g, t, 0, W, H / 2, H / 2 - 6, px => za + px / W * span);
+    if (G.cue != null) { const x = (G.cue - z0) / span * W; g.fillStyle = 'rgba(46,230,214,.6)'; g.fillRect(x - 1, 0, 2, H); }
+    const mk = new Set((t.gm || []).map(m => m.b));
+    for (const top of [false, true]) for (let k = Math.ceil(gr.bAt(z0)) - 1; gr.bt(k) < z0 + span; k++) {
+      const db = ((k % 4) + 4) % 4 === 0, m = mk.has(k); if (!!(db || m) !== top) continue; let x = (gr.bt(k) - z0) / span * W; if (x < -3 || gr.bt(k) < -0.003) continue; if (top) x = Math.max(1, x);
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x - (top ? 2 : 1.5), 0, top ? 4 : 3, H);
+      g.fillStyle = m ? '#ffb547' : db ? '#ff2e93' : 'rgba(255,255,255,.9)'; g.fillRect(x - (top ? 1 : .5), 0, top ? 2 : 1, H);
+      if (db) { g.fillStyle = '#ff2e93'; g.font = '600 12px system-ui, sans-serif'; g.fillText(String(Math.floor(k / 4) + 1), x + 4, 14); }
+    }
+    if (pos != null) { const x = (pos - z0) / span * W; if (x >= 0 && x <= W) { g.fillStyle = '#fff'; g.fillRect(x - 1, 0, 2, H); } }
+    if (GD.lbl) { g.fillStyle = 'rgba(14,14,14,.88)'; g.fillRect(8, 8, 150, 22); g.fillStyle = '#fff'; g.font = '600 12px system-ui, sans-serif'; g.fillText(GD.lbl, 14, 23); } }
+  if (playing && !G.raf) G.raf = requestAnimationFrame(() => { G.raf = 0; if (S.view === 'grid') drawGrid(); });
+}
+// Ziehen im Zoom: an einer Schlaglinie = ganzes Raster verschieben, sonst Ansicht verschieben; zwei Finger = Zoom; Tippen = Vorhörpunkt
+const GD = { pts: new Map(), geo: null };
+function gPointer(e) {
+  const cv = $('#gZm'); if (!cv || e.target !== cv) return; const t = gCur(); if (!t) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  if (e.type === 'pointerdown') {
+    cv.setPointerCapture(e.pointerId); GD.pts.set(e.pointerId, x);
+    if (GD.pts.size === 2) { const [a, b] = [...GD.pts.values()]; GD.pinch = { d: Math.abs(a - b) || 1, span: G.span, c: G.z0 + (a + b) / 2 / GD.geo.W * GD.geo.span }; GD.pan = GD.grab = null; return; }
+    const { z0, span, W, gr } = GD.geo, T = z0 + x / W * span; let near = null, best = 16;
+    if (!t.gm) for (let k = Math.ceil(gr.bAt(z0)) - 1; gr.bt(k) < z0 + span; k++) { const d = Math.abs((gr.bt(k) - z0) / span * W - x); if (d < best) { best = d; near = k; } }
+    GD.start = { x, z0, t0: t.t0, T, moved: false }; GD.grab = near != null ? near : null; GD.pan = GD.grab == null;
+    return;
+  }
+  if (e.type === 'pointermove') {
+    if (!GD.pts.has(e.pointerId)) return; GD.pts.set(e.pointerId, x);
+    if (GD.pinch && GD.pts.size === 2) { const [a, b] = [...GD.pts.values()], f = GD.pinch.d / (Math.abs(a - b) || 1); G.span = Math.max(4, Math.min(256, Math.round(GD.pinch.span * f))); const sp = G.span * 60 / t.bpm; G.z0 = GD.pinch.c - sp / 2; $('#gSpan').textContent = (G.span / 4) + ' Takte'; drawGrid(); return; }
+    if (!GD.start) return; const dx = x - GD.start.x; if (Math.abs(dx) > 4) GD.start.moved = true; if (!GD.start.moved) return;
+    const dt = dx / GD.geo.W * GD.geo.span;
+    if (GD.grab != null) { t.t0 = GD.start.t0 + dt; GD.lbl = `Raster ${dt >= 0 ? '+' : '−'}${Math.abs(Math.round(dt * 1000))} ms`; }
+    else G.z0 = GD.start.z0 - dt;
+    drawGrid(); return;
+  }
+  // loslassen
+  GD.pts.delete(e.pointerId);
+  if (GD.pinch) { if (GD.pts.size < 2) GD.pinch = null; GD.start = null; return; }
+  if (!GD.start) return;
+  if (!GD.start.moved) { G.cue = Math.max(0, GD.start.T); const a = $('#aud'); if (a.dataset.t === t.id) a.currentTime = G.cue; }
+  else if (GD.grab != null) { const P = 60 / t.bpm; t.t0 = ((t.t0 % (4 * P)) + 4 * P) % (4 * P); gSave(t); }
+  GD.start = null; GD.grab = null; GD.pan = false; GD.lbl = ''; drawGrid();
+}
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(ev, gPointer);
+// Übersicht antippen/ziehen: Ansicht springt dorthin
+function gOvPointer(e) { const cv = $('#gOv'); if (!cv || e.target !== cv || (e.type === 'pointermove' && !e.buttons)) return; const t = gCur(), r = cv.getBoundingClientRect(), T = (e.clientX - r.left) / r.width * t.dur; G.z0 = T - G.span * 60 / t.bpm * 0.4; drawGrid(); }
+document.addEventListener('pointerdown', gOvPointer); document.addEventListener('pointermove', gOvPointer);
+// Wischen über den Kopf: voriger/nächster Track
+let SW = null;
+document.addEventListener('pointerdown', e => { if (e.target.closest('#gHead') && !e.target.closest('button')) SW = { x: e.clientX, y: e.clientY }; });
+document.addEventListener('pointerup', e => { if (!SW) return; const dx = e.clientX - SW.x, dy = e.clientY - SW.y; SW = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) gStep(dx < 0 ? 1 : -1); });
+function gStep(d) { const l = gList(), i = l.findIndex(x => x.id === G.id); if (!l.length) return; const n = l[(i + d + l.length) % l.length]; gPick(n.id); }
+function gPick(id) { gStop(); G.id = id; G.z0 = null; G.cue = null; OVC.key = ''; renderGrid(); }
+async function gSave(t) { await DB.put('tracks', t); renderGrid(); }
+// Vorhören
+async function gSrc(t) { const a = $('#aud'); if (G.urlId === t.id) return a; if (G.url) URL.revokeObjectURL(G.url); const rec = await DB.get('blobs', t.id); if (!rec) throw new Error('Audiodatei fehlt'); G.url = URL.createObjectURL(rec.data); G.urlId = t.id; a.src = G.url; a.dataset.t = t.id; return a; }
+function gStop() { const a = $('#aud'); try { a.pause(); } catch { } }
+function gSyncPlay() { const b = $('#gPlay'), a = $('#aud'), t = gCur(); if (!b || !t) return; const on = a.dataset.t === t.id && !a.paused; b.textContent = on ? '❚❚ Stopp' : '▶ Vorhören'; b.classList.toggle('on', on); }
+$('#aud').addEventListener('play', () => { gSyncPlay(); drawGrid(); }); $('#aud').addEventListener('pause', () => { gSyncPlay(); drawGrid(); });
+async function gPlay(from) { const t = gCur(); if (!t) return; try { const a = await gSrc(t); if (!a.paused && from == null) { a.pause(); return; }
+  a.currentTime = from != null ? from : G.cue != null ? G.cue : Math.max(0, G.z0 ?? 0); await a.play(); } catch (err) { toast('Wiedergabe nicht möglich: ' + (err.message || err)); } }
+$('#v-grid').addEventListener('click', async e => {
+  const t = gCur(); if (!t) return; const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id === 'gPlay') return gPlay();
+  if (b.id === 'gFrom') return gPlay(Math.max(0, gridOf(t, 1).bt(0)));
+  if (d.gz) { G.span = Math.max(4, Math.min(256, G.span * +d.gz)); $('#gSpan').textContent = (G.span / 4) + ' Takte'; drawGrid(); return; }
+  if (d.ib) { let v = t.bpm; v = d.ib === 'half' ? v / 2 : d.ib === 'dbl' ? v * 2 : d.ib === 'round' ? Math.round(v) : v + +d.ib;
+    if (t.parts && (d.ib === 'half' || d.ib === 'dbl')) t.parts = normParts(t.parts.map(p => ({ ...p, b: Math.round(p.b * (d.ib === 'half' ? 0.5 : 2) / 4) * 4 })));
+    t.bpm = Math.round(clamp(v, 40, 250) * 1000) / 1000; return gSave(t); }
+  if (d.ig) { const P = 60 / t.bpm; if (t.gm) t.gm.forEach(mk => mk.t += +d.ig); else t.t0 = ((t.t0 + +d.ig) % (4 * P) + 4 * P) % (4 * P); return gSave(t); }
+  if (d.id) { const P = 60 / t.bpm; if (t.gm) t.gm.forEach(mk => mk.b -= +d.id); else t.t0 = ((t.t0 + +d.id * P) % (4 * P) + 4 * P) % (4 * P); return gSave(t); }
+  if (b.id === 'gOk') { t.gridOk = true; await DB.put('tracks', t); const l = gList(), i = l.indexOf(t), rest = l.slice(i + 1).concat(l.slice(0, i)), nx = rest.find(x => !x.gridOk && gridUnsure(x)) || rest.find(x => !x.gridOk);
+    if (nx) { toast('Gespeichert – weiter mit „' + (nx.title || nx.file) + '“'); gPick(nx.id); } else { toast('Alle Beatgrids geprüft'); renderGrid(); } return; }
+  if (b.id === 'gMore') return gMenu(t);
+});
+function gMenu(t) {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet"><div class="grab"></div><button class="it" data-a="reset">Auf Analyse zurücksetzen</button><button class="it" data-a="re">Neu analysieren</button><button class="it" data-a="x">Abbrechen</button></div>`;
+  document.body.appendChild(bg);
+  bg.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
+    if (a.dataset.a === 'reset') { t.bpm = t.bpmA ?? t.bpm; t.t0 = t.t0A ?? t.t0; t.gm = t.gmA ? JSON.parse(JSON.stringify(t.gmA)) : null; t.gridOk = false; await gSave(t); toast('Raster der Analyse wiederhergestellt'); }
+    if (a.dataset.a === 're') { gStop(); enqueue([t.id]); go('tracks'); } };
+}
+addEventListener('resize', () => { OVC.key = ''; if (S.view === 'grid') drawGrid(); });
 
 /* ---------- Gedrückt halten: Menü für einen Track ---------- */
 let pressT = 0, pressId = null;
@@ -243,7 +421,7 @@ async function runQueue() {
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
   const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
   const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
-  window.__app = { S, queue }; // für Tests
+  window.__app = { S, queue, G, GD }; // für Tests
 })();
 }
 </script>
