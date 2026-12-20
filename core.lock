@@ -1,0 +1,8 @@
+{
+  "repo": "digital7even/7even-mix",
+  "commit": "40e18be8064694effceea73d1271e50cf1e1e4cb",
+  "files": [
+    "model.js",
+    "util.js"
+  ]
+}
