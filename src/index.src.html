@@ -106,6 +106,16 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 .pick { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column }
 .pick label { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid #222 }
 .pick input { width: 22px; height: 22px; accent-color: #b35cff; flex: none }
+.chip .n { opacity: .6; margin-left: 5px; font-weight: 400 }
+.chip.add { border-style: dashed; color: #c9a6ff }
+.plsel { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--p1); border: 1px solid var(--line); text-align: left; width: 100% }
+.plsel .ic { width: 38px; height: 38px; border-radius: 12px; background: rgba(155, 44, 255, .18); color: #c9a6ff; display: grid; place-items: center; flex: none }
+.plsel .ar { color: var(--mute); font-size: 18px }
+.sheet .radio { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-radius: 12px; font-size: 15.5px }
+.sheet .radio i { width: 20px; height: 20px; border-radius: 10px; border: 2px solid #555; flex: none } .sheet .radio.on i { border: 6px solid #b35cff }
+.sheet .radio small { margin-left: auto; color: var(--mute); font-size: 12.5px }
+.tin { height: 46px; border-radius: 14px; background: #222; border: 1px solid #333; padding: 0 14px; color: #fff; font-size: 16px; width: 100% }
+.pls { display: flex; flex-direction: column; gap: 8px }
 .toast button { margin-left: 12px; color: #c9a6ff; font-weight: 600 }
 .toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
@@ -139,9 +149,18 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SET = { bpmLo: 140, bpmHi: 220, lufs: -11 }; // wie die Standardwerte am Desktop
-const S = { view: 'start', tracks: [], prog: {}, mixes: [] };
+const S = { view: 'start', tracks: [], prog: {}, mixes: [], folders: [], pl: null }; // pl: gewählte Playlist (null = alle Tracks)
 const DB = makeStore(() => { });
 const trk = id => S.tracks.find(t => t.id === id);
+/* Playlists wie am Desktop: Ordner der Art 'dj', ein Track kann in mehreren liegen (t.folders), jeder Mix gehört zu einer Playlist (m.pl) */
+const inF = (t, fid) => !!(t && t.folders && t.folders.includes(fid));
+const fold = id => S.folders.find(f => f.id === id);
+const plists = () => S.folders.filter(f => f.kind === 'dj');
+const curPl = () => (S.pl && fold(S.pl)) || null;
+const viewTracks = () => S.pl ? S.tracks.filter(t => inF(t, S.pl)) : S.tracks;
+const saveUi = () => DB.put('kv', { id: 'mobile', pl: S.pl });
+function setPl(id) { S.pl = id && fold(id) ? id : null; saveUi(); G.id = null; render(); }
+async function newPlaylist(name) { const f = { id: uid(), name: name.trim() || 'Neue Playlist', kind: 'dj' }; S.folders.push(f); await DB.put('folders', f); return f; }
 const fmtT = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const camS = t => { const c = cam(t); return c ? c.n + c.l : '–'; };
 const keyCol = t => { const c = cam(t); return c ? `hsl(${(c.n - 1) * 30},70%,${c.l === 'A' ? 62 : 72}%)` : 'var(--p3)'; };
@@ -187,6 +206,8 @@ function renderStart() {
       <button class="tile" data-act="add"><span class="ic">♫</span><b>Tracks hinzufügen</b><span class="lbl">vom Handy</span></button>
       <button class="tile" data-act="mix"><span class="ic">＋</span><b>Neuer Mix</b><span class="lbl">aus deinen Tracks</span></button>
     </div>
+    ${plists().length ? `<div class="h">Playlists</div><div class="pls">${plists().map(f => { const n = S.tracks.filter(t => inF(t, f.id)).length, m = S.mixes.find(x => x.pl === f.id);
+      return `<button class="plsel" data-act="pl" data-id="${f.id}"><span class="ic">♫</span><div class="tt"><b>${esc(f.name)}</b><small>${n === 1 ? '1 Track' : n + ' Tracks'}${m && m.items.length ? ' · Mix mit ' + m.items.length + ' Tracks' : ''}</small></div><span class="ar">›</span></button>`; }).join('')}</div>` : ''}
     <div class="h">Bibliothek</div>
     <div class="stats"><div><b>${n}</b><span class="lbl">Tracks</span></div><div><b>${ok}</b><span class="lbl">analysiert</span></div><div><b>${fmtT(dur)}</b><span class="lbl">Musik</span></div></div>`;
 }
@@ -201,13 +222,15 @@ function stTxt(t) {
   return '';
 }
 function renderTracks() {
-  const el = $('#v-tracks'), ts = S.tracks;
+  const el = $('#v-tracks'), ts = viewTracks();
   const q = queue.length ? `<div class="card qbox"><span class="spin"></span><div style="flex:1"><div>Analysiere … noch ${queue.length}</div><div class="bar"><i id="qbar" style="width:${Math.round((S.prog[queue[0]] || 0) * 100)}%"></i></div></div></div>` : '';
-  el.innerHTML = `<div class="chips"><span class="chip on">Alle Tracks · ${ts.length}</span></div>${q}` + (ts.length ? `<div class="list">${ts.map(t => {
+  const chips = `<div class="chips" id="plChips"><button class="chip${S.pl ? '' : ' on'}" data-pl="">Alle Tracks<span class="n">${S.tracks.length}</span></button>${plists().map(f => `<button class="chip${S.pl === f.id ? ' on' : ''}" data-pl="${f.id}">${esc(f.name)}<span class="n">${S.tracks.filter(t => inF(t, f.id)).length}</span></button>`).join('')}<button class="chip add" data-pl="+">＋ Playlist</button></div>`;
+  el.innerHTML = `${chips}${q}` + (ts.length ? `<div class="list">${ts.map(t => {
     const st = stTxt(t);
     return `<div class="row" data-id="${t.id}">${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}
       <div class="tt"><b>${esc(t.title || t.file)}</b><small${st ? ` class="st${t.status === 'Fehler' ? ' bad' : ''}" data-st="${t.id}"` : ''}>${st ? esc(st) : esc((t.artist || 'Unbekannt') + ' · ' + fmtT(t.dur))}</small></div>
       <div class="rt">${t.bpm ? t.bpm.toFixed(2) : '–'}<small>${t.bpm ? `<span class="key" style="background:${keyCol(t)}">${camS(t)}</span>` : ''}</small></div></div>`; }).join('')}</div>`
+    : S.pl ? `<div class="empty"><b>Die Playlist ist noch leer</b>Tippe auf „＋ Tracks“ – neue Musik vom Handy oder Tracks aus deiner Bibliothek.</div>`
     : `<div class="empty"><b>Noch keine Tracks</b>Tippe auf „＋ Tracks“ und wähle Musik von deinem Handy.</div>`);
 }
 
@@ -215,7 +238,7 @@ function renderTracks() {
 /* ---------- Schritt 2: Beatgrid ---------- */
 // Ein Track pro Seite: Raster prüfen, bei Bedarf korrigieren, „Grid stimmt“ und weiter zum nächsten
 const G = { id: null, z0: null, span: 16, url: '', urlId: null, raf: 0, cue: null };
-const gList = () => S.tracks.filter(t => t.bpm && t.wave);
+const gList = () => viewTracks().filter(t => t.bpm && t.wave);
 const gCur = () => { const l = gList(); let t = l.find(x => x.id === G.id); if (!t) { t = l.find(x => !x.gridOk && gridUnsure(x)) || l.find(x => !x.gridOk) || l[0]; G.id = t ? t.id : null; G.z0 = null; G.cue = null; } return t; };
 const gDef = t => gridOf(t, 1).bt(0) - G.span * 60 / t.bpm * 0.08; // etwas vor Takt 1 beginnen
 // Abschnitte bei halbem/doppeltem Tempo mitskalieren (wie am Desktop)
@@ -379,10 +402,14 @@ function trackMenu(id) {
   const t = trk(id); if (!t) return; if (navigator.vibrate) try { navigator.vibrate(15); } catch { }
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet"><div class="grab"></div><div class="lbl" style="padding:0 6px 6px">${esc(t.title || t.file)}</div>
-    <button class="it" data-a="re">Neu analysieren</button><button class="it bad" data-a="del">Entfernen</button><button class="it" data-a="x">Abbrechen</button></div>`;
+    ${plists().length ? '<button class="it" data-a="pl">Zu Playlist …</button>' : ''}${S.pl && inF(t, S.pl) ? `<button class="it" data-a="out">Aus „${esc(curPl().name)}“ entfernen</button>` : ''}
+    <button class="it" data-a="re">Neu analysieren</button><button class="it bad" data-a="del">Aus der Bibliothek löschen</button><button class="it" data-a="x">Abbrechen</button></div>`;
   document.body.appendChild(bg);
   bg.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
     if (a.dataset.a === 're') { t.status = 'wartet'; enqueue([t.id]); }
+    if (a.dataset.a === 'out') { await removeFromFolder(t.id, S.pl); toast('Aus der Playlist entfernt'); }
+    if (a.dataset.a === 'pl') { const bs = sheet(`<div class="lbl" style="padding:0 6px 6px">${esc(t.title || t.file)} hinzufügen zu</div>${plists().map(f => `<button class="radio${inF(t, f.id) ? ' on' : ''}" data-f="${f.id}"><i></i>${esc(f.name)}<small>${inF(t, f.id) ? 'schon drin' : ''}</small></button>`).join('')}`);
+      bs.onclick = async ev => { if (ev.target === bs) return bs.remove(); const b = ev.target.closest('[data-f]'); if (!b) return; bs.remove(); if (!inF(t, b.dataset.f)) { await addToFolder([t.id], b.dataset.f); toast(`In „${fold(b.dataset.f).name}“`); } }; }
     if (a.dataset.a === 'del') { const i = S.tracks.indexOf(t); if (i >= 0) S.tracks.splice(i, 1); const qi = queue.indexOf(t.id); if (qi > 0) queue.splice(qi, 1); await DB.del('tracks', t.id); await DB.del('blobs', t.id); for (const m of S.mixes) if (m.items.some(x => x.tid === t.id)) { m.items = m.items.filter(x => x.tid !== t.id); syncTrans(m); saveMixes(); } render(); toast('Track entfernt'); } };
 }
 
@@ -391,7 +418,10 @@ function trackMenu(id) {
 const { itBpm, orderCost, pathCost, arrange } = makeOrder(trk);
 const compatCol = c => ['#ff6b6b', 'var(--mid)', 'var(--ok)'][c] || '#555';
 const compatTxt = c => ['Tonart-Clash', 'mit Spannung', 'harmonisch'][c] || 'Key unbekannt';
-function curMix() { if (!S.mixes.length) S.mixes.push({ id: uid(), name: 'Mein Mix', tempo: { mode: 'track', bpm: 155 }, keylock: true, items: [], trans: [] }); return S.mixes[0]; }
+function curMix() { // ein Mix je Playlist; ohne Playlist ein freier Mix aus der ganzen Bibliothek
+  const pl = S.pl || undefined; let m = S.mixes.find(x => (x.pl || undefined) === pl);
+  if (!m) { m = { id: uid(), name: pl ? fold(pl).name : 'Mein Mix', tempo: { mode: 'track', bpm: 155 }, keylock: true, items: [], trans: [] }; if (pl) m.pl = pl; S.mixes.push(m); }
+  return m; }
 function defTrans() { const t = { bars: 16, out: null, in: 0, nudge: 0, ramp: { pos: 'in', bars: 16 } }; applyPreset(t, BUILTIN[0]); return t; }
 function syncTrans(m) { // Übergänge an Paare binden; nicht mehr benachbarte Paare wandern ins Archiv (wie am Desktop)
   const arch = m.tarch || (m.tarch = {}), outOf = {};
@@ -404,12 +434,17 @@ function syncTrans(m) { // Übergänge an Paare binden; nicht mehr benachbarte P
 let saveMT = 0; function saveMixes() { clearTimeout(saveMT); saveMT = setTimeout(() => DB.put('kv', { id: 'mixes', v: S.mixes }), 250); }
 function mixEdit(fn, undoMsg) { const m = curMix(), before = clone(m.items); fn(m); syncTrans(m); saveMixes(); renderOrder();
   if (undoMsg) toast(undoMsg, () => { m.items = before; syncTrans(m); saveMixes(); renderOrder(); }); }
-function addToMix(ids) { const ok = ids.map(trk).filter(t => t && t.bpm); if (!ok.length) return; mixEdit(m => m.items.push(...ok.map(t => ({ u: uid(), tid: t.id, mult: 1 })))); toast(ok.length + (ok.length === 1 ? ' Track' : ' Tracks') + ' im Mix'); }
+function addToMix(ids) { const ok = ids.map(trk).filter(t => t && t.bpm); if (!ok.length) return; const pl = curMix().pl;
+  if (pl) for (const t of ok) if (!inF(t, pl)) { (t.folders = t.folders || []).push(pl); DB.put('tracks', t); } mixEdit(m => m.items.push(...ok.map(t => ({ u: uid(), tid: t.id, mult: 1 })))); toast(ok.length + (ok.length === 1 ? ' Track' : ' Tracks') + ' im Mix'); }
 const HANDLE = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function renderOrder() {
-  const el = $('#v-order'), m = curMix(), its = m.items.filter(it => trk(it.tid)), ana = S.tracks.filter(t => t.bpm);
+  const el = $('#v-order'), m = curMix(), pf = curPl();
+  if (pf && m.items.length) { const have = new Set(m.items.map(x => x.tid)), add = S.tracks.filter(t => inF(t, pf.id) && t.bpm && !have.has(t.id)); // neu analysierte Tracks der Playlist ans Ende
+    if (add.length) { m.items.push(...add.map(t => ({ u: uid(), tid: t.id, mult: 1 }))); syncTrans(m); saveMixes(); } }
+  const its = m.items.filter(it => trk(it.tid)), ana = viewTracks().filter(t => t.bpm), wait = viewTracks().length - ana.length;
   setChipFor('order', its.length ? its.length + ' Tracks' : '');
-  if (!its.length) { el.innerHTML = `<div class="empty"><b>Der Mix ist noch leer</b>${ana.length ? 'Übernimm deine analysierten Tracks – die Reihenfolge schlägt die App gleich vor.' : 'Füge zuerst unter „Tracks“ Musik hinzu.'}</div>
+  const head = `<button class="plsel" id="oPl"><span class="ic">♫</span><div class="tt"><small>${pf ? 'Playlist' : 'Freier Mix'}</small><b>${pf ? esc(pf.name) : 'Alle Tracks'}</b></div><span class="ar">▾</span></button>`;
+  if (!its.length) { el.innerHTML = `${head}<div class="empty"><b>Der Mix ist noch leer</b>${ana.length ? `Übernimm die analysierten Tracks ${pf ? 'der Playlist' : 'deiner Bibliothek'} – die Reihenfolge schlägt die App gleich vor.` : pf ? 'Füge unter „Tracks“ Musik zu dieser Playlist hinzu.' : 'Füge zuerst unter „Tracks“ Musik hinzu.'}${wait ? `<br>${wait} ${wait === 1 ? 'Track wird' : 'Tracks werden'} noch analysiert.` : ''}</div>
     ${ana.length ? `<button class="btn pri" id="oAll" style="align-self:center">Alle ${ana.length} Tracks übernehmen</button>` : ''}`; return; }
   let clash = 0, drop = 0, unchecked = 0;
   const rows = its.map((it, i) => { const t = trk(it.tid), pv = i ? its[i - 1] : null, d = pv ? itBpm(it) - itBpm(pv) : 0, c = pv ? compat(trk(pv.tid), t) : -2;
@@ -420,7 +455,7 @@ function renderOrder() {
       <div class="rt">${(t.gm ? '~' : '') + itBpm(it).toFixed(1)} ${pv ? `<span class="dl" style="color:${dc}">${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</span>` : ''}
         <small><span class="key" style="background:${keyCol(t)}">${camS(t)}</span>${pv ? `<span class="dot" style="background:${compatCol(c)}"></span>` : '<span class="dot" style="background:transparent"></span>'}</small></div></div>`; }).join('');
   const b0 = itBpm(its[0]), b1 = itBpm(its[its.length - 1]), mode = m.ord || '';
-  el.innerHTML = `<div class="card osum"><span class="big">Tempo ${b0.toFixed(1)} → ${b1.toFixed(1)} BPM</span>
+  el.innerHTML = `${head}<div class="card osum"><span class="big">Tempo ${b0.toFixed(1)} → ${b1.toFixed(1)} BPM</span>
       <span class="lbl">${drop ? `<span class="bad">${drop}× fällt das Tempo</span>` : '<span class="ok">Tempo steigt stetig</span>'} · ${clash ? `<span class="bad">${clash === 1 ? '1 Tonart-Clash' : clash + ' Tonart-Clashes'}</span>` : '<span class="ok">alle Übergänge harmonisch oder mit Spannung</span>'}</span>
       ${unchecked ? `<span class="lbl">${unchecked} ${unchecked === 1 ? 'Beatgrid' : 'Beatgrids'} noch nicht geprüft</span>` : ''}</div>
     <div class="chips"><button class="chip${mode === 'auto' ? ' on' : ''}" data-ord="auto">✦ Automatisch</button><button class="chip${mode === 'tempo' ? ' on' : ''}" data-ord="tempo">Nach Tempo</button><button class="chip${mode === 'key' ? ' on' : ''}" data-ord="key">Nach Tonart</button></div>
@@ -430,7 +465,8 @@ function renderOrder() {
 function setChipFor(v, txt) { const ab = $('#ab'); if (!ab || S.view !== v) return; let c = ab.querySelector('.chip'); if (!txt) { if (c) c.remove(); return; } if (!c) { c = document.createElement('span'); c.className = 'chip'; c.style.cssText = 'height:30px;font-size:12px'; ab.appendChild(c); } c.textContent = txt; }
 $('#v-order').addEventListener('click', e => {
   if (OD.justDropped) return;
-  if (e.target.closest('#oAll')) { addToMix(S.tracks.filter(t => t.bpm).map(t => t.id)); const m = curMix(); if (m.items.length > 1) { m.items = arrange(m.items, 'auto'); m.ord = 'auto'; syncTrans(m); saveMixes(); renderOrder(); } return; }
+  if (e.target.closest('#oPl')) return plPick();
+  if (e.target.closest('#oAll')) { addToMix(viewTracks().filter(t => t.bpm).map(t => t.id)); const m = curMix(); if (m.items.length > 1) { m.items = arrange(m.items, 'auto'); m.ord = 'auto'; syncTrans(m); saveMixes(); renderOrder(); } return; }
   const o = e.target.closest('[data-ord]'); if (o) { const m = curMix(); if (m.items.length < 2) return; const k = o.dataset.ord;
     mixEdit(mm => { mm.items = arrange(mm.items, k); mm.ord = k; }, { tempo: 'Nach Tempo sortiert', key: 'Harmonisch nach Tonart sortiert', auto: 'Automatisch angeordnet' }[k]); return; }
   const r = e.target.closest('.orow'); if (r && !e.target.closest('.hd')) orderMenu(+r.dataset.oi);
@@ -441,12 +477,20 @@ function orderMenu(i) {
   bg.innerHTML = `<div class="sheet"><div class="grab"></div><div class="lbl" style="padding:0 6px 6px">${i + 1}. ${esc(t.title || t.file)} · ${itBpm(it).toFixed(1)} BPM</div>
     <button class="it" data-a="grid">Beatgrid ${t.gridOk ? 'ansehen' : 'prüfen'}</button>
     ${i > 0 ? '<button class="it" data-a="up">Nach oben</button>' : ''}${i < m.items.length - 1 ? '<button class="it" data-a="down">Nach unten</button>' : ''}
-    <button class="it bad" data-a="rm">Aus dem Mix entfernen</button><button class="it" data-a="x">Abbrechen</button></div>`;
+    <button class="it bad" data-a="rm">${m.pl ? 'Aus der Playlist entfernen' : 'Aus dem Mix entfernen'}</button><button class="it" data-a="x">Abbrechen</button></div>`;
   document.body.appendChild(bg);
   bg.onclick = e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
     if (a.dataset.a === 'grid') { gStop(); G.id = t.id; G.z0 = null; G.cue = null; go('grid'); }
     if (a.dataset.a === 'up' || a.dataset.a === 'down') mixEdit(mm => { const j = a.dataset.a === 'up' ? i - 1 : i + 1; [mm.items[i], mm.items[j]] = [mm.items[j], mm.items[i]]; mm.ord = ''; });
-    if (a.dataset.a === 'rm') mixEdit(mm => { mm.items.splice(i, 1); }, 'Aus dem Mix entfernt'); };
+    if (a.dataset.a === 'rm') { if (m.pl) { removeFromFolder(t.id, m.pl); toast('Aus der Playlist entfernt'); } else mixEdit(mm => { mm.items.splice(i, 1); }, 'Aus dem Mix entfernt'); } };
+}
+function plPick() {
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px 4px">Welcher Mix?</b>
+    <button class="radio${S.pl ? '' : ' on'}" data-r=""><i></i>Alle Tracks (freier Mix)<small>${S.tracks.length} Tracks</small></button>
+    ${plists().map(f => `<button class="radio${S.pl === f.id ? ' on' : ''}" data-r="${f.id}"><i></i>${esc(f.name)}<small>${S.tracks.filter(t => inF(t, f.id)).length} Tracks</small></button>`).join('')}
+    <button class="it" data-a="new" style="color:#c9a6ff">＋ Neue Playlist …</button>`);
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const r = e.target.closest('[data-r]'); if (r) { bg.remove(); setPl(r.dataset.r || null); return; }
+    if (e.target.closest('[data-a=new]')) { bg.remove(); nameSheet('Neue Playlist', '', 'Anlegen und Musik wählen', async n => { const f = await newPlaylist(n); setPl(f.id); go('tracks'); IMP.pl = f.id; $('#file').click(); }); } };
 }
 // Tracks zum Mix hinzufügen: Auswahl aus der Bibliothek
 function pickTracks() {
@@ -478,11 +522,71 @@ const odEnd = e => { if (OD.i == null || e.pointerId !== OD.id) return; const { 
   if (to !== i) mixEdit(m => { const [x] = m.items.splice(i, 1); m.items.splice(to, 0, x); m.ord = ''; }); else renderOrder(); };
 document.addEventListener('pointerup', odEnd); document.addEventListener('pointercancel', odEnd);
 
+/* ---------- Playlists ---------- */
+const IMP = { pl: null }; // Ziel-Playlist des laufenden Imports
+function sheet(html) { const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`; document.body.appendChild(bg); return bg; }
+// „＋ Tracks“: zuerst die Playlist wählen, dann die Dateien
+function importSheet() {
+  let sel = S.pl; const lib = S.pl ? S.tracks.filter(t => !inF(t, S.pl)).length : 0;
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Tracks hinzufügen</b><div class="lbl" style="padding:0 6px 4px">In welche Playlist?</div>
+    <div id="iList"></div>
+    <button class="it" data-a="new" style="color:#c9a6ff">＋ Neue Playlist …</button>
+    <button class="btn pri" data-a="go" style="margin-top:6px">Musik vom Handy wählen</button>
+    ${lib ? '<button class="btn" data-a="lib">Aus der Bibliothek …</button>' : ''}`);
+  const draw = () => { bg.querySelector('#iList').innerHTML = [{ id: null, name: 'Keine Playlist', n: '' }].concat(plists().map(f => ({ id: f.id, name: f.name, n: S.tracks.filter(t => inF(t, f.id)).length + ' Tracks' })))
+    .map(o => `<button class="radio${sel === o.id ? ' on' : ''}" data-r="${o.id || ''}"><i></i>${esc(o.name)}<small>${o.n}</small></button>`).join(''); };
+  draw();
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const r = e.target.closest('[data-r]'); if (r) { sel = r.dataset.r || null; draw(); return; } const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'go') { bg.remove(); IMP.pl = sel; if (sel !== S.pl) setPl(sel); $('#file').click(); }
+    if (a.dataset.a === 'lib') { bg.remove(); libSheet(S.pl); }
+    if (a.dataset.a === 'new') { bg.remove(); nameSheet('Neue Playlist', '', 'Anlegen und Musik wählen', async n => { const f = await newPlaylist(n); setPl(f.id); IMP.pl = f.id; $('#file').click(); }); } };
+}
+// Name eingeben (neue Playlist, Umbenennen); ok wird im Klick ausgeführt, damit die Dateiauswahl direkt aufgehen darf
+function nameSheet(title, sub, okTxt, ok, val = '') {
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">${title}</b>${sub ? `<div class="lbl" style="padding:0 6px">${sub}</div>` : ''}
+    <input class="tin" id="nIn" maxlength="60" placeholder="z. B. Hardstyle Set Januar" value="${esc(val)}"><button class="btn pri" data-a="ok" style="margin-top:6px">${okTxt}</button>`);
+  const inp = bg.querySelector('#nIn'); setTimeout(() => inp.focus(), 50);
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); if (!e.target.closest('[data-a=ok]')) return; const n = inp.value.trim(); if (!n) { inp.focus(); return; } bg.remove(); ok(n); };
+  inp.onkeydown = e => { if (e.key === 'Enter') bg.querySelector('[data-a=ok]').click(); };
+}
+// Tracks aus der Bibliothek in eine Playlist übernehmen
+function libSheet(fid) {
+  const f = fold(fid), ts = S.tracks.filter(t => !inF(t, fid)); if (!f || !ts.length) return;
+  const bg = sheet(`<div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px 6px"><b style="font:600 17px P">Zu „${esc(f.name)}“</b><button class="chip" data-a="all">Alle</button></div>
+    <div class="pick">${ts.map(t => `<label><input type="checkbox" value="${t.id}"><div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')}</small></div><div class="rt">${t.bpm ? t.bpm.toFixed(1) : '–'}<small>${t.bpm ? `<span class="key" style="background:${keyCol(t)}">${camS(t)}</span>` : ''}</small></div></label>`).join('')}</div>
+    <button class="btn pri" data-a="ok" style="margin-top:8px">Hinzufügen</button>`);
+  const upd = () => { const n = bg.querySelectorAll('input:checked').length; bg.querySelector('[data-a=ok]').textContent = n ? (n === 1 ? '1 Track hinzufügen' : n + ' Tracks hinzufügen') : 'Hinzufügen'; };
+  bg.addEventListener('change', upd);
+  bg.onclick = async e => { if (e.target === bg) return bg.remove(); const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'all') { const ins = [...bg.querySelectorAll('input')], on = !ins.every(x => x.checked); ins.forEach(x => x.checked = on); upd(); }
+    if (a.dataset.a === 'ok') { const ids = [...bg.querySelectorAll('input:checked')].map(x => x.value); bg.remove(); if (ids.length) { await addToFolder(ids, fid); toast((ids.length === 1 ? '1 Track' : ids.length + ' Tracks') + ` in „${f.name}“`); } } };
+}
+async function addToFolder(ids, fid) { for (const id of ids) { const t = trk(id); if (t && !inF(t, fid)) { (t.folders = t.folders || []).push(fid); await DB.put('tracks', t); } } render(); }
+async function removeFromFolder(id, fid) { const t = trk(id); if (!t) return; t.folders = (t.folders || []).filter(x => x !== fid); await DB.put('tracks', t);
+  for (const m of S.mixes) if (m.pl === fid && m.items.some(x => x.tid === id)) { m.items = m.items.filter(x => x.tid !== id); syncTrans(m); saveMixes(); } render(); }
+// Playlist-Chips: antippen = filtern, gedrückt halten = umbenennen/löschen
+let plT = 0, plHeld = false;
+$('#v-tracks').addEventListener('pointerdown', e => { const c = e.target.closest('[data-pl]'); if (!c || !c.dataset.pl || c.dataset.pl === '+') return; plHeld = false; clearTimeout(plT); plT = setTimeout(() => { plHeld = true; plMenu(c.dataset.pl); }, 550); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#v-tracks').addEventListener(ev, () => clearTimeout(plT), true);
+$('#v-tracks').addEventListener('click', e => { const c = e.target.closest('[data-pl]'); if (!c) return; if (plHeld) { plHeld = false; return; }
+  if (c.dataset.pl === '+') return nameSheet('Neue Playlist', '', 'Anlegen', async n => { const f = await newPlaylist(n); setPl(f.id); toast(`Playlist „${f.name}“ angelegt`); });
+  setPl(c.dataset.pl || null); });
+function plMenu(fid) {
+  const f = fold(fid); if (!f) return; if (navigator.vibrate) try { navigator.vibrate(15); } catch { }
+  const bg = sheet(`<div class="lbl" style="padding:0 6px 6px">Playlist „${esc(f.name)}“</div><button class="it" data-a="ren">Umbenennen</button><button class="it bad" data-a="del">Playlist löschen</button><button class="it" data-a="x">Abbrechen</button>`);
+  bg.onclick = async e => { const a = e.target.closest('[data-a]'); if (e.target !== bg && !a) return; bg.remove(); if (!a) return;
+    if (a.dataset.a === 'ren') nameSheet('Umbenennen', '', 'Speichern', async n => { f.name = n; await DB.put('folders', f); const m = S.mixes.find(x => x.pl === fid); if (m) { m.name = n; saveMixes(); } render(); }, f.name);
+    if (a.dataset.a === 'del') { // Tracks bleiben in der Bibliothek, nur die Playlist und ihr Mix verschwinden
+      S.folders = S.folders.filter(x => x !== f); await DB.del('folders', fid); for (const t of S.tracks) if (inF(t, fid)) { t.folders = t.folders.filter(x => x !== fid); await DB.put('tracks', t); }
+      S.mixes = S.mixes.filter(m => m.pl !== fid); saveMixes(); if (S.pl === fid) setPl(null); else render(); toast(`Playlist „${f.name}“ gelöscht – die Tracks bleiben in der Bibliothek`); } };
+}
+
 /* ---------- Import ---------- */
-$('#fab').onclick = () => S.view === 'order' ? pickTracks() : $('#file').click();
+$('#fab').onclick = () => S.view === 'order' ? pickTracks() : importSheet();
 document.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return;
-  if (a.dataset.act === 'add') { go('tracks'); $('#file').click(); }
-  if (a.dataset.act === 'mix') go('order'); });
+  if (a.dataset.act === 'add') { go('tracks'); importSheet(); }
+  if (a.dataset.act === 'mix') nameSheet('Neuer Mix', 'Jeder Mix entsteht aus einer Playlist. Wie soll sie heißen?', 'Anlegen und Tracks wählen', async n => { const f = await newPlaylist(n); setPl(f.id); go('tracks'); IMP.pl = f.id; $('#file').click(); });
+  const pl = a.dataset.act === 'pl' && a.dataset.id; if (pl) { setPl(pl); go('order'); } });
 $('#file').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) await importFiles(fs); };
 async function artThumb(pic) {
   if (!pic || !pic.data || pic.data.length < 100) return null;
@@ -498,11 +602,11 @@ async function importFiles(files) {
   for (const f of files) {
     if (!/^audio\//.test(f.type) && !/\.(mp3|flac|wav|m4a|aiff?|ogg|opus)$/i.test(f.name)) continue;
     const id = uid(), tags = await readTags(f), base = f.name.replace(/\.[^.]+$/, '');
-    const t = { id, file: f.name, size: f.size, title: tags.title || base, artist: tags.artist || '', status: 'wartet', added: Date.now(), art: await artThumb(tags.pic) };
+    const t = { id, file: f.name, size: f.size, title: tags.title || base, artist: tags.artist || '', status: 'wartet', added: Date.now(), folders: IMP.pl ? [IMP.pl] : [], art: await artThumb(tags.pic) };
     await DB.put('blobs', { id, data: f }); await DB.put('tracks', t); S.tracks.push(t); ids.push(id);
   }
   if (!ids.length) { toast('Keine Audiodateien gefunden'); return; }
-  toast(ids.length === 1 ? '1 Track hinzugefügt' : ids.length + ' Tracks hinzugefügt'); enqueue(ids);
+  const pf = IMP.pl && fold(IMP.pl); toast((ids.length === 1 ? '1 Track' : ids.length + ' Tracks') + (pf ? ` in „${pf.name}“` : ' hinzugefügt')); enqueue(ids);
 }
 
 /* ---------- Analyse (Worker aus dem Kern) ---------- */
@@ -541,6 +645,7 @@ async function runQueue() {
   await DB.open();
   S.tracks = (await DB.all('tracks')).sort((a, b) => (a.added || 0) - (b.added || 0));
   { const r = await DB.get('kv', 'mixes'); S.mixes = (r && r.v) || []; S.mixes.forEach(fixMix); }
+  S.folders = await DB.all('folders'); { const u = await DB.get('kv', 'mobile'); S.pl = u && u.pl && fold(u.pl) ? u.pl : null; }
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
   const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
   const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
