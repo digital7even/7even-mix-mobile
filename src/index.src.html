@@ -182,7 +182,7 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 .sheet-bg.side.wide .sheet { width: min(640px, 82vw) }
 #vdBox { display: flex; flex-direction: column; gap: 8px } .vdh { display: flex; align-items: baseline; gap: 10px; padding: 0 2px } .vdh b { font: 600 17px P } .vdh small { color: var(--mute); font-size: 12.5px }
 .vdhint { background: #2a1830; border: 1px solid #5a2d66; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45 } .vdhint .lnk { color: #ff7cc5; font-weight: 600; margin-left: 6px }
-.vdcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .vdcard { background: var(--p2); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px }
+.vdcards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px } .vdcard { background: var(--p2); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px }
 .tgl { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 12px; background: var(--p2); font-size: 13.5px; font-weight: 600; flex: 1 } .tgl i { width: 30px; height: 18px; border-radius: 9px; background: #444; position: relative; flex: none } .tgl i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 7px; background: #bbb; transition: left .15s } .tgl.on i { background: #b35cff } .tgl.on i::after { left: 14px; background: #fff }
 .vdcard .tgl { background: transparent; padding: 0; height: 30px }
 .vdf { display: flex; gap: 8px; align-items: center; position: sticky; bottom: -16px; background: #171717; padding: 8px 0 4px } .vdf .sp { flex: 1 }
@@ -191,6 +191,15 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 .mtabs i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: rgba(155, 44, 255, .35); transform: translateX(calc(var(--p) * 100%)) }
 .mpager { display: flex; align-items: flex-start; transition: height .2s; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; overscroll-behavior-x: contain } .mpager::-webkit-scrollbar { display: none }
 .mpane { flex: 0 0 100%; scroll-snap-align: start; padding: 0 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.sheet-bg.full { align-items: stretch } .sheet-bg.full .sheet { width: 100%; height: 100%; max-height: none; border-radius: 0; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); overflow: hidden } .sheet-bg.full .grab { display: none }
+.sheet-bg.full #vdBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; height: 100% } .vdc { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0 } .vdR { overflow-y: auto }
+.vdh { white-space: nowrap; min-width: 0 } .vdh b { flex: none } .vdh small { overflow: hidden; text-overflow: ellipsis; min-width: 0 } #vdBox .row2b { display: flex; gap: 6px } .vdh .lnk { margin-left: auto; flex: none; font-size: 18px; color: #c9a6ff; width: 34px; height: 30px }
+#vdBox .er { min-height: 28px } #vdBox .er > span { min-width: 58px; font-size: 12px; white-space: nowrap } #vdBox .vdcard .er > span { min-width: 0 } #vdBox .vdcard .er { flex-wrap: wrap; row-gap: 0 } #vdBox .vdcard input[type=range] { order: 3; flex-basis: 100% } #vdBox .er .v { font-size: 12px; min-width: 52px } #vdBox input[type=range] { height: 24px }
+#vdBox .vdcard { padding: 6px 8px; gap: 2px } #vdBox .vdcard .seg.sm button { height: 28px; font-size: 12px; min-width: 0; flex: 1 } #vdBox .tgl { height: 34px; font-size: 13px }
+.sheet-bg.full .vdf { position: static; margin-top: auto; padding: 4px 0 0; background: none } .vdf .btn { height: 40px; padding: 0 12px; font-size: 14px; white-space: nowrap } .vdf .btn.pri { flex: 1 }
+@media (orientation: portrait) { .sheet-bg.full #vdBox { grid-template-columns: 1fr; overflow-y: auto } }
+#med .egrip { flex: none; width: 16px; display: grid; place-items: center; background: #121212; border-left: 1px solid var(--line); touch-action: none } #med .egrip i { width: 4px; height: 44px; border-radius: 2px; background: #555 }
+#med .ew.col .ep { display: none } #med .ew.col .egrip { width: 20px } #med .ew.col .egrip i { background: #b35cff }
 .toast button { margin-left: 12px; color: #c9a6ff; font-weight: 600 }
 .toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
@@ -971,11 +980,18 @@ function edRender() {
       <button class="ei" data-e="undo" ${hist.u.length ? '' : 'disabled'} aria-label="Rückgängig">↶</button><button class="ei" data-e="redo" ${hist.r.length ? '' : 'disabled'} aria-label="Wiederholen">↷</button>
       <span class="sp"></span><button class="ei" data-sk="-1" aria-label="Voriger Übergang">${IC.prev}</button><button class="ei pl" id="ePlay" aria-label="Abspielen">${MP.on ? IC.pause : IC.play}</button><button class="ei" data-sk="1" aria-label="Nächster Übergang">${IC.next}</button>
       <span class="et" id="ePos">0:00</span><span class="sp"></span><button class="ei" data-e="add" aria-label="Tracks hinzufügen">＋</button><span class="mstat" id="eStat">${esc(MP.stat)}</span><button class="ei" data-e="fit" aria-label="Ganzer Mix">⤢</button><button class="ei" data-e="set" aria-label="Mix-Einstellungen">⚙</button></div>
-    <div class="ew"><div class="etl"><canvas id="eCv"></canvas><div id="eHead"></div></div><div class="ep" id="ePanel"></div></div>`;
+    <div class="ew${ED.col ? ' col' : ''}"><div class="etl"><canvas id="eCv"></canvas><div id="eHead"></div></div><button class="egrip" data-e="col" aria-label="Seitenleiste ein- oder ausklappen"><i></i></button><div class="ep" id="ePanel"></div></div>`;
   if (ED.fitFor !== m.id) { ED.fitFor = m.id; requestAnimationFrame(() => edFitSel()); }
   edPanel(); requestAnimationFrame(edDraw);
 }
 const edW = () => { const c = $('#eCv'); return c ? c.getBoundingClientRect().width : 600; };
+// Seitenleiste ein- und ausklappen: Griff antippen oder zur Seite ziehen; die Zeitleiste behält ihre Mitte
+function edCol(on) { const ew = $('#med .ew'); if (!ew || ED.col === on) return; const W0 = edW(), Tc = ED.x0 + W0 / 2 / ED.pps; ED.col = on; try { localStorage.setItem('edCol', on ? '1' : ''); } catch { }
+  ew.classList.toggle('col', on); requestAnimationFrame(() => { ED.x0 = Tc - edW() / 2 / ED.pps; edDraw(); }); }
+try { ED.col = localStorage.getItem('edCol') === '1'; } catch { }
+document.addEventListener('pointerdown', e => { const g = e.target.closest('.egrip'); if (!g) return; const x0 = e.clientX; g.setPointerCapture(e.pointerId);
+  g.onpointermove = ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 30) { g.onpointermove = null; g.dataset.dragged = '1'; edCol(dx > 0); } };
+  g.onpointerup = () => { g.onpointermove = null; setTimeout(() => delete g.dataset.dragged, 0); }; });
 function edFitSel() { const L = mixLayout(curMix(), trk), x = L.X[ED.selT]; if (!x) return edFitAll(); const W = edW(), a = L.tOfB(x.bTs - 8), b = L.tOfB(x.bTe + 8); ED.pps = W / Math.max(1, b - a); ED.x0 = a; edDraw(); }
 function edFitAll() { const L = mixLayout(curMix(), trk), W = edW(); if (!L.ok) return; ED.pps = W / Math.max(10, L.total * 1.02); ED.x0 = 0; edDraw(); }
 function edSel(i) { const m = curMix(); ED.selT = clamp(i, 0, Math.max(0, m.trans.length - 1)); const L = mixLayout(m, trk), x = L.X[ED.selT], W = edW();
@@ -1217,6 +1233,7 @@ function edPanel() {
 function edClick(e) {
   const b = e.target.closest('button,summary'); if (!b || b.disabled) return; const d = b.dataset, i = ED.selT, m = curMix();
   if (d.e === 'back') { edLand(false); if (isLand()) go('order'); return; }
+  if (d.e === 'col') { if (b.dataset.dragged) return; return edCol(!ED.col); }
   if (d.e === 'add') return pickTracks();
   if (d.e === 'undo') return undo(); if (d.e === 'redo') return redo(); if (d.e === 'fit') return edFitAll(); if (d.e === 'set') return edSettings();
   if (b.id === 'ePlay') return MP.on ? mStop() : mPlay(MP.cur);
@@ -1305,7 +1322,7 @@ function vdOpen(i, P, j) {
   let d; if (j != null) d = clone(m.trans[i].drops[j]); else { d = DROP_DEF(); d.len = Math.min(d.len, Math.max(1, Math.floor(eA.bE - P))); d.at = P - x.bTs; d.src = 0; }
   delete d.draft; delete d.hide;
   VD = { i, j, d, eA, eB, nB: Math.floor(eB.g.bAt(eB.t.dur)), follow: true };
-  const bg = sheet('<div id="vdBox"></div>'); bg.classList.add('side', 'wide'); VD.bg = bg;
+  const bg = sheet('<div id="vdBox"></div>'); bg.classList.add('full'); VD.bg = bg;
   bg.addEventListener('click', e => { if (e.target === bg) vdClose(false); });
   vdRender();
 }
@@ -1322,29 +1339,31 @@ function vdRender() {
   const seg = (k, cur, opts) => `<div class="seg sm">${opts.map(([vv, n]) => `<button data-${k}="${vv}" class="${String(cur) === String(vv) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   const rng = (id, min, max, val, txt) => `<div class="er"><span>${txt[0]}</span><input type="range" id="${id}" min="${min}" max="${max}" value="${val}"><b class="v">${txt[1]}</b></div>`;
   const tg = (id, on, lbl) => `<button class="tgl${on ? ' on' : ''}" id="${id}"><i></i>${lbl}</button>`;
-  box.innerHTML = `<div class="vdh"><b>🎤 Vocal-Drop</b><small>in ${esc(v.eA.t.title || v.eA.t.file)} ab Takt ${barTxt(blA)}</small></div>
-    ${S.vdHint ? '' : `<div class="vdhint"><b>Was ist ein Vocal-Drop?</b> Du spielst ein kurzes Stück des nächsten Tracks schon im laufenden Track an, z. B. eine Vocal-Zeile. Er läuft im Takt und ohne Bass, Track A wird dafür leiser und verliert seinen Bass. <button class="lnk" id="vdHok">Verstanden</button></div>`}
-    <div class="lbl">Ausschnitt aus <b style="color:#ff7cc5">${esc(v.eB.t.title || v.eB.t.file)}</b> – oben antippen springt, unten ziehen verschiebt, Ränder ändern die Länge</div>
-    <canvas id="vdOv" class="wv" style="height:44px;touch-action:none"></canvas>
-    <canvas id="vdDt" class="wv" style="height:74px;touch-action:none"></canvas>
-    <div class="er"><span>Länge</span>${seg('vlen', d.len, [[4, '1 Takt'], [8, '2 Takte'], [16, '4 Takte']])}<b class="v vdw">${esc(vdRangeTxt(d.src || 0, d.len))}</b></div>
-    <div class="row2b">${tg('vdVf', d.vf !== false, 'Vocal-Filter')}${tg('vdEc', !!d.echo, 'Echo am Ende')}</div>
-    ${rng('vdGain', 0, 150, Math.round((d.gain ?? 1) * 100), ['Lautstärke', Math.round((d.gain ?? 1) * 100) + ' %'])}
-    <div class="lbl" style="margin-top:4px"><b style="color:#fff">Track A während des Drops</b> · weiß = Lautstärke · lila = Filter</div>
-    <canvas id="vdCu" class="wv" style="height:52px"></canvas>
-    <div class="vdcards"><div class="vdcard">${tg('vdVo', vo.on, 'Lautstärke absenken')}
-        ${rng('vdDb', -60, 0, vo.db, ['Absenken', vo.db <= -60 ? 'stumm' : vo.db + ' dB'])}${rng('vdVfi', 0, 500, vo.fi, ['Leiser in', vo.fi + ' ms'])}${rng('vdVfo', 0, 500, vo.fo, ['Lauter in', vo.fo + ' ms'])}
-        <div class="er"><span>Kurve</span>${seg('vcv', vo.cv, [['lin', 'Linear'], ['soft', 'Weich'], ['steep', 'Steil']])}</div></div>
-      <div class="vdcard">${tg('vdFo', fl.on, 'Bass raus')}
-        ${rng('vdAmt', 0, 100, Math.round(fl.amt * 100), ['Stärke', Math.round(fl.amt * 100) + ' %'])}${rng('vdFfi', 0, 16, Math.round(fl.fi * 4), ['Raus in', beatsTxt(fl.fi)])}${rng('vdFfo', 0, 16, Math.round(fl.fo * 4), ['Zurück in', beatsTxt(fl.fo)])}
-        <div class="er"><span>Kurve</span>${seg('fcv', fl.cv, [['lin', 'Linear'], ['soft', 'Weich'], ['steep', 'Steil']])}</div></div></div>
-    <div class="vdf">${v.j != null ? '<button class="btn" id="vdDel" style="color:#ff7b7b">Löschen</button>' : ''}<span class="sp"></span><button class="btn" id="vdPlay">${v.preview ? '❚❚ Stopp' : '▶ Vorhören'}</button><button class="btn pri" id="vdGo">${v.j != null ? 'Übernehmen' : 'Vocal-Drop setzen'}</button></div>`;
+  box.innerHTML = `<div class="vdc vdL">
+      <div class="vdh"><b>🎤 Vocal-Drop</b><small>in ${esc(v.eA.t.title || v.eA.t.file)} ab Takt ${barTxt(blA)}</small><button class="lnk" id="vdInfo" aria-label="Was ist ein Vocal-Drop?">ⓘ</button><button class="lnk" id="vdX" aria-label="Schließen" style="margin-left:0;color:#ccc">✕</button></div>
+      <div class="lbl">Ausschnitt aus <b style="color:#ff7cc5">${esc(v.eB.t.title || v.eB.t.file)}</b> · oben antippen springt · Mitte ziehen verschiebt · Ränder ändern die Länge</div>
+      <canvas id="vdOv" class="wv" style="height:40px;touch-action:none"></canvas>
+      <canvas id="vdDt" class="wv" style="flex:1;min-height:64px;touch-action:none"></canvas>
+      <div class="er"><span>Länge</span>${seg('vlen', d.len, [[4, '1 Takt'], [8, '2 Takte'], [16, '4 Takte']])}<b class="v vdw">${esc(vdRangeTxt(d.src || 0, d.len))}</b></div>
+      <div class="lbl"><b style="color:#fff">Track A während des Drops</b> · weiß = Lautstärke · lila = Filter</div>
+      <canvas id="vdCu" class="wv" style="height:46px"></canvas></div>
+    <div class="vdc vdR">
+      <div class="row2b">${tg('vdVf', d.vf !== false, 'Vocal-Filter')}${tg('vdEc', !!d.echo, 'Echo am Ende')}</div>
+      ${rng('vdGain', 0, 150, Math.round((d.gain ?? 1) * 100), ['Lautstärke', Math.round((d.gain ?? 1) * 100) + ' %'])}
+      <div class="vdcards"><div class="vdcard">${tg('vdVo', vo.on, 'Track A leiser')}
+          ${rng('vdDb', -60, 0, vo.db, ['Absenken', vo.db <= -60 ? 'stumm' : vo.db + ' dB'])}${rng('vdVfi', 0, 500, vo.fi, ['Leiser in', vo.fi + ' ms'])}${rng('vdVfo', 0, 500, vo.fo, ['Lauter in', vo.fo + ' ms'])}
+          ${seg('vcv', vo.cv, [['lin', 'Linear'], ['soft', 'Weich'], ['steep', 'Steil']])}</div>
+        <div class="vdcard">${tg('vdFo', fl.on, 'Bass raus')}
+          ${rng('vdAmt', 0, 100, Math.round(fl.amt * 100), ['Stärke', Math.round(fl.amt * 100) + ' %'])}${rng('vdFfi', 0, 16, Math.round(fl.fi * 4), ['Raus in', beatsTxt(fl.fi)])}${rng('vdFfo', 0, 16, Math.round(fl.fo * 4), ['Zurück in', beatsTxt(fl.fo)])}
+          ${seg('fcv', fl.cv, [['lin', 'Linear'], ['soft', 'Weich'], ['steep', 'Steil']])}</div></div>
+      <div class="vdf">${v.j != null ? '<button class="btn" id="vdDel" style="color:#ff7b7b">Löschen</button>' : ''}<span class="sp"></span><button class="btn" id="vdPlay">${v.preview ? '❚❚ Stopp' : '▶ Vorhören'}</button><button class="btn pri" id="vdGo">${v.j != null ? 'Übernehmen' : 'Setzen'}</button></div></div>`;
   vdDraw(); vdEvents(box);
 }
 function vdEvents(box) {
   const v = VD, d = v.d, vo = d.vol, fl = d.flt;
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; const ds = b.dataset;
-    if (b.id === 'vdHok') { S.vdHint = true; try { localStorage.setItem('vdHint', '1'); } catch { } return vdRender(); }
+    if (b.id === 'vdX') return vdClose(false);
+    if (b.id === 'vdInfo') { const h = sheet(`<b style="font:600 17px P;padding:0 6px">Was ist ein Vocal-Drop?</b><div class="lbl" style="padding:0 6px;line-height:1.5">Du spielst ein kurzes Stück des nächsten Tracks schon im laufenden Track an, z. B. eine Vocal-Zeile, um ihn anzukündigen. Der Ausschnitt läuft im Takt und ohne Bass. Track A wird dafür leiser und verliert seinen Bass, damit die Stimme durchkommt.</div><button class="btn pri" data-a="x">Verstanden</button>`); h.classList.add('side'); h.onclick = e => { if (e.target === h || e.target.closest('[data-a]')) h.remove(); }; return; }
     if (b.id === 'vdGo') return vdClose(true); if (b.id === 'vdDel') return vdClose('del'); if (b.id === 'vdPlay') return vdPreview();
     if (ds.vlen) { d.len = +ds.vlen; d.src = clamp(d.src || 0, 0, Math.max(0, v.nB - d.len)); vdFit(); v.follow = true; return vdChanged(true); }
     if (ds.vcv) { vo.cv = ds.vcv; return vdChanged(true); } if (ds.fcv) { fl.cv = ds.fcv; return vdChanged(true); }
