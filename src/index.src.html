@@ -186,6 +186,11 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 .tgl { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 12px; background: var(--p2); font-size: 13.5px; font-weight: 600; flex: 1 } .tgl i { width: 30px; height: 18px; border-radius: 9px; background: #444; position: relative; flex: none } .tgl i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 7px; background: #bbb; transition: left .15s } .tgl.on i { background: #b35cff } .tgl.on i::after { left: 14px; background: #fff }
 .vdcard .tgl { background: transparent; padding: 0; height: 30px }
 .vdf { display: flex; gap: 8px; align-items: center; position: sticky; bottom: -16px; background: #171717; padding: 8px 0 4px } .vdf .sp { flex: 1 }
+.mtabs { display: flex; position: relative; background: var(--p1); border: 1px solid var(--line); border-radius: 14px; padding: 4px; --p: 0 }
+.mtabs button { flex: 1; height: 38px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--mute); position: relative; z-index: 1 } .mtabs button.on { color: #fff }
+.mtabs i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: rgba(155, 44, 255, .35); transform: translateX(calc(var(--p) * 100%)) }
+.mpager { display: flex; align-items: flex-start; transition: height .2s; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; overscroll-behavior-x: contain } .mpager::-webkit-scrollbar { display: none }
+.mpane { flex: 0 0 100%; scroll-snap-align: start; padding: 0 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
 .toast button { margin-left: 12px; color: #c9a6ff; font-weight: 600 }
 .toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
@@ -786,22 +791,28 @@ function renderMix() {
     <div class="tp"><button class="sk" data-sk="-1" aria-label="Voriger Übergang">${IC.prev}</button><button class="pl" id="mPlay" aria-label="Abspielen">${MP.on ? IC.pause : IC.play}</button><button class="sk" data-sk="1" aria-label="Nächster Übergang">${IC.next}</button></div>
     <div class="mstat" id="mStat">${esc(MP.stat)}</div>
     <button class="btn" data-e2="land"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 3.5h4.5a4 4 0 0 1 4 4"/><path d="M14.5 5.5l2 2 2-2"/></svg>Zum Querformat wechseln</button>
-    <div class="h">Übergänge</div>
+    <div class="mtabs" id="mTabs"><button data-mt="0" class="${(MP.tab || 0) === 0 ? 'on' : ''}">Übergänge · ${L.X.length}</button><button data-mt="1" class="${MP.tab === 1 ? 'on' : ''}">Tracks im Mix · ${m.items.length}</button><i></i></div>
+    <div class="mpager" id="mPager"><div class="mpane">
     ${L.X.map((x, k) => { const tr = m.trans[k], ta = L.T[k].t, tb = L.T[k + 1].t, p = allPresets().find(q => q.id === tr.preset);
       return `<div class="xcard" data-x="${k}"><div class="x1"><b>${k + 1} → ${k + 2}</b> · ${tr.bars} Takte · ${esc(p ? p.name : 'Eigener')} · bei ${fmtT(x.Ts)}</div>
         <div class="x2"><span>${esc(ta.title || ta.file)}</span><span style="color:var(--mute)">›</span><span>${esc(tb.title || tb.file)}</span></div>
         ${x.warn ? `<div class="warn">! ${esc(x.warn)}</div>` : ''}
         <div class="x3"><button class="btn" data-xp="${k}">▶ Anhören</button><button class="btn" data-xe="${k}">Bearbeiten</button></div></div>`; }).join('')}
-    <div class="h" style="display:flex;justify-content:space-between;align-items:center">Tracks im Mix<button class="chip" data-mx="add">＋ Tracks</button></div>
+    </div><div class="mpane"><button class="btn" data-mx="add">＋ Tracks hinzufügen</button>
     <div class="list">${m.items.map((it, i) => { const t = trk(it.tid); return t ? `<div class="row mrow"><span class="nr">${i + 1}</span><div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')} · ${(t.bpm * (it.mult || 1)).toFixed(1)} BPM</small></div><span class="key" style="background:${keyCol(t)}">${camS(t)}</span><button class="x" data-mrm="${i}" aria-label="Aus dem Mix entfernen">✕</button></div>` : ''; }).join('')}</div>
-    <div class="lbl">Die Reihenfolge änderst du unter „Reihenfolge“.</div>
+    <div class="lbl">Die Reihenfolge änderst du unter „Reihenfolge“.</div></div></div>
     <div class="h">Export</div>
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="lbl">Der ganze Mix als Datei – danach kannst du ihn speichern oder teilen.</div>
       <div class="seg" id="mFmt">${[['mp3-320', 'MP3 320'], ['mp3-192', 'MP3 192'], ['wav', 'WAV']].map(([k, n]) => `<button data-fmt="${k}" class="${(S.fmt || 'mp3-320') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
       <button class="btn pri" id="mExp">Mix exportieren</button><div class="lbl" id="mExpS"></div><div class="bar" id="mExpB" hidden><i style="width:0%"></i></div></div>
     <div class="lbl">Keylock ${m.keylock !== false ? 'an' : 'aus'} · Tempo ${m.tempo.mode === 'fixed' ? 'fest ' + (m.tempo.bpm || L.Bm).toFixed(2) + ' BPM' : 'folgt den Tracks'}. Kurven, Tempo-Wechsel und Effekte bearbeitest du im Querformat.</div>`;
-  mDrawOv(); mSync();
+  mDrawOv(); mSync(); mTabsInit();
 }
+// Übergänge und Tracks im Mix: seitlich wischen oder oben antippen
+function mTabsInit() { const pg = $('#mPager'), tb = $('#mTabs'); if (!pg || !tb) return; const set = k => { MP.tab = k; tb.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === k)); const pn = pg.children[k]; if (pn) pg.style.height = pn.scrollHeight + 'px'; };
+  requestAnimationFrame(() => { pg.scrollLeft = (MP.tab || 0) * pg.clientWidth; set(MP.tab || 0); });
+  pg.onscroll = () => { const k = Math.round(pg.scrollLeft / Math.max(1, pg.clientWidth)); if (k !== MP.tab) set(k); tb.style.setProperty('--p', pg.scrollLeft / Math.max(1, pg.clientWidth)); };
+  tb.onclick = e => { const b = e.target.closest('[data-mt]'); if (b) pg.scrollTo({ left: +b.dataset.mt * pg.clientWidth, behavior: 'smooth' }); }; }
 const MOV = { key: '', cv: null };
 function mDrawOv() { const cv = $('#mOv'); if (!cv) return; const { L } = mixL(); if (!L.ok) return;
   const { g, W, H } = setupCv(cv); g.clearRect(0, 0, W, H); const sx = T => T / L.total * W, n = L.T.length;
