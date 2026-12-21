@@ -185,6 +185,14 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .rprog { display: flex; flex-direction: column; gap: 5px } .rprog .bar { height: 8px; border-radius: 4px } .rst { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #ccc; font-variant-numeric: tabular-nums } .rst span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 #med .ei.exb { min-width: 0; padding: 0 12px; height: 32px; border-radius: 16px; background: #262626; font-size: 13px; font-weight: 600; color: #fff; margin-left: 8px }
 @media (orientation: portrait) { .sheet-bg.full #rBox { grid-template-columns: 1fr; overflow-y: auto } .rc .tla { min-height: 160px } }
+.sheet-bg.full #sBox { display: flex; flex-direction: column; gap: 10px; height: 100% } .sh2 { display: flex; align-items: baseline; gap: 10px } .sh2 b { font: 600 17px P } .sh2 small { color: var(--mute); font-size: 12.5px }
+.scols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .9fr); gap: 14px; min-height: 0 } .ph2 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-left: 2px }
+.cd2 .tin { height: 34px; flex: 1; font-size: 14px } .mut { color: var(--mute); font-size: 11.5px } .bv { min-width: 58px; text-align: center; font-size: 14px }
+.pre2 { display: flex; align-items: center; gap: 10px; text-align: left; padding: 2px 0 } .pre2 i { width: 32px; height: 32px; border-radius: 10px; background: rgba(155, 44, 255, .25); display: grid; place-items: center; font-style: normal; flex: none } .pre2 span { flex: 1; min-width: 0 } .pre2 small { display: block; font-size: 11px; color: var(--mute) } .pre2 b { font-size: 14px } .pre2 em { font-style: normal; color: var(--mute) }
+.cd2 .btn { height: 40px; font-size: 13.5px }
+.tile2 { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--p2); border-radius: 13px; padding: 10px 12px } .tile2 i { width: 34px; height: 34px; border-radius: 11px; background: rgba(155, 44, 255, .22); color: #c9a6ff; display: grid; place-items: center; font-style: normal; font-size: 17px; flex: none } .tile2 b { display: block; font-size: 14px } .tile2 small { font-size: 11.5px; color: var(--mute) } .tile2.bad i { background: rgba(255, 92, 92, .16); color: #ff8a8a }
+.rrow .tgl.sm { height: 24px; padding: 0; background: none; flex: none } .rrow .tgl.sm i { width: 34px; height: 20px } 
+@media (orientation: portrait) { .scols { grid-template-columns: 1fr; overflow-y: auto } }
 /* Editor im Querformat */
 body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important }
 #med:empty { display: none }
@@ -1619,22 +1627,27 @@ function edMode(k) {
 }
 // Mix-Einstellungen: Tempo, Keylock, Export
 function edSettings() {
-  const m = curMix(), L = mixLayout(m, trk), rg = rngOf(m, L), AM = ED.am || (ED.am = { pre: 'b-swap', bars: 16 }), amP = allPresets().find(p => p.id === AM.pre) || BUILTIN[0];
-  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Mix-Einstellungen</b>
-    <div class="er"><span>Name</span><input class="tin" id="msN" value="${esc(m.name)}" style="height:38px;flex:1"></div>
-    <div class="lbl" style="padding:0 6px">Tempo</div><div class="seg"><button data-tm="track" class="${m.tempo.mode !== 'fixed' ? 'on' : ''}">folgt den Tracks</button><button data-tm="fixed" class="${m.tempo.mode === 'fixed' ? 'on' : ''}">fest</button></div>
-    ${m.tempo.mode === 'fixed' ? `<div class="er"><span>BPM</span><div class="es"><button class="sb" data-bpm="-1">−1</button><button class="sb" data-bpm="-0.1">−0,1</button><b>${(m.tempo.bpm || L.Bm).toFixed(2)}</b><button class="sb" data-bpm="0.1">+0,1</button><button class="sb" data-bpm="1">+1</button></div></div>` : ''}
-    <div class="seg"><button data-kl="1" class="${m.keylock !== false ? 'on' : ''}">Keylock an</button><button data-kl="0" class="${m.keylock === false ? 'on' : ''}">Keylock aus</button></div>
-    <div class="lbl" style="padding:6px 6px 0">Automix – alle Übergänge auf einmal</div>
-    <div class="row2b"><button class="esel" data-a="ampre" style="flex:1"><small>Vorlage</small><b>${esc(amP.name)}</b><span>▾</span></button></div>
-    <div class="seg sm">${[4, 8, 16, 32, 64].map(b => `<button data-amb="${b}" class="${AM.bars === b ? 'on' : ''}">${b} T</button>`).join('')}</div>
-    <button class="btn" data-a="amgo">Auf alle ${L.X.length} Übergänge anwenden</button>
-    <button class="btn pri" data-a="render">⤓ Rendern &amp; Tracklist …</button>
-    <div class="row2b" style="margin-top:6px"><button class="btn" data-a="new">Neuer Mix …</button><button class="btn" data-a="reset" style="color:#ff7b7b">Mix zurücksetzen</button></div>`);
-  if (ED.on) bg.classList.add('side');
+  const m = curMix(), L = mixLayout(m, trk), AM = ED.am || (ED.am = { pre: 'b-swap', bars: 16 }), amP = allPresets().find(p => p.id === AM.pre) || BUILTIN[0], fixed = m.tempo.mode === 'fixed';
+  const bg = sheet(`<div id="sBox"><div class="sh2"><b>⚙ Mix-Einstellungen</b><small>${m.items.length} Tracks · ${fmtT(L.total)}</small><button class="lnk" data-a="close" style="margin-left:auto;color:#ccc;font-size:18px">✕</button></div>
+    <div class="scols">
+      <div class="rc"><div class="ph2">Mix</div>
+        <div class="cd2"><div class="rrow"><span>Name</span><input class="tin" id="msN" value="${esc(m.name)}"></div></div>
+        <div class="cd2"><div class="rrow"><span>Tempo</span><div class="rch"><button data-tm="track" class="${!fixed ? 'on' : ''}">folgt den Tracks</button><button data-tm="fixed" class="${fixed ? 'on' : ''}">fest</button></div></div>
+          ${fixed ? `<div class="rrow"><span>BPM</span><div class="rch"><button data-bpm="-1">−1</button><button data-bpm="-0.1">−0,1</button><b class="bv">${(m.tempo.bpm || L.Bm).toFixed(2)}</b><button data-bpm="0.1">+0,1</button><button data-bpm="1">+1</button></div></div>` : `<div class="rrow"><span></span><small class="mut">Tempo-Wechsel stellst du je Übergang ein</small></div>`}
+          <div class="rrow"><span>Keylock</span><button class="tgl sm${m.keylock !== false ? ' on' : ''}" data-kl="${m.keylock !== false ? '0' : '1'}"><i></i></button><small class="mut">${m.keylock !== false ? 'Tonhöhe bleibt erhalten' : 'Tonhöhe folgt dem Tempo'}</small></div></div></div>
+      <div class="rc"><div class="ph2">Automix</div>
+        <div class="cd2"><button class="pre2" data-a="ampre"><i>✦</i><span><small>Vorlage für alle Übergänge</small><b>${esc(amP.name)}</b></span><em>▾</em></button>
+          <div class="rrow"><span>Länge</span><div class="rch">${[4, 8, 16, 32, 64].map(b => `<button data-amb="${b}" class="${AM.bars === b ? 'on' : ''}">${b}</button>`).join('')}</div></div>
+          <button class="btn pri" data-a="amgo">Auf alle ${L.X.length} anwenden</button></div></div>
+      <div class="rc"><div class="ph2">Export &amp; Verwalten</div>
+        <button class="tile2" data-a="render"><i>⤓</i><span><b>Rendern &amp; Tracklist</b><small>MP3 oder WAV, Zeitmarken</small></span></button>
+        <button class="tile2" data-a="new"><i>＋</i><span><b>Neuer Mix</b><small>aus einer neuen Playlist</small></span></button>
+        <button class="tile2 bad" data-a="reset"><i>↺</i><span><b>Mix zurücksetzen</b><small>Tracks neu anordnen, Übergänge neu</small></span></button></div>
+    </div></div>`);
+  bg.classList.add('full');
   const re = () => { bg.remove(); edSettings(); };
   bg.querySelector('#msN').onchange = e => { const n = e.target.value.trim(); if (n) { m.name = n; saveMixes(); if (ED.on) edRender(); else render(); } };
-  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  bg.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if (d.a === 'close') return bg.remove();
     if (d.tm) { edEdit(mm => { mm.tempo.mode = d.tm; if (d.tm === 'fixed' && !mm.tempo.bpm) mm.tempo.bpm = Math.round(mixLayout(mm, trk).Bm * 100) / 100; }); return re(); }
     if (d.bpm) { edEdit(mm => mm.tempo.bpm = Math.round(clamp((mm.tempo.bpm || L.Bm) + +d.bpm, 60, 250) * 100) / 100); return re(); }
     if (d.kl) { edEdit(mm => mm.keylock = d.kl === '1'); toast(d.kl === '1' ? 'Keylock an – die Tonhöhe bleibt erhalten' : 'Keylock aus – die Tonhöhe folgt dem Tempo'); return re(); }
@@ -1646,7 +1659,7 @@ function edSettings() {
     if (d.rg) { const T = L.tOfB(Math.round(L.bOfT(clamp(MP.on ? mPos() : MP.cur, 0, L.total)) / 4) * 4); if (d.rg === 'x') delete m.rng; else { const r = m.rng || { a: 0, b: L.total }; r[d.rg] = T; m.rng = r; } saveMixes(); if (ED.on) edDraw(); return re(); }
     if (d.a === 'render') { bg.remove(); return renderSheet(); }
     if (d.a === 'new') { bg.remove(); return nameSheet('Neuer Mix', 'Ein neuer Mix entsteht aus einer neuen Playlist.', 'Anlegen und Tracks wählen', async n => { const f = await newPlaylist(n); if (ED.on) edLand(false); setPl(f.id); go('tracks'); IMP.pl = f.id; $('#file').click(); }); }
-    if (d.a === 'reset') { if (!d.arm) { d.arm = 1; b.textContent = 'Wirklich zurücksetzen?'; return; } bg.remove(); mStop(); S.mixes = S.mixes.filter(x => x !== m); hist.u = []; hist.r = []; saveMixes(); toast('Mix zurückgesetzt – Tracks neu angeordnet'); if (ED.on) edRender(); else render(); } };
+    if (d.a === 'reset') { if (!d.arm) { d.arm = 1; b.querySelector('b').textContent = 'Wirklich zurücksetzen? Nochmal tippen'; return; } bg.remove(); mStop(); S.mixes = S.mixes.filter(x => x !== m); hist.u = []; hist.r = []; saveMixes(); toast('Mix zurückgesetzt – Tracks neu angeordnet'); if (ED.on) edRender(); else render(); } };
 }
 const rngOf = (m, L) => { const r = m && m.rng; if (!r || !L || !L.ok) return null; const a = clamp(Math.min(r.a, r.b), 0, L.total), b = clamp(Math.max(r.a, r.b), 0, L.total); return b - a >= 1 ? { a, b } : null; };
 // Tracklist wie am PC: YouTube-Kapitel, SoundCloud, Mixcloud, Cue-Datei, allgemein mit BPM und Tonart
