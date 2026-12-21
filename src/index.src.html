@@ -24,6 +24,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .gh { display: flex; align-items: center; gap: 12px; touch-action: pan-y }
 .gh .cv { width: 48px; height: 48px }
 .gh .tt b { font: 600 17px P }
+/* Update-Meldung wie am PC */
+.upd { position: fixed; left: 12px; right: 12px; bottom: calc(80px + var(--sb, 0px)); z-index: 25; max-width: 420px; margin-left: auto; background: #18141f; border: 1px solid #9b5cff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 20px 60px -20px rgba(155,44,255,.6) }
+.upd h4 { margin: 0 34px 4px 0; font: 600 15px P } .upd .sm { font-size: 13px; color: var(--mute); line-height: 1.4 } .upd .rn { max-height: 150px; overflow: auto; font-size: 13px; color: #cfcfcf; margin: 6px 0 10px }
+.rn h4 { margin: 8px 0 2px; font: 600 13.5px P; color: #fff } .rn h5 { margin: 6px 0 2px; font: 600 13px P } .rn ul { margin: 2px 0; padding-left: 18px } .rn li { margin: 2px 0 } .rn p { margin: 4px 0 }
+.upd .acts { display: flex; gap: 8px } .upd .acts .btn { flex: 1 } .upd .x { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: var(--mute); font-size: 18px; min-height: 34px; min-width: 34px }
+.uprog { height: 8px; border-radius: 4px; background: #2a2a30; overflow: hidden } .uprog i { display: block; height: 100%; background: var(--grad); transition: width .2s }
+.upd.ined { bottom: 12px }
+.uprow { display: flex; gap: 8px; align-items: center; margin-top: 8px } .uprow span { flex: 1; font-size: 13px; color: var(--mute); padding-left: 6px; min-height: 40px; display: flex; align-items: center } .uprow .btn { flex: none; padding: 0 12px }
+.uprow2 { margin-top: 6px; flex: none; width: 100% }
+.sheet-bg.rel .rlist { max-height: 70vh; overflow-y: auto; font-size: 13.5px; color: #d4d4da; padding: 0 6px } .relx { padding: 10px 0; border-bottom: 1px solid var(--line) } .relx b { font: 600 15px P; color: #fff } .relx .sm { color: var(--mute); font-size: 12px }
+.ptag { font-size: 11px; padding: 1px 7px; border-radius: 8px; background: #3a2a55; color: #e6d6ff; font-weight: 600 } .ptag.ok { background: #1f4d36; color: #6ff0a6 } .ptag.nw { background: #4a2a6a; color: #fff }
 /* Trackauswahl-Liste */
 .whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
 .whl.in { background: rgba(6, 6, 10, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .whl .whb { opacity: 0; transform: translateY(12px); transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1) } .whl.in .whb { opacity: 1; transform: none }
@@ -851,6 +862,65 @@ function diagSheet() {
     if (d === 'copy') { const txt = dgText(); try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } return toast('Ergebnis kopiert'); }
     if (d === 'rep') { bg.remove(); return reportSheet(); } };
 }
+/* ---------- Updates über GitHub-Releases (wie am PC) ----------
+   Neue Versionen erscheinen erst, wenn sie auf GitHub freigegeben sind. Vorabversionen (Beta) nur mit eingeschaltetem Beta-Kanal. */
+const UREPO = 'digital7even/7even-mix-mobile', APPV = '/*VERSION*/';
+let UPD = { state: 'idle' }, updHidden = false, updLast = 0, REL = null;
+const betaOn = () => { try { return localStorage.getItem('betaUpd') === '1'; } catch { return false; } };
+const newerV = (a, b) => { const x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+async function relList() {
+  const r = await fetch(`https://api.github.com/repos/${UREPO}/releases?per_page=20`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+  if (!r.ok) throw new Error('GitHub antwortet nicht (' + r.status + ')');
+  const b = betaOn(); REL = (await r.json()).filter(x => !x.draft && (b || !x.prerelease)).map(x => ({ version: x.tag_name.replace(/^v/, ''), pre: !!x.prerelease, notes: x.body || '', date: x.published_at, url: x.html_url, apk: (x.assets.find(a => /\.apk$/i.test(a.name)) || null) }))
+    .sort((a, c) => newerV(c.version, a.version) ? 1 : newerV(a.version, c.version) ? -1 : 0); return REL;
+}
+function updSet(o) { UPD = Object.assign({}, UPD, o); renderUpd(); }
+async function checkUpd(manual) {
+  if (UPD.state === 'downloading' || UPD.state === 'installing') return UPD; updLast = Date.now();
+  try { const l = await relList(), top = l[0];
+    if (!top || !newerV(top.version, APPV)) { UPD = { state: 'none', latest: top && top.version }; if (manual) toast(`7evenMIX ist aktuell (${APPV})`); renderUpd(); return UPD; }
+    if (manual) updHidden = false; updSet({ state: 'available', version: top.version, pre: top.pre, apk: top.apk, url: top.url }); slog('Update', `verfügbar: ${top.version}${top.pre ? ' (Beta)' : ''}`);
+  } catch (e) { if (manual) toast('Update-Suche fehlgeschlagen: ' + (e.message || e)); slog('Update', 'Suche fehlgeschlagen: ' + (e.message || e)); }
+  return UPD;
+}
+const relNotes = md => { const s = String(md || '').split(/\n#{1,4} Installation\b/)[0].replace(/^>.*\n?/gm, '').trim(); const m = /(^|\n)#{1,4} Neu in dieser Version[^\n]*\n([\s\S]*?)(?=\n#{1,4} |$)/.exec(s); return (m ? m[2] : s.replace(/^Testversion für Android\.\s*/, '')).trim(); };
+function mdHtml(md) { let out = '', ul = false; const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  for (const raw of String(md || '').split(/\r?\n/)) { const l = raw.trim(), li = /^[-*] (.*)/.exec(l), h = /^#{1,4} (.*)/.exec(l);
+    if (!li && ul) { out += '</ul>'; ul = false; } if (li) { if (!ul) { out += '<ul>'; ul = true; } out += '<li>' + inl(li[1]) + '</li>'; } else if (h) out += '<h5>' + inl(h[1]) + '</h5>'; else if (l) out += '<p>' + inl(l) + '</p>'; }
+  return out + (ul ? '</ul>' : ''); }
+function renderUpd() {
+  let el = $('#upd'); if (!el) { el = document.createElement('div'); el.id = 'upd'; el.className = 'upd'; el.hidden = true; document.body.appendChild(el); }
+  el.classList.toggle('ined', !!ED.on); const u = UPD, show = !updHidden && ['available', 'downloading', 'installing', 'error', 'perm'].includes(u.state) && (u.version || u.state === 'error'); el.hidden = !show; if (!show) return;
+  const notes = (REL || []).filter(r => newerV(r.version, APPV)), busy = u.state === 'downloading' || u.state === 'installing';
+  el.innerHTML = `<button class="x" data-u="x" aria-label="Ausblenden" ${busy ? 'hidden' : ''}>✕</button>
+    <h4>${u.state === 'error' ? 'Update fehlgeschlagen' : (u.pre ? 'Beta-Update verfügbar: 7evenMIX ' : 'Update verfügbar: 7evenMIX ') + esc(u.version || '')}</h4>
+    <div class="sm">${u.state === 'error' ? esc(u.error || '') : u.state === 'perm' ? 'Erlaube in den Android-Einstellungen „Apps aus dieser Quelle installieren“ und tippe dann erneut auf „Jetzt Update laden“.' : 'Installiert ist ' + esc(APPV) + '. Deine Bibliothek, Mixe und Presets bleiben erhalten.'}</div>
+    ${notes.length && u.state !== 'error' && u.state !== 'perm' ? `<div class="rn">${notes.map(r => `<h4>${esc(r.version)}${r.pre ? ' (Beta)' : ''}</h4>${mdHtml(relNotes(r.notes))}`).join('')}</div>` : '<div style="height:10px"></div>'}
+    <div class="acts">${['available', 'error', 'perm'].includes(u.state) ? `<button class="btn pri" data-u="go">${u.state === 'error' ? 'Erneut versuchen' : 'Jetzt Update laden'}</button><button class="btn" data-u="notes">Release Notes</button>`
+      : u.state === 'downloading' ? `<div style="flex:1"><div class="uprog"><i style="width:${u.percent || 0}%"></i></div><div class="sm" style="margin-top:6px">Lädt herunter … ${u.percent || 0} %</div></div>`
+      : `<div class="sm">Android fragt gleich, ob du das Update installieren möchtest.</div>`}</div>`;
+}
+async function updInstall() {
+  const P = SF(), a = UPD.apk;
+  if (!P || !P.installApk || !a) { window.open(UPD.url || `https://github.com/${UREPO}/releases`, '_blank'); return; }
+  updSet({ state: 'downloading', percent: 0 }); slog('Update', 'lade ' + a.name);
+  let h = null; try { h = await P.addListener('updateProgress', e => { if (UPD.state === 'downloading') updSet({ percent: e.percent }); }); } catch { }
+  try { const r = await P.installApk({ url: a.browser_download_url, name: a.name });
+    if (r && r.needPermission) updSet({ state: 'perm' }); else { updSet({ state: 'installing' }); setTimeout(() => { if (UPD.state === 'installing') updSet({ state: 'available' }); }, 15000); } }
+  catch (e) { slog('Update', 'Fehler: ' + (e.message || e)); updSet({ state: 'error', error: String(e.message || e).slice(0, 300) }); }
+  finally { try { h && h.remove(); } catch { } }
+}
+function showReleases() {
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Versionshinweise</b><div class="rn rlist"><div class="lbl">Lade Versionshinweise …</div></div>`); bg.classList.add('rel');
+  (REL ? Promise.resolve(REL) : relList()).then(l => { const box = bg.querySelector('.rlist'); if (!box) return;
+    box.innerHTML = l.length ? l.map(r => `<div class="relx"><b>7evenMIX ${esc(r.version)}</b>${r.version === APPV ? ' <span class="ptag ok">installiert</span>' : newerV(r.version, APPV) ? ' <span class="ptag nw">neu</span>' : ''}${r.pre ? ' <span class="ptag">Beta</span>' : ''}<span class="sm"> · ${r.date ? new Date(r.date).toLocaleDateString('de-DE') : ''}</span>${mdHtml(relNotes(r.notes))}</div>`).join('') : '<div class="lbl">Noch keine Versionen.</div>'; })
+    .catch(e => { const box = bg.querySelector('.rlist'); if (box) box.innerHTML = `<div class="lbl">${esc(e.message || e)}</div>`; });
+  bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
+}
+document.addEventListener('click', e => { const b = e.target.closest('#upd [data-u]'); if (!b) return; const d = b.dataset.u;
+  if (d === 'x') { updHidden = true; renderUpd(); } if (d === 'go') updInstall(); if (d === 'notes') showReleases(); });
+setTimeout(() => checkUpd(false), 4000); setInterval(() => checkUpd(false), 4 * 3600 * 1000);
+{ const C = window.Capacitor, A = C && C.Plugins && C.Plugins.App; if (A && A.addListener) A.addListener('resume', () => { if (Date.now() - updLast > 3600 * 1000) checkUpd(false); }); }
 /* ---------- Fehlerbericht ---------- */
 async function reportText() {
   let dv = ''; const P = SF(); try { if (P && P.info) { const i = await P.info(); dv = `Android ${i.android} (API ${i.sdk}) · ${i.model} · RAM ${i.ramMb} MB, frei ${i.freeMb} MB${i.lowRam ? ' (knapp!)' : ''} · App-Grenze ${i.appLimitMb}/${i.appLargeMb} MB`; } } catch { }
@@ -879,9 +949,14 @@ function settingsSheet() {
     <div class="lbl" style="padding:6px 6px 0">Ziel-Lautheit – alle Tracks werden im Mix auf diese Lautheit gebracht</div>
     <div class="seg sm wrap">${[-14, -12, -11, -10, -9, -8].map(v => `<button data-s="lufs:${v}" class="${SET.lufs === v ? 'on' : ''}">${v} LUFS</button>`).join('')}</div>
     <div class="lbl" style="padding:6px 6px 0">Ein geänderter BPM-Bereich gilt für neu hinzugefügte Tracks. Vorhandene Tracks: Track gedrückt halten → ⋯ → Neu analysieren.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><button class="btn" data-s="diag">⚡ Diagnose</button><button class="btn" data-s="report">🩺 Fehlerbericht</button></div>`);
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><button class="btn" data-s="diag">⚡ Diagnose</button><button class="btn" data-s="report">🩺 Fehlerbericht</button></div>
+    <div class="uprow"><span data-s="ver">Version ${APPV}${betaOn() ? ' · Beta-Kanal' : ''}</span><button class="btn" data-s="upd">Updates suchen</button><button class="btn" data-s="rel">Versionen</button></div>
+    ${betaOn() || S.betaVis ? `<button class="tgl uprow2${betaOn() ? ' on' : ''}" data-s="beta"><i></i><span>Beta-Versionen erhalten</span></button>` : ''}`);
   if (ED.on) bg.classList.add('side');
-  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'report') { bg.remove(); return reportSheet(); } if (b.dataset.s === 'diag') { bg.remove(); return diagSheet(); } const [k, a, c] = b.dataset.s.split(':');
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'report') { bg.remove(); return reportSheet(); }
+    if (b.dataset.s === 'upd') { bg.remove(); toast('Suche nach Updates …'); return checkUpd(true); } if (b.dataset.s === 'rel') { bg.remove(); return showReleases(); }
+    if (b.dataset.s === 'ver') { S.verTap = (S.verTap || 0) + 1; if (S.verTap >= 7 && !S.betaVis) { S.betaVis = true; bg.remove(); toast('Beta-Kanal sichtbar'); return settingsSheet(); } return; }
+    if (b.dataset.s === 'beta') { const on = !betaOn(); b.classList.toggle('on', on); try { localStorage.setItem('betaUpd', on ? '1' : '0'); } catch { } toast(on ? 'Beta-Versionen eingeschaltet' : 'Nur freigegebene Versionen'); updHidden = false; REL = null; checkUpd(false); return; } if (b.dataset.s === 'diag') { bg.remove(); return diagSheet(); } const [k, a, c] = b.dataset.s.split(':');
     if (k === 'lo') SET.bpmLo = clamp(SET.bpmLo + +a, 50, SET.bpmHi - 40); if (k === 'hi') SET.bpmHi = clamp(SET.bpmHi + +a, SET.bpmLo + 40, 260);
     if (k === 'set') { SET.bpmLo = +a; SET.bpmHi = +c; } if (k === 'lufs') SET.lufs = +a;
     saveUi(); bg.remove(); settingsSheet(); edReplay(); };

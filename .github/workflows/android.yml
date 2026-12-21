@@ -47,11 +47,11 @@ jobs:
         run: |
           chmod +x gradlew
           if [ -n "$ANDROID_KEYSTORE_FILE" ]; then ./gradlew assembleRelease --no-daemon; else ./gradlew assembleDebug --no-daemon; fi
-      - name: Test-Release veröffentlichen
+      - name: Beta-Release veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=$(ls android/app/build/outputs/apk/release/app-release.apk 2>/dev/null || ls android/app/build/outputs/apk/debug/app-debug.apk)
           cp "$APK" "7evenMIX-Mobile-$VERSION.apk"
           rm -f "$RUNNER_TEMP/release.jks"
-          gh release create "v$VERSION" "7evenMIX-Mobile-$VERSION.apk" --prerelease --title "7evenMIX Mobile $VERSION (Test)" --notes-file NOTES.md
+          gh release create "v$VERSION" "7evenMIX-Mobile-$VERSION.apk" --prerelease --title "7evenMIX Mobile $VERSION (Beta)" --notes-file NOTES.md

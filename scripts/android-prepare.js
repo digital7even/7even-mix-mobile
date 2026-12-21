@@ -40,6 +40,18 @@ if (process.env.ANDROID_KEYSTORE_FILE) {
   if (!signed) { console.error('Signatur konnte nicht in build.gradle eingetragen werden'); process.exit(1); }
 }
 fs.writeFileSync(gradle, g);
+// Updates: Erlaubnis, eine geladene APK zu installieren (Android fragt beim ersten Mal nach), Zwischenspeicher für den FileProvider freigeben
+{ const man = path.join(R, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'); let m = fs.readFileSync(man, 'utf8');
+  if (!m.includes('REQUEST_INSTALL_PACKAGES')) m = m.replace(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />');
+  fs.writeFileSync(man, m);
+  const fp = path.join(R, 'android', 'app', 'src', 'main', 'res', 'xml', 'file_paths.xml'); fs.mkdirSync(path.dirname(fp), { recursive: true });
+  fs.writeFileSync(fp, `<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="my_images" path="." />
+    <cache-path name="my_cache_images" path="." />
+</paths>
+`);
+  if (!m.includes('.fileprovider')) { console.error('FileProvider fehlt im Manifest'); process.exit(1); } }
 // Vollbild: Status- und Navigationsleiste ausblenden (wischen vom Rand holt sie kurz zurück), Kamera-Aussparung mitnutzen
 const MA = path.join(R, 'android', 'app', 'src', 'main', 'java', 'de', 'digital7even', 'mix', 'MainActivity.java');
 if (!fs.existsSync(MA)) { console.error('MainActivity.java nicht gefunden'); process.exit(1); }
@@ -149,6 +161,42 @@ public class SaveFolderPlugin extends Plugin {
     public void write(PluginCall call) {
         try { OutputStream os = streams.get(call.getString("id")); if (os == null) { call.reject("Datei ist nicht offen"); return; }
             os.write(Base64.decode(call.getString("data", ""), Base64.DEFAULT)); call.resolve(); } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    // App-Update: neue APK von GitHub laden und den Android-Installer öffnen (Bibliothek bleibt erhalten, gleicher Schlüssel)
+    @PluginMethod
+    public void installApk(PluginCall call) {
+        final String url = call.getString("url"), name = call.getString("name", "update.apk");
+        if (url == null) { call.reject("Keine Adresse"); return; }
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !getContext().getPackageManager().canRequestPackageInstalls()) {
+            android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i);
+            JSObject r = new JSObject(); r.put("needPermission", true); call.resolve(r); return;
+        }
+        new Thread(() -> {
+            try {
+                java.io.File dir = new java.io.File(getContext().getCacheDir(), "updates"); dir.mkdirs();
+                java.io.File[] old = dir.listFiles(); if (old != null) for (java.io.File f : old) f.delete();
+                java.io.File out = new java.io.File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+                java.net.HttpURLConnection c = null; String u = url;
+                for (int hop = 0; hop < 6; hop++) { // GitHub leitet zum Dateispeicher weiter
+                    c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection(); c.setInstanceFollowRedirects(false); c.setConnectTimeout(20000); c.setReadTimeout(30000);
+                    c.setRequestProperty("User-Agent", "7evenMIX-Mobile"); int code = c.getResponseCode();
+                    if (code >= 300 && code < 400) { u = c.getHeaderField("Location"); c.disconnect(); continue; }
+                    if (code != 200) throw new Exception("Download fehlgeschlagen (" + code + ")"); break;
+                }
+                long total = c.getContentLengthLong(), got = 0; int last = -1; byte[] buf = new byte[65536];
+                try (java.io.InputStream in = c.getInputStream(); java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+                    for (int n; (n = in.read(buf)) > 0; ) { os.write(buf, 0, n); got += n; if (total > 0) { int p = (int) (got * 100 / total); if (p != last) { last = p; JSObject e = new JSObject(); e.put("percent", p); notifyListeners("updateProgress", e); } } }
+                }
+                android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", out);
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+                i.setDataAndType(uri, "application/vnd.android.package-archive");
+                i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                JSObject r = new JSObject(); r.put("started", true); call.resolve(r);
+            } catch (Exception e) { call.reject(e.getMessage() == null ? e.toString() : e.getMessage()); }
+        }).start();
     }
 
     @PluginMethod
