@@ -254,11 +254,12 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 .mpager { display: flex; align-items: flex-start; transition: height .2s; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; overscroll-behavior-x: contain } .mpager::-webkit-scrollbar { display: none }
 .mpane { flex: 0 0 100%; scroll-snap-align: start; padding: 0 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
 .sheet-bg.full { align-items: stretch } .sheet-bg.full .sheet { width: 100%; height: 100%; max-height: none; border-radius: 0; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); overflow: hidden } .sheet-bg.full .grab { display: none }
-.sheet-bg.full #vdBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; height: 100% } .vdc { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0 } .vdR { overflow-y: auto }
+.sheet-bg.full #vdBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; height: 100% } .vdc { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0 } .vdR { overflow-y: auto; overflow-x: hidden } .vdR > * { min-width: 0; max-width: 100% }
 .vdh { white-space: nowrap; min-width: 0 } .vdh b { flex: none } .vdh small { overflow: hidden; text-overflow: ellipsis; min-width: 0 } #vdBox .row2b { display: flex; gap: 6px } .vdh .lnk { margin-left: auto; flex: none; font-size: 18px; color: #c9a6ff; width: 34px; height: 30px }
 #vdBox .er { min-height: 28px } #vdBox .er > span { min-width: 58px; font-size: 12px; white-space: nowrap } #vdBox .vdcard .er > span { min-width: 0 } #vdBox .vdcard .er { flex-wrap: wrap; row-gap: 0 } #vdBox .vdcard input[type=range] { order: 3; flex-basis: 100% } #vdBox .er .v { font-size: 12px; min-width: 52px } #vdBox input[type=range] { height: 24px }
 #vdBox .vdcard { padding: 6px 8px; gap: 2px } #vdBox .vdcard .seg.sm button { height: 28px; font-size: 12px; min-width: 0; flex: 1 } #vdBox .tgl { height: 34px; font-size: 13px }
-.sheet-bg.full .vdf { position: static; margin-top: auto; padding: 4px 0 0; background: none } .vdf .btn { height: 40px; padding: 0 12px; font-size: 14px; white-space: nowrap } .vdf .btn.pri { flex: 1 }
+.sheet-bg.full .vdf { position: static; margin-top: auto; padding: 4px 0 0; background: none } .vdf .btn { height: 40px; padding: 0 8px; font-size: 14px; white-space: nowrap; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis } .vdf .btn.pri { flex: 1.3 1 0 } .vdf .sp { display: none }
+#vdBox .row2b > * { flex: 1 1 0; min-width: 0 } #vdBox .er input[type=range] { min-width: 0 } .vdL .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .vdcards > * { min-width: 0 }
 @media (orientation: portrait) { .sheet-bg.full #vdBox { grid-template-columns: 1fr; overflow-y: auto } }
 #med .egrip { flex: none; width: 16px; display: grid; place-items: center; background: #121212; border-left: 1px solid var(--line); touch-action: none } #med .egrip i { width: 4px; height: 44px; border-radius: 2px; background: #555 }
 #med .ew.col .ep { display: none } #med .ew.col .egrip { width: 20px } #med .ew.col .egrip i { background: #b35cff }
@@ -1889,7 +1890,7 @@ function vdRender() {
         <div class="vdcard">${tg('vdFo', fl.on, 'Bass raus')}
           ${rng('vdAmt', 0, 100, Math.round(fl.amt * 100), ['Stärke', Math.round(fl.amt * 100) + ' %'])}${rng('vdFfi', 0, 16, Math.round(fl.fi * 4), ['Raus in', beatsTxt(fl.fi)])}${rng('vdFfo', 0, 16, Math.round(fl.fo * 4), ['Zurück in', beatsTxt(fl.fo)])}
           ${seg('fcv', fl.cv, [['lin', 'Linear'], ['soft', 'Weich'], ['steep', 'Steil']])}</div></div>
-      <div class="vdf"><button class="btn" id="vdPre">Vorlagen ▾</button>${v.j != null ? '<button class="btn" id="vdDel" style="color:#ff7b7b">Löschen</button>' : ''}<span class="sp"></span><button class="btn" id="vdPlay">${v.preview ? '❚❚ Stopp' : '▶ Vorhören'}</button><button class="btn pri" id="vdGo">${v.j != null ? 'Übernehmen' : 'Setzen'}</button></div></div>`;
+      <div class="vdf"><button class="btn" id="vdPre">Vorlagen</button>${v.j != null ? '<button class="btn" id="vdDel" style="color:#ff7b7b">Löschen</button>' : ''}<span class="sp"></span><button class="btn" id="vdPlay">${v.preview ? '❚❚ Stopp' : '▶ Vorhören'}</button><button class="btn pri" id="vdGo">${v.j != null ? 'Übernehmen' : 'Setzen'}</button></div></div>`;
   vdDraw(); vdEvents(box);
 }
 function vdEvents(box) {
