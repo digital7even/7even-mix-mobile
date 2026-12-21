@@ -56,6 +56,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SaveFolderPlugin.class);
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -76,6 +77,83 @@ public class MainActivity extends BridgeActivity {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         c.hide(WindowInsetsCompat.Type.systemBars());
         c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+}
+`);
+// Speicherort wählen: Android-Ordnerauswahl (Storage Access Framework), Berechtigung bleibt für den Ordner erhalten, Datei wird stückweise geschrieben
+fs.writeFileSync(path.join(path.dirname(MA), 'SaveFolderPlugin.java'), `package de.digital7even.mix;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.UriPermission;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import android.util.Base64;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.UUID;
+
+@CapacitorPlugin(name = "SaveFolder")
+public class SaveFolderPlugin extends Plugin {
+    private final HashMap<String, OutputStream> streams = new HashMap<>();
+
+    @PluginMethod
+    public void pick(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        startActivityForResult(call, i, "picked");
+    }
+
+    @ActivityCallback
+    private void picked(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null || r.getData().getData() == null) { call.reject("abgebrochen"); return; }
+        Uri u = r.getData().getData();
+        try { getContext().getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION); } catch (Exception e) { }
+        JSObject o = new JSObject(); o.put("uri", u.toString()); o.put("name", nameOf(u)); call.resolve(o);
+    }
+
+    private String nameOf(Uri tree) {
+        try { String id = DocumentsContract.getTreeDocumentId(tree); int k = id.indexOf(':'); String vol = k >= 0 ? id.substring(0, k) : id, p = k >= 0 ? id.substring(k + 1) : "";
+            return (vol.equals("primary") ? "Interner Speicher" : vol) + (p.isEmpty() ? "" : "/" + p); } catch (Exception e) { return tree.getLastPathSegment(); }
+    }
+
+    @PluginMethod
+    public void check(PluginCall call) {
+        String t = call.getString("tree", ""); boolean ok = false;
+        for (UriPermission p : getContext().getContentResolver().getPersistedUriPermissions()) if (p.getUri().toString().equals(t) && p.isWritePermission()) ok = true;
+        JSObject o = new JSObject(); o.put("ok", ok); call.resolve(o);
+    }
+
+    @PluginMethod
+    public void open(PluginCall call) {
+        try {
+            Uri tree = Uri.parse(call.getString("tree"));
+            Uri dir = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
+            Uri doc = DocumentsContract.createDocument(getContext().getContentResolver(), dir, call.getString("mime", "application/octet-stream"), call.getString("name", "Mix"));
+            if (doc == null) { call.reject("Datei konnte nicht angelegt werden"); return; }
+            OutputStream os = getContext().getContentResolver().openOutputStream(doc, "w");
+            String id = UUID.randomUUID().toString(); streams.put(id, os);
+            JSObject o = new JSObject(); o.put("id", id); o.put("uri", doc.toString()); call.resolve(o);
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    @PluginMethod
+    public void write(PluginCall call) {
+        try { OutputStream os = streams.get(call.getString("id")); if (os == null) { call.reject("Datei ist nicht offen"); return; }
+            os.write(Base64.decode(call.getString("data", ""), Base64.DEFAULT)); call.resolve(); } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    @PluginMethod
+    public void close(PluginCall call) {
+        try { OutputStream os = streams.remove(call.getString("id")); if (os != null) { os.flush(); os.close(); } call.resolve(); } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
 }
 `);

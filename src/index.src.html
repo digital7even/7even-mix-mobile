@@ -176,15 +176,17 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 #med .er.two input[type=range] { min-width: 0 } #med .er.two span { font-size: 11.5px } #med .er.two .v { min-width: 32px; font-size: 11px }
 #med .hd .sb.sm { min-width: 30px; height: 30px }
 .sheet-bg.secs-sh .secs { display: flex; flex-wrap: wrap; gap: 6px } .sheet-bg.secs-sh .secs button { height: 36px; padding: 0 12px; border-radius: 10px; background: var(--p2); font-size: 13px } .sheet-bg.secs-sh .secs button.on { background: rgba(155, 44, 255, .35) }
-.sheet-bg.full #rBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; height: 100% } .rc { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0 }
+.sheet-bg.full #rBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 16px; height: 100% }
+.rhd { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px } .rhd b { font: 600 16px P } .rhd small { color: var(--mute); font-size: 12.5px } .rhd .rx { margin-left: auto; width: 36px; height: 32px; border-radius: 10px; font-size: 17px; color: #ccc; align-self: center }
+.cd2 .dir { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; text-align: left; margin-left: 0 !important } .rch.sv { flex: none } .rch.sv button { padding: 0 10px } .rc { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0 }
 [hidden] { display: none !important }
 .rrow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; min-height: 30px } .rrow > span { color: var(--mute); width: 56px; flex: none } .rrow b { margin-left: auto; font-size: 13px }
 .rch { display: flex; gap: 4px; flex: 1; align-items: center } .rc > .rch { flex: none } .rch button { flex: 1; height: 30px; border-radius: 9px; background: #2a2a2a; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 4px; min-width: 0 } .rch button.on { background: rgba(155, 44, 255, .42); color: #fff } .rch em { font-style: normal; font-size: 11px; color: var(--mute) }
 .cd2 { background: var(--p2); border-radius: 13px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px } .cd2 .er { min-height: 22px; font-size: 12.5px } .cd2 .er b { font-size: 13px }
 .rc .tla { flex: 1; min-height: 60px; max-height: none } .rc .row2b { display: flex; gap: 8px } .rc .row2b .btn { flex: 1; height: 42px } .rc .vdh { display: flex; align-items: baseline; gap: 10px } .rc .vdh b { font: 600 16px P }
 .rprog { display: flex; flex-direction: column; gap: 5px } .rprog .bar { height: 8px; border-radius: 4px } .rst { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #ccc; font-variant-numeric: tabular-nums } .rst span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-#med .ei.exb { min-width: 0; padding: 0 12px; height: 32px; border-radius: 16px; background: #262626; font-size: 13px; font-weight: 600; color: #fff; margin-left: 8px }
-@media (orientation: portrait) { .sheet-bg.full #rBox { grid-template-columns: 1fr; overflow-y: auto } .rc .tla { min-height: 160px } }
+#med .ei.exb { min-width: 0; padding: 0 14px; height: 32px; border-radius: 16px; background: linear-gradient(90deg, #8b3dff, #b35cff); box-shadow: 0 4px 14px rgba(155, 44, 255, .35); font-size: 13px; font-weight: 600; color: #fff; margin-left: 8px }
+@media (orientation: portrait) { .sheet-bg.full #rBox { grid-template-columns: 1fr; grid-template-rows: none; overflow-y: auto } .rc .tla { min-height: 160px } }
 .sheet-bg.full #sBox { display: flex; flex-direction: column; gap: 10px; height: 100% } .sh2 { display: flex; align-items: baseline; gap: 10px } .sh2 b { font: 600 17px P } .sh2 small { color: var(--mute); font-size: 12.5px }
 .scols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .9fr); gap: 14px; min-height: 0 } .ph2 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-left: 2px }
 .cd2 .tin { height: 34px; flex: 1; font-size: 14px } .mut { color: var(--mute); font-size: 11.5px } .bv { min-width: 58px; text-align: center; font-size: 14px }
@@ -296,7 +298,7 @@ const fold = id => S.folders.find(f => f.id === id);
 const plists = () => S.folders.filter(f => f.kind === 'dj');
 const curPl = () => (S.pl && fold(S.pl)) || null;
 const viewTracks = () => S.pl ? S.tracks.filter(t => inF(t, S.pl)) : S.tracks;
-const saveUi = () => DB.put('kv', { id: 'mobile', pl: S.pl, set: SET, sort: S.sort, mgain: S.mgain, fmt: S.fmt, pastePos: S.pastePos });
+const saveUi = () => DB.put('kv', { id: 'mobile', pl: S.pl, set: SET, sort: S.sort, mgain: S.mgain, fmt: S.fmt, pastePos: S.pastePos, saveDir: S.saveDir, saveMode: S.saveMode });
 function setPl(id) { mStop(); S.pl = id && fold(id) ? id : null; saveUi(); G.id = null; render(); }
 async function newPlaylist(name) { const f = { id: uid(), name: name.trim() || 'Neue Playlist', kind: 'dj' }; S.folders.push(f); await DB.put('folders', f); return f; }
 const fmtT = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -1111,8 +1113,15 @@ async function mp3Main(kbps) {
   return { enc: async (l, r) => { const parts = []; for (let j = 0; j < l.length; j += 1152) { const mp = e.encodeBuffer(l.subarray(j, j + 1152), r.subarray(j, j + 1152)); if (mp.length) parts.push(mp); if (j % (1152 * 40) === 0) await yieldUi(); } return cat(parts); },
     flush: async () => new Uint8Array(e.flush()), end: () => { } };
 }
+// Speicherort: eigener Ordner über die Android-Ordnerauswahl (Berechtigung bleibt für den Ordner), sonst Teilen-Menü
+const SF = () => { const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return (C.Plugins && C.Plugins.SaveFolder) || (C.registerPlugin ? C.registerPlugin('SaveFolder') : null); };
+async function pickFolder() { const P = SF(); if (!P) return null; try { const r = await P.pick(); S.saveDir = { uri: r.uri, name: r.name }; saveUi(); return S.saveDir; } catch { return null; } }
+async function folderOk() { const P = SF(); if (!P || !S.saveDir) return false; try { return !!(await P.check({ tree: S.saveDir.uri })).ok; } catch { return false; } }
 // Datei Stück für Stück schreiben (Handy: in den App-Speicher, Browser: im Arbeitsspeicher sammeln)
-function fileSink(name, type) {
+function fileSink(name, type, dir) {
+  if (dir && SF()) { const P = SF(), b64 = u8 => { let s2 = ''; for (let i = 0; i < u8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s2); }; let id = null, q = Promise.resolve();
+    return { write(u8) { q = q.then(async () => { if (!id) id = (await P.open({ tree: dir.uri, name, mime: type })).id; await P.write({ id, data: b64(u8) }); }); return q; },
+      async close() { await q; if (id) await P.close({ id }); }, where: dir.name }; }
   const C = window.Capacitor, FS = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share, parts = []; let first = true, q = Promise.resolve();
   const b64 = u8 => { let s2 = ''; for (let i = 0; i < u8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s2); };
   return { write(u8) { if (!FS) { parts.push(u8); return Promise.resolve(); } q = q.then(async () => { const a = { path: name, data: b64(u8), directory: 'CACHE' }; if (first) { await FS.writeFile(a); first = false; } else await FS.appendFile(a); }); return q; },
@@ -1126,7 +1135,7 @@ async function mExport(ui) {
   const name = (('7evenMIX - ' + m.name).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || '7evenMIX') + (rg ? ` - Ausschnitt ${mmss(tA)}-${mmss(tB)}` : '') + (fmt === 'wav' ? '.wav' : '.mp3');
   exporting = true; RJ.abort = false; const t0 = performance.now(); let done = 0, stat = 'Starte …';
   const show = () => ui && ui({ p: done / total, stat, el: (performance.now() - t0) / 1000, total, done, name });
-  const tick = setInterval(show, 500); const sink = fileSink(name, fmt === 'wav' ? 'audio/wav' : 'audio/mpeg'); let enc = null;
+  const tick = setInterval(show, 500); const dir = S.saveMode === 'share' ? null : S.saveDir, sink = fileSink(name, fmt === 'wav' ? 'audio/wav' : 'audio/mpeg', dir); let enc = null;
   try {
     if (fmt !== 'wav') { stat = 'Lade MP3-Encoder …'; show(); const kb = +fmt.split('-')[1]; try { enc = mp3Worker(kb); await enc.ready; } catch (e2) { if (enc) enc.end(); console.warn('Worker-Encoder:', e2); enc = await mp3Main(kb); } }
     else { const h = new DataView(new ArrayBuffer(44)), w = (o, x) => { for (let i = 0; i < 4; i++) h.setUint8(o + i, x.charCodeAt(i)); };
@@ -1146,7 +1155,7 @@ async function mExport(ui) {
         done = Math.min(total, done + cnt / sr); stat = 'Rendere …'; show(); } });
     await pend; if (enc) { const f2 = await enc.flush(); if (f2.length) await sink.write(f2); }
     done = total; stat = 'Speichere …'; show(); await sink.close(true);
-    stat = `Fertig: ${name}`; show(); return true;
+    stat = sink.where ? `Gespeichert in ${sink.where}: ${name}` : `Fertig: ${name}`; show(); return true;
   } catch (err) { stat = err === ABORT ? 'Abgebrochen' : 'Export fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error(err); show(); return false; }
   finally { clearInterval(tick); if (enc) enc.end(); exporting = false; }
 }
@@ -1155,11 +1164,13 @@ function renderSheet() {
   mStop(); const m = curMix(), L = mixLayout(m, trk); if (!L.ok) return; const plat = ED.tl || 'youtube';
   const bg = sheet('<div id="rBox"></div>'); bg.classList.add('full'); const box = bg.querySelector('#rBox');
   const draw = () => { const rg = rngOf(m, L), warns = [], txt = TL_PLAT[ED.tl || 'youtube'].make(tlEntries(m, L), w => warns.push(w));
-    box.innerHTML = `<div class="rc"><div class="vdh"><b>⤓ Mix rendern</b><small>${esc(m.name)} · ${fmtT(rg ? rg.b - rg.a : L.total)}</small><button class="lnk" data-r="x" style="margin-left:auto;color:#ccc">✕</button></div>
+    const native = !!SF(), dirTxt = S.saveMode === 'share' || !native ? (native ? 'Teilen-Menü nach dem Rendern' : 'Download') : S.saveDir ? S.saveDir.name : 'beim ersten Rendern wählen';
+    box.innerHTML = `<div class="rhd"><b>⤓ Mix rendern</b><small>${esc(m.name)} · ${fmtT(rg ? rg.b - rg.a : L.total)}</small><button class="rx" data-r="x" aria-label="Schließen">✕</button></div><div class="rc">
         <div class="cd2"><div class="rrow"><span>Format</span><div class="rch">${[['mp3-320', 'MP3 320'], ['mp3-256', '256'], ['mp3-192', '192'], ['wav', 'WAV']].map(([k, n]) => `<button data-fmt="${k}" class="${(S.fmt || 'mp3-320') === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
           <div class="rrow"><span>Master</span><div class="rch">${[2, 1, 0, -1, -2, -3].map(v => `<button data-mg="${v}" class="${(S.mgain || 0) === v ? 'on' : ''}">${v > 0 ? '+' : ''}${v}</button>`).join('')}<em>dB</em></div></div>
           <div class="rrow"><span>Bereich</span><b>${rg ? `${fmtT(rg.a)} – ${fmtT(rg.b)}` : 'ganzer Mix'}</b></div>
           <div class="rch"><button data-rg="a">Anfang hier</button><button data-rg="b">Ende hier</button><button data-rg="sel">Übergang ${ED.selT + 1}</button><button data-rg="x" class="${m.rng ? '' : 'on'}">Ganzer Mix</button></div></div>
+        <div class="cd2"><div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b>${native ? `<div class="rch sv"><button data-sv="pick" class="${S.saveMode !== 'share' && S.saveDir ? 'on' : ''}">${S.saveDir ? 'Ändern' : 'Ordner'}</button><button data-sv="share" class="${S.saveMode === 'share' ? 'on' : ''}">Teilen</button></div>` : ''}</div></div>
         <div class="rprog" id="rProg" ${exporting ? '' : 'hidden'}><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
         <div class="row2b"><button class="btn pri" data-r="go" ${exporting ? 'hidden' : ''}>${rg ? 'Bereich rendern' : 'Mix rendern'}</button><button class="btn" data-r="stop" ${exporting ? '' : 'hidden'}>Abbrechen</button></div></div>
       <div class="rc"><div class="vdh"><b>Tracklist mit Zeitmarken</b></div>
@@ -1178,10 +1189,12 @@ function renderSheet() {
     if (d.fmt) { S.fmt = d.fmt; saveUi(); return draw(); } if (d.mg != null) { S.mgain = +d.mg; saveUi(); return draw(); }
     if (d.rg) { if (d.rg === 'x') delete m.rng; else if (d.rg === 'sel') { const x = L.X[ED.selT]; if (x) m.rng = { a: Math.max(0, L.tOfB(x.bTs - 16)), b: Math.min(L.total, L.tOfB(x.bTe + 16)) }; } else { const T = L.tOfB(Math.round(L.bOfT(clamp(MP.cur, 0, L.total)) / 4) * 4), r = m.rng || { a: 0, b: L.total }; r[d.rg] = T; m.rng = r; } saveMixes(); if (ED.on) edDraw(); return draw(); }
     if (d.tl) { ED.tl = d.tl; return draw(); }
+    if (d.sv === 'share') { S.saveMode = 'share'; saveUi(); return draw(); }
+    if (d.sv === 'pick') { S.saveMode = 'dir'; const r = await pickFolder(); saveUi(); if (r) toast(`Speicherort: ${r.name}`); return draw(); }
     if (d.r === 'copy') { const txt = box.dataset.txt; try { await navigator.clipboard.writeText(txt); } catch { const ta = box.querySelector('textarea'); ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', ''); } return toast('Zeitmarken kopiert'); }
     if (d.r === 'share') { const nm = ('7evenMIX - ' + m.name + ' - Tracklist').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() + ((ED.tl || 'youtube') === 'cue' ? '.cue' : '.txt'); try { await saveOut(nm, [new TextEncoder().encode(box.dataset.txt)], 'text/plain'); } catch (err) { toast('Teilen fehlgeschlagen: ' + (err.message || err)); } return; }
     if (d.r === 'stop') { RJ.abort = true; return; }
-    if (d.r === 'go') { draw(); box.querySelector('[data-r="go"]').hidden = true; box.querySelector('[data-r="stop"]').hidden = false; box.querySelectorAll('[data-fmt],[data-mg],[data-rg]').forEach(x => x.disabled = true);
+    if (d.r === 'go') { if (SF() && S.saveMode !== 'share' && !(await folderOk())) { const r = await pickFolder(); if (!r) { S.saveMode = 'share'; saveUi(); toast('Kein Ordner gewählt – die Datei geht nach dem Rendern ins Teilen-Menü'); } else toast(`Speicherort: ${r.name}`); } draw(); box.querySelector('[data-r="go"]').hidden = true; box.querySelector('[data-r="stop"]').hidden = false; box.querySelectorAll('[data-fmt],[data-mg],[data-rg]').forEach(x => x.disabled = true);
       await mExport(prog); if (bg.isConnected) { const last = box.querySelector('#rSt').textContent, tm = box.querySelector('#rTm').textContent; draw(); const pg = box.querySelector('#rProg'); pg.hidden = false; pg.querySelector('i').style.width = '100%'; box.querySelector('#rSt').textContent = last; box.querySelector('#rTm').textContent = tm; } } };
 }
 // Auf dem Handy: in den App-Speicher schreiben und das Teilen-Menü öffnen (speichern, Drive, Messenger …); im Browser: herunterladen
@@ -1901,7 +1914,7 @@ async function runQueue() {
   S.tracks = (await DB.all('tracks')).sort((a, b) => (a.added || 0) - (b.added || 0));
   { const r = await DB.get('kv', 'mixes'); S.mixes = (r && r.v) || []; S.mixes.forEach(fixMix); }
   try { S.vdHint = localStorage.getItem('vdHint') === '1'; } catch { }
-  S.folders = await DB.all('folders'); { const u = await DB.get('kv', 'mobile'); S.pl = u && u.pl && fold(u.pl) ? u.pl : null; if (u) { if (u.set) Object.assign(SET, u.set); S.sort = u.sort || 'added'; S.mgain = u.mgain || 0; if (u.fmt) S.fmt = u.fmt; S.pastePos = !!u.pastePos; } }
+  S.folders = await DB.all('folders'); { const u = await DB.get('kv', 'mobile'); S.pl = u && u.pl && fold(u.pl) ? u.pl : null; if (u) { if (u.set) Object.assign(SET, u.set); S.sort = u.sort || 'added'; S.mgain = u.mgain || 0; if (u.fmt) S.fmt = u.fmt; S.pastePos = !!u.pastePos; S.saveDir = u.saveDir || null; S.saveMode = u.saveMode || 'dir'; } }
   { const r = await DB.get('kv', 'presets'); S.presets = (r && r.v) || []; } { const r = await DB.get('kv', 'vdpre'); S.vdPre = (r && r.v) || []; }
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
   const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
