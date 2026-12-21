@@ -11,6 +11,7 @@ Testversion für Android.
 - Neu: Punkte kopieren und einfügen, eigene Übergangs-Vorlagen, Automix, Mix-Einstellungen, Bereich rendern, Master-Pegel, MP3 256, Tracklist
 - Neu: Suche und Sortieren, Track-Infos mit Bewertung, Kommentar und Gain, Flex-Grid mit Flex In / Flex Out und Markern im Beatgrid, Einstellungen für BPM-Bereich und Ziel-Lautheit
 - App läuft im Vollbild, Tracks im Mix-Bereich hinzufügen oder entfernen
+- Neu: Bereich direkt im Zeitstrahl festlegen (oben gedrückt halten), Wiedergabe läuft darin als Schleife
 - Neu: Render-Fenster mit Fortschritt und Restzeit, Tracklist mit Zeitmarken zum Kopieren, MP3 wird im Hintergrund kodiert
 
 Installation: APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.

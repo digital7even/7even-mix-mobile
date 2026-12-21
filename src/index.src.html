@@ -961,16 +961,17 @@ async function dropBuf(g, kl) { // Vocal-Drops aus Mixen vom PC
 const MP = { ctx: null, tok: 0, on: false, ch: [], cur: 0, stat: '', raf: 0, sel: null };
 const ABORT = new Error('abbruch');
 function mPos() { const c = MP.ctx; if (!MP.on || !c || !MP.ch.length) return MP.cur; const now = c.currentTime; let p = MP.ch[0];
-  for (const x of MP.ch) if (x.c0 <= now) p = x; return now < p.c0 ? p.T0 : Math.min(p.T0 + p.d, p.T0 + (now - p.c0)); }
+  for (const x of MP.ch) if (x.c0 <= now) p = x; return now < p.c0 ? p.T0 : Math.min(p.T0 + p.d, p.T0 + (now - p.c0)); } // Stücke liegen zeitlich geordnet, T0 springt bei der Schleife
 function mStop() { if (MP.on) MP.cur = mPos(); MP.tok++; MP.on = false; for (const x of MP.ch) try { x.src.stop(); } catch { } MP.ch = []; MP.stat = ''; cancelAnimationFrame(MP.raf); MP.raf = 0; mSync(); }
 async function mPlay(T, tEnd) {
-  mStop(); const { m, L } = mixL(); if (!L.ok) return; T = clamp(T, 0, Math.max(0, L.total - 1)); MP.cur = T;
+  mStop(); const { m, L } = mixL(); if (!L.ok) return; const loopR = tEnd == null ? rngOf(m, L) : null; if (loopR && (T < loopR.a || T >= loopR.b - 0.5)) T = loopR.a; T = clamp(T, 0, Math.max(0, L.total - 1)); MP.cur = T;
   const tok = ++MP.tok, sr = 44100, kl = m.keylock !== false; MP.on = true; MP.stat = 'Bereite vor …'; mSync();
   if (!MP.ctx) MP.ctx = new AudioContext({ sampleRate: sr }); try { await MP.ctx.resume(); } catch { }
   let next = null; const ctx = MP.ctx, mm = clone(m), LL = mixLayout(mm, trk);
   const tick = () => { if (tok !== MP.tok) return; mDrawPos(); if (ED.on) edFollow(); MP.raf = requestAnimationFrame(tick); }; tick();
   try {
-    const tB = Math.min(LL.total, tEnd || LL.total); await renderRange({ m: mm, L: LL, plan: null, tA: T, tB, sr, gain: 1, CH: 6, PRE: 1, N: Math.ceil((tB - T) * sr), H: ENG,
+    let segT = T; // Musikzeit des nächsten Stücks (springt bei der Schleife zurück an den Anfang)
+    for (let tA = T; ; tA = loopR.a) { segT = tA; const tB = loopR ? loopR.b : Math.min(LL.total, tEnd || LL.total); await renderRange({ m: mm, L: LL, plan: null, tA, tB, sr, gain: 1, CH: 6, PRE: 1, N: Math.ceil((tB - tA) * sr), H: ENG,
       warp: (e, onp) => warpBuf(e, kl, onp), drop: g => dropBuf(g, kl),
       onStat: (pos, e, p) => { if (tok !== MP.tok) throw ABORT; if (e && p != null && (next == null || next - ctx.currentTime < 3)) { MP.stat = `Bereite „${e.t.title || e.t.file}“ vor … ${Math.round(p * 100)} %`; mSync(); } },
       onProg: () => { },
@@ -980,14 +981,14 @@ async function mPlay(T, tEnd) {
         for (let j = 0; j < cnt; j++) { L1[j] = softClip(l[s0 + j]); R1[j] = softClip(r[s0 + j]); }
         const now = ctx.currentTime; if (next == null || next < now + 0.05) next = now + 0.12; // Start oder nach einer Wartepause
         const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(next);
-        const T0 = MP.ch.length ? MP.ch[MP.ch.length - 1].T0 + MP.ch[MP.ch.length - 1].d : T;
+        const T0 = segT; segT += cnt / sr;
         MP.ch.push({ c0: next, T0, d: cnt / sr, src }); while (MP.ch.length > 2 && MP.ch[1].c0 + MP.ch[1].d < now) MP.ch.shift();
         next += cnt / sr; if (MP.stat) { MP.stat = ''; mSync(); }
         // nächsten Track schon vorbereiten, solange Zeit ist
         const cur = LL.T.find(e => e.S <= T0 && e.E > T0), nx = cur && LL.T[cur.i + 1]; if (nx) warpBuf(nx, kl).catch(() => { });
         while (tok === MP.tok && next - ctx.currentTime > 20) await new Promise(r => setTimeout(r, 200));
         if (tok !== MP.tok) throw ABORT;
-      } });
+      } }); if (!loopR || tok !== MP.tok) break; }
     const end = next; while (tok === MP.tok && ctx.currentTime < end) await new Promise(r => setTimeout(r, 300));
     if (tok === MP.tok) { MP.cur = 0; mStop(); }
   } catch (err) { if (err !== ABORT && tok === MP.tok) { console.error(err); MP.on = false; MP.stat = ''; toast('Abspielen fehlgeschlagen: ' + (err.message || err)); mSync(); } }
@@ -1346,7 +1347,10 @@ function edDraw() {
     if (!L.fixed) L.X.forEach((x, j) => { if (x.Tr0 == null || !(x.Tr1 > x.Tr0)) return; for (const [end, T, v] of [['a', x.Tr0, x.tA], ['b', x.Tr1, x.tB]]) { const px = X(T); if (px < -10 || px > W + 10) continue; const on = edrag && edrag.k === 'ramp' && edrag.i === j && edrag.end === end;
       g.fillStyle = on ? '#fff' : '#ffb547'; g.beginPath(); g.arc(px, ty(v), on ? 8 : 6, 0, 7); g.fill(); g.strokeStyle = '#0b0b0b'; g.lineWidth = 2; g.stroke(); } });
     g.font = '600 10.5px system-ui, sans-serif'; for (const e of L.T) { const T = Math.max(e.S, ED.x0) + 0.5; if (T > Math.min(e.E, vEnd) - 1) continue; const lb = L.tempoAt(L.bOfT(T)).toFixed(1), tw = g.measureText(lb).width, lx = X(T) + 4; g.fillStyle = 'rgba(14,14,14,.85)'; g.fillRect(lx - 3, y0 + 2, tw + 6, 13); g.fillStyle = '#ffb547'; g.fillText(lb, lx, y0 + 11); } }
-  { const r = rngOf(m, L); if (r) { const a = X(r.a), b = X(r.b); g.fillStyle = 'rgba(0,0,0,.42)'; if (a > 0) g.fillRect(0, G.RUL, Math.min(W, a), H - G.RUL); if (b < W) g.fillRect(Math.max(0, b), G.RUL, W - Math.max(0, b), H - G.RUL); g.fillStyle = 'rgba(46,230,214,.35)'; g.fillRect(a, 0, b - a, G.RUL); g.fillStyle = '#2ee6d6'; g.fillRect(a - 1, 0, 2, H); g.fillRect(b - 1, 0, 2, H); } }
+  { const r = rngOf(m, L); if (r) { const a = X(r.a), b = X(r.b); g.fillStyle = 'rgba(0,0,0,.42)'; if (a > 0) g.fillRect(0, G.RUL, Math.min(W, a), H - G.RUL); if (b < W) g.fillRect(Math.max(0, b), G.RUL, W - Math.max(0, b), H - G.RUL); g.fillStyle = 'rgba(46,230,214,.35)'; g.fillRect(a, 0, b - a, G.RUL); g.fillStyle = '#2ee6d6'; g.fillRect(a - 1, 0, 2, H); g.fillRect(b - 1, 0, 2, H);
+    for (const x of [a, b]) { g.beginPath(); g.roundRect(x - 6, 1, 12, G.RUL - 2, 4); g.fill(); g.fillStyle = '#0b0b0b'; g.fillRect(x - 2.5, 6, 1.5, G.RUL - 12); g.fillRect(x + 1, 6, 1.5, G.RUL - 12); g.fillStyle = '#2ee6d6'; }
+    if (b - a > 60) { g.fillStyle = '#0b0b0b'; g.beginPath(); g.roundRect(b - 32, 2, 19, G.RUL - 4, 4); g.fill(); g.fillStyle = '#2ee6d6'; g.font = '700 12px system-ui, sans-serif'; g.fillText('✕', b - 27, 15.5); }
+    if (b - a > 150) { g.font = '700 11px system-ui, sans-serif'; const lb = '⟲ ' + fmtT(r.b - r.a); g.fillStyle = '#0b0b0b'; g.fillRect(a + 10, 3, g.measureText(lb).width + 8, G.RUL - 6); g.fillStyle = '#2ee6d6'; g.fillText(lb, a + 14, 15); } } }
   if (edrag && edrag.lbl) { g.font = '600 12.5px system-ui, sans-serif'; const tw = g.measureText(edrag.lbl).width, lx = clamp(edrag.px - tw / 2, 4, W - tw - 10), ly = Math.max(18, edrag.py - 34); g.fillStyle = 'rgba(14,14,14,.92)'; g.beginPath(); g.roundRect(lx - 6, ly - 15, tw + 12, 22, 6); g.fill(); g.fillStyle = '#fff'; g.fillText(edrag.lbl, lx, ly); }
   edHead();
 }
@@ -1356,7 +1360,7 @@ function edHead() { const h = $('#eHead'); if (!h || !EG) return; const T = mPos
 // Was liegt unter dem Finger? Trefferflächen großzügig für Finger
 function edHit(px, py) {
   if (!EG || !EG.L.ok) return { k: 'none' }; const { L, m, G } = EG, X = t => (t - ED.x0) * ED.pps, T = ED.x0 + px / ED.pps, i = ED.selT, x = L.X[i];
-  if (py < G.RUL) return { k: 'ruler', T };
+  if (py < G.RUL + 4) { const r = rngOf(m, L); if (r) { const a = X(r.a), b = X(r.b); if (b - a > 60 && px >= b - 34 && px <= b - 11) return { k: 'rx', T }; if (Math.abs(px - a) <= 16) return { k: 'redge', fix: r.b, T }; if (Math.abs(px - b) <= 12 || (px > b && px <= b + 16)) return { k: 'redge', fix: r.a, T }; } return { k: 'ruler', T }; }
   if (!L.fixed && py >= G.TLY) { let best = null, bd = 26; L.X.forEach((xx, j) => { if (xx.Tr0 == null) return; for (const [end, T2, v] of [['a', xx.Tr0, xx.tA], ['b', xx.Tr1, xx.tB]]) { const d = Math.hypot(X(T2) - px, (EG.ty(v) - py) * .5); if (d < bd) { bd = d; best = { k: 'ramp', i: j, end, T }; } } }); if (best) return best; }
   for (const dg of EG.DG || []) { const y = G.LY[dg.i % 2], a = X(dg.T0), b = X(dg.T1); if (py >= y + G.CH - 2 && py <= y + G.CH + 24 && px >= a - 10 && px <= b + 10) return { k: 'drop', g: dg, part: px < a + 12 && b - a > 40 ? 'l' : px > b - 12 && b - a > 40 ? 'r' : 'move', T }; }
   for (let j = 0; j < L.X.length; j++) { const xx = L.X[j]; if (!(xx.tail > 0)) continue; const y = G.LY[j % 2]; if (Math.abs(px - X(xx.Tt)) <= 16 && py >= y + G.CH && py <= y + G.LH) return { k: 'tail', i: j, T }; }
@@ -1383,6 +1387,10 @@ function edBind(el) {
     const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top; EP.pts.set(e.pointerId, { x: px, y: py });
     if (EP.pts.size === 2) { clearTimeout(EP.hold); if (edrag && edrag.snapped) hist.u.pop(); const [a, b] = [...EP.pts.values()]; edrag = { k: 'pinch', d: Math.abs(a.x - b.x) || 1, pps: ED.pps, c: ED.x0 + (a.x + b.x) / 2 / ED.pps }; return; }
     const h = edHit(px, py), m = curMix(); edrag = { k: 'wait', h, x0: px, y0: py, px, py, vx0: ED.x0, t: Date.now(), moved: false };
+    if (h.k === 'rx') { edrag = { k: 'rx', x0: px, y0: py, px, py, moved: false }; return; }
+    if (h.k === 'redge') { edrag = { k: 'rng', fix: h.fix, x0: px, y0: py, px, py, moved: false }; return; }
+    if (h.k === 'ruler') EP.hold = setTimeout(() => { if (!edrag || edrag.k !== 'wait' || edrag.moved) return; if (navigator.vibrate) try { navigator.vibrate(20); } catch { } const L = EG.L, Ts = L.tOfB(Math.round(L.bOfT(h.T) / 4) * 4);
+      edrag = { k: 'rng', fix: Ts, fresh: true, x0: edrag.px, y0: edrag.py, px: edrag.px, py: edrag.py, moved: false, lbl: 'Bereich: zur Seite ziehen' }; edDraw(); }, 450);
     if (h.k === 'drop') { const L = EG.L, dd = m.trans[h.g.i].drops[h.g.j]; snap(); edrag = { k: 'drop', g: h.g, part: h.part, b0: L.bOfT(h.T), at0: dd.at, len0: dd.len, src0: dd.src || 0, L, x0: px, y0: py, px, py, moved: false, snapped: true }; edDraw();
       EP.hold = setTimeout(() => { if (!edrag || edrag.k !== 'drop' || edrag.moved) return; hist.u.pop(); edrag = null; if (navigator.vibrate) try { navigator.vibrate(20); } catch { } edDraw(); edDropMenu(h.g.i, h.g.j); }, 450); return; }
     if (['pt', 'bend', 'ramp', 'tail', 'move', 'len'].includes(h.k)) { if (h.k !== 'move' && h.k !== 'len' && MP.on) { } snap(); edrag.snapped = true; const L = EG.L;
@@ -1402,6 +1410,8 @@ function edBind(el) {
     const m = curMix(), T = ED.x0 + px / ED.pps, d = edrag;
     if (d.k === 'pinch') { if (EP.pts.size < 2) return; const [a, b] = [...EP.pts.values()], f = (Math.abs(a.x - b.x) || 1) / d.d; ED.pps = clamp(d.pps * f, 0.3, 400); ED.x0 = d.c - (a.x + b.x) / 2 / ED.pps; edDraw(); return; }
     if (!d.moved && Math.hypot(px - d.x0, py - d.y0) > 8) { d.moved = true; clearTimeout(EP.hold); } if (!d.moved) return; d.px = px; d.py = py;
+    if (d.k === 'rng') { const L = EG.L, Tq = L.tOfB(Math.round(L.bOfT(clamp(T, 0, L.total)) / 4) * 4); m.rng = { a: Math.min(d.fix, Tq), b: Math.max(d.fix, Tq) }; const r = rngOf(m, L); d.lbl = r ? `Bereich ${fmtT(r.a)} – ${fmtT(r.b)} · ${fmtT(r.b - r.a)}` : 'Bereich: weiter ziehen'; edDraw(); return; }
+    if (d.k === 'rx') return;
     if (d.k === 'wait') { clearTimeout(EP.hold); d.k = d.h.k === 'ruler' ? 'scrub' : 'pan'; if (d.k === 'scrub') d.was = MP.on; }
     if (d.k === 'pan') { ED.x0 = d.vx0 - (px - d.x0) / ED.pps; edDraw(); return; }
     if (d.k === 'scrub') { if (MP.on) mStop(); MP.cur = clamp(T, 0, EG.L.total); edHead(); return; }
@@ -1423,6 +1433,9 @@ function edBind(el) {
   });
   const up = e => { if (!EP.pts.has(e.pointerId)) return; EP.pts.delete(e.pointerId); clearTimeout(EP.hold); const d = edrag; if (!d) return;
     if (d.k === 'pinch') { if (!EP.pts.size) edrag = null; return; } edrag = null;
+    if (d.k === 'rx') { if (!d.moved) { delete m0().rng; saveMixes(); edDraw(); toast('Bereich entfernt – Wiedergabe und Export wieder für den ganzen Mix'); if (MP.on) mPlay(mPos()); } return; }
+    if (d.k === 'rng') { const mm = m0(), L = EG.L; if (d.fresh && !d.moved) mm.rng = { a: d.fix, b: Math.min(L.total, L.tOfB(L.bOfT(d.fix) + 32)) }; if (!rngOf(mm, L)) delete mm.rng; saveMixes(); edDraw();
+      if (mm.rng && d.fresh) toast('Bereich gesetzt – Wiedergabe läuft als Schleife darin, Export rendert nur ihn'); if (MP.on) mPlay(mPos()); return; }
     if (d.k === 'wait' && !d.moved) return edTap(d.h, d.px, d.py);
     if (d.k === 'scrub') { if (d.was) mPlay(MP.cur); return; }
     if (d.k === 'pan') return;
@@ -1434,6 +1447,7 @@ function edBind(el) {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('click', edClick);
 }
+const m0 = () => curMix();
 // Tippen: Lineal springt, Übergang wählen, doppelt tippen setzt einen Punkt auf die aktive Spur
 function edTap(h, px, py) {
   const now = Date.now(), dbl = now - EP.lastTap < 320 && Math.abs(px - EP.lastX) < 30; EP.lastTap = now; EP.lastX = px;
