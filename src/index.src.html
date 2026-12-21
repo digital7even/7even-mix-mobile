@@ -187,6 +187,15 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .rprog { display: flex; flex-direction: column; gap: 5px } .rprog .bar { height: 8px; border-radius: 4px } .rst { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #ccc; font-variant-numeric: tabular-nums } .rst span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 #med .ei.exb { min-width: 0; padding: 0 14px; height: 32px; border-radius: 16px; background: var(--grad); box-shadow: 0 4px 14px rgba(139, 92, 255, .4); font-size: 13px; font-weight: 600; color: #fff; margin-left: 8px }
 @media (orientation: portrait) { .sheet-bg.full #rBox { grid-template-columns: 1fr; grid-template-rows: none; overflow-y: auto } .rc .tla { min-height: 160px } }
+.sheet-bg.full #dBox { display: flex; flex-direction: column; gap: 8px; height: 100% } #dBox .rhd { align-items: center } .dsum { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .dsum.bad { color: #ff7a8a !important } .dsum.warn { color: #ffc36b !important }
+.dgl { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px }
+.dgr { display: flex; gap: 8px; align-items: center; background: #1b1b20; border: 1px solid #26262c; border-radius: 12px; padding: 7px 9px; min-height: 0; overflow: hidden } .dgr > div { display: flex; flex-direction: column; min-width: 0 }
+.dgr i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 12px P; font-style: normal; background: #2a2a30; color: var(--mute) }
+.dgr.ok i { background: #1f4d36; color: #6ff0a6 } .dgr.warn i { background: #4d3b17; color: #ffc36b } .dgr.bad i { background: #551f2a; color: #ff7a8a } .dgr.wait { opacity: .5 }
+.dgr b { font: 600 12.5px P; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .dgr small { color: var(--mute); font-size: 11px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical } .dgr em { font-style: normal; font-size: 11px; line-height: 1.3; color: #e8d6ff; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+.dgb { display: flex; gap: 8px } .dgb .btn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .spin { width: 12px; height: 12px; border: 2px solid #8b5cff; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite } @keyframes spin { to { transform: rotate(360deg) } }
+@media (orientation: portrait) { .dgl { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (orientation: landscape) { .dgr small, .dgr em { -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block } .dgr { padding: 4px 9px } }
 .sheet-bg.full #sBox { display: flex; flex-direction: column; gap: 10px; height: 100% } .sh2 { display: flex; align-items: baseline; gap: 10px } .sh2 b { font: 600 17px P } .sh2 small { color: var(--mute); font-size: 12.5px }
 .scols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .9fr); gap: 14px; min-height: 0 } .ph2 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-left: 2px }
 .cd2 .tin { height: 34px; flex: 1; font-size: 14px } .mut { color: var(--mute); font-size: 11.5px } .bv { min-width: 58px; text-align: center; font-size: 14px }
@@ -739,6 +748,80 @@ function trackInfo(id) {
   bg.querySelector('#tiG').oninput = e => { t.gain = +e.target.value; e.target.nextElementSibling.textContent = (t.gain > 0 ? '+' : '') + t.gain + ' dB'; };
   bg.querySelector('#tiG').onchange = () => { DB.put('tracks', t); edReplay(); };
 }
+/* ---------- Diagnose: testet das Handy und zeigt, wo es klemmt ---------- */
+const DG = { run: false, res: [] };
+const DG_TESTS = [
+  ['dev', 'Gerät & Arbeitsspeicher'], ['cpu', 'Rechenleistung'], ['disk', 'Speicherplatz'], ['db', 'Bibliothek lesen/schreiben'],
+  ['dec', 'Audio dekodieren'], ['warp', 'Tempo & Keylock'], ['mix', 'Mix berechnen'], ['mp3', 'MP3-Encoder'],
+  ['audio', 'Audioausgabe'], ['fps', 'Bildwiederholrate'], ['save', 'Speicherort'], ['wake', 'Bildschirm anlassen']];
+const dgSleep = ms => new Promise(r => setTimeout(r, ms));
+const xRT = v => v >= 10 ? Math.round(v) + '×' : v.toFixed(1) + '×';
+async function dgTest(k) {
+  const P = SF(), ok = (v, h) => ({ s: 'ok', v, h }), warn = (v, h) => ({ s: 'warn', v, h }), bad = (v, h) => ({ s: 'bad', v, h }), skip = (v, h) => ({ s: 'skip', v, h });
+  if (k === 'dev') { let i = null; try { if (P && P.info) i = await P.info(); } catch { }
+    const ram = i ? i.ramMb / 1024 : navigator.deviceMemory || 0, cores = navigator.hardwareConcurrency || 0, v = `${ram ? ram.toFixed(1) + ' GB RAM' : 'RAM ?'} · ${cores} Kerne${i ? ` · frei ${(i.freeMb / 1024).toFixed(1)} GB · App-Grenze ${i.appLargeMb} MB` : ''}`;
+    if (i && i.lowRam) return bad(v, 'Android meldet knappen Arbeitsspeicher – andere Apps schließen');
+    if (ram && ram < 3) return warn(v, 'Wenig Arbeitsspeicher: lange Mixe können abbrechen');
+    if (i && i.freeMb < 700) return warn(v, 'Gerade wenig frei – Apps im Hintergrund schließen'); return ok(v); }
+  if (k === 'cpu') { const t0 = performance.now(); let x = 0, a = new Float32Array(1 << 16); for (let r = 0; r < 300; r++) for (let j = 0; j < a.length; j++) { a[j] = a[j] * 0.999 + Math.sin(j + r) * 0.001; x += a[j]; }
+    const ms = performance.now() - t0, sc = Math.round(20000 / ms * 10); if (x === 42) console.log(x); const v = `${Math.round(ms)} ms · Wert ${sc}`;
+    return sc < 60 ? bad(v, 'Sehr langsam – Energiesparmodus aus? Handy kühl?') : sc < 140 ? warn(v, 'Eher langsam: Vorbereiten und Rendern dauern länger') : ok(v); }
+  if (k === 'disk') { if (!navigator.storage || !navigator.storage.estimate) return skip('nicht abfragbar'); const e = await navigator.storage.estimate(), free = (e.quota - e.usage) / 1073741824;
+    let per = false; try { per = navigator.storage.persisted ? await navigator.storage.persisted() : false; } catch { }
+    const v = `belegt ${(e.usage / 1048576).toFixed(0)} MB · frei ${free.toFixed(1)} GB`; if (free < 0.5) return bad(v, 'Fast voll – Tracks entfernen oder Platz schaffen'); if (free < 2) return warn(v, 'Wenig Platz für weitere Tracks'); return ok(v + (per ? ' · dauerhaft' : '')); }
+  if (k === 'db') { const n = 4 << 20, data = new Uint8Array(n); for (let i = 0; i < n; i += 4096) data[i] = i & 255; const id = '__diag';
+    const t0 = performance.now(); await DB.put('kv', { id, data: new Blob([data]) }); const t1 = performance.now(); const r = await DB.get('kv', id); await r.data.arrayBuffer(); const t2 = performance.now(); await DB.del('kv', id);
+    const w = 4 / ((t1 - t0) / 1000), rd = 4 / ((t2 - t1) / 1000), v = `schreiben ${w.toFixed(0)} MB/s · lesen ${rd.toFixed(0)} MB/s`; return Math.min(w, rd) < 8 ? warn(v, 'Langsamer Speicher: Tracks laden spürbar länger') : ok(v); }
+  const t = S.tracks.find(x => x.bpm); if (k === 'dec') { if (!t) return skip('kein analysierter Track');
+    const rec = await DB.get('blobs', t.id); if (!rec) return bad('Audiodatei fehlt', `„${t.title || t.file}“ neu importieren`); const ab = await rec.data.arrayBuffer(), t0 = performance.now(); const b = await decodeCtx().decodeAudioData(ab); const sec = (performance.now() - t0) / 1000, sp = b.duration / sec;
+    const v = `${xRT(sp)} Echtzeit · ${fmtT(b.duration)} in ${sec.toFixed(1)} s`; return sp < 8 ? warn(v, 'Langsames Dekodieren: MP3/FLAC-Tracks brauchen länger zum Laden') : ok(v); }
+  const ml = S.mixes.some(x => x.items.length) ? mixL() : null; if (k === 'warp' || k === 'mix') { if (!ml || !ml.L.ok || !ml.L.T.length) return skip('kein Mix vorhanden'); }
+  if (k === 'warp') { const e = ml.L.T[0], kl = ml.m.keylock !== false; for (const key of [...wCache.keys()]) if (key.startsWith(e.t.id + '|')) wCache.delete(key);
+    const t0 = performance.now(); await warpBuf(e, kl); const sec = (performance.now() - t0) / 1000, len = e.E - e.S, sp = len / sec, v = `${xRT(sp)} Echtzeit · ${fmtT(len)} in ${sec.toFixed(1)} s${kl ? ' · Keylock an' : ''}`;
+    if (sp < 1.5) return bad(v, kl ? 'Zu langsam für flüssiges Abspielen – Keylock ausschalten hilft am meisten' : 'Zu langsam für flüssiges Abspielen'); if (sp < 4) return warn(v, 'Vor jedem Track kurze Wartezeit („Bereite vor …“)'); return ok(v); }
+  if (k === 'mix') { const { m, L } = ml, sr = 44100, tA = L.T.length > 1 ? Math.max(0, L.T[1].S - 5) : 0, tB = Math.min(L.total, tA + 20), kl = m.keylock !== false;
+    await Promise.all(L.T.filter(e => e.E > tA && e.S < tB).map(e => warpBuf(e, kl))); const t0 = performance.now();
+    await renderRange({ m, L, plan: null, tA, tB, sr, gain: 1, CH: 20, PRE: 1, N: Math.ceil((tB - tA) * sr), H: ENG, warp: (e, onp) => warpBuf(e, kl, onp), drop: g => dropBuf(g, kl), onStat: () => { }, onProg: () => { }, onChunk: async () => { } });
+    const sp = (tB - tA) / ((performance.now() - t0) / 1000), v = `${xRT(sp)} Echtzeit (Übergang, Effekte)`; return sp < 2 ? bad(v, 'Mischen zu langsam – Wiedergabe kann stocken') : sp < 6 ? warn(v, 'Export dauert etwa so lang wie der Mix ÷ ' + sp.toFixed(1)) : ok(v); }
+  if (k === 'mp3') { const n = 44100 * 10, l = new Float32Array(n), r = new Float32Array(n); for (let i = 0; i < n; i++) { l[i] = Math.sin(i * 0.05) * 0.3; r[i] = Math.sin(i * 0.051) * 0.3; }
+    let enc = null, mode = 'Hintergrund'; try { enc = mp3Worker(320); await Promise.race([enc.ready, dgSleep(8000).then(() => { throw new Error('Zeitüberschreitung'); })]); } catch (e) { if (enc) enc.end(); mode = 'Vordergrund'; try { enc = await mp3Main(320); } catch { return bad('nicht verfügbar', 'MP3 geht nicht – WAV wählen oder Internet für den Encoder'); } }
+    const t0 = performance.now(); await enc.enc(l, r); await enc.flush(); enc.end(); const sp = 10 / ((performance.now() - t0) / 1000), v = `${xRT(sp)} Echtzeit · ${mode}`;
+    return mode !== 'Hintergrund' ? warn(v, 'Encoder läuft im Vordergrund – Bedienung ruckelt beim Export') : sp < 3 ? warn(v, 'MP3 kodieren bremst den Export – WAV ist schneller') : ok(v); }
+  if (k === 'audio') { const c = decodeCtx(), ac = new (window.AudioContext || window.webkitAudioContext)(), bl = (ac.baseLatency || 0) * 1000, ol = (ac.outputLatency || 0) * 1000, v = `${ac.sampleRate} Hz · Latenz ${Math.round(bl + ol) || '?'} ms`; await ac.close().catch(() => { });
+    if (c && c.sampleRate !== 44100 && ac.sampleRate !== 44100 && ac.sampleRate !== 48000) return warn(v, 'Ungewöhnliche Abtastrate'); return bl + ol > 150 ? warn(v, 'Hohe Latenz (Bluetooth?) – beim Setzen von Punkten nach Gehör beachten') : ok(v); }
+  if (k === 'fps') { const fr = []; let last = performance.now(); await new Promise(res => { const st = last; const f = now => { fr.push(now - last); last = now; now - st < 1500 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+    fr.shift(); fr.sort((a, b) => a - b); const med = fr[fr.length >> 1] || 16.7, fps = Math.round(1000 / med), long = fr.filter(x => x > 50).length, v = `${fps} Bilder/s · ${long} Hänger`;
+    return fps < 40 || long > 5 ? warn(v, 'Oberfläche ruckelt – Energiesparmodus oder Hintergrund-Apps prüfen') : ok(v); }
+  if (k === 'save') { if (!P) return skip('nur in der App'); if (S.saveMode === 'share') return ok('Teilen-Menü'); if (!S.saveDir) return warn('kein Ordner gewählt', 'Wird beim ersten Rendern abgefragt');
+    return (await folderOk()) ? ok('📁 ' + S.saveDir.name) : bad('Zugriff verloren: ' + S.saveDir.name, 'Im Render-Fenster den Ordner neu wählen'); }
+  if (k === 'wake') { if (P && P.keepAwake) { try { await P.keepAwake({ on: true }); await P.keepAwake({ on: false }); return ok('aktiv beim Rendern'); } catch (e) { return bad('Fehler: ' + (e.message || e)); } }
+    return navigator.wakeLock ? ok('über den Browser') : warn('nicht verfügbar', 'Beim Rendern Bildschirm selbst anlassen'); }
+}
+async function dgRun(draw) {
+  if (DG.run) return; mStop(); DG.run = true; DG.res = DG_TESTS.map(([k, n]) => ({ k, n, s: 'wait' })); draw(); slog('Diagnose', 'Start');
+  for (const r of DG.res) { r.s = 'run'; draw(); await dgSleep(60); const t0 = performance.now();
+    try { Object.assign(r, await Promise.race([dgTest(r.k), dgSleep(90000).then(() => ({ s: 'bad', v: 'Zeitüberschreitung', h: 'Test hängt – bitte Fehlerbericht schicken' }))])); }
+    catch (e) { Object.assign(r, { s: 'bad', v: 'Fehler: ' + (e.message || e), h: 'Bitte Fehlerbericht schicken' }); }
+    r.ms = performance.now() - t0; slog('Diagnose', `${r.n}: ${{ ok: 'OK', warn: 'Achtung', bad: 'Problem', skip: 'übersprungen' }[r.s]} · ${r.v || ''}${r.h ? ' · ' + r.h : ''}`); draw(); }
+  DG.run = false; DG.at = new Date(); draw();
+}
+const dgText = () => [`7evenMIX Mobile /*VERSION*/ · Diagnose ${DG.at ? DG.at.toLocaleString('de-DE') : ''}`, ...DG.res.map(r => `${{ ok: '✓', warn: '!', bad: '✗', skip: '–' }[r.s] || '?'} ${r.n}: ${r.v || ''}${r.h ? ' → ' + r.h : ''}`)].join('\n');
+function diagSheet() {
+  const bg = sheet('<div id="dBox"></div>'); bg.classList.add('full'); const box = bg.querySelector('#dBox');
+  const ic = { ok: '✓', warn: '!', bad: '✗', skip: '–', wait: '·', run: '' };
+  const draw = () => { const done = DG.res.filter(r => !['wait', 'run'].includes(r.s)), bads = DG.res.filter(r => r.s === 'bad'), warns = DG.res.filter(r => r.s === 'warn');
+    const sum = !DG.res.length ? 'Testet in etwa einer Minute, wie schnell dein Handy analysiert, abspielt und rendert – und wo es klemmt.' : DG.run ? `Teste … ${done.length} von ${DG.res.length}` :
+      bads.length ? `Hier klemmt es: ${bads.map(r => r.n).join(', ')}` : warns.length ? `Läuft, aber etwas langsamer: ${warns.map(r => r.n).join(', ')}` : 'Alles im grünen Bereich 👍';
+    box.innerHTML = `<div class="rhd"><b>🩺 Diagnose</b><small class="dsum ${bads.length ? 'bad' : warns.length && !DG.run ? 'warn' : ''}">${esc(sum)}</small><button class="rx" data-d="x" aria-label="Schließen">✕</button></div>
+      <div class="dgl">${(DG.res.length ? DG.res : DG_TESTS.map(([k, n]) => ({ k, n, s: 'wait' }))).map(r => `<div class="dgr ${r.s}"><i>${r.s === 'run' ? '<span class="spin"></span>' : ic[r.s]}</i><div><b>${esc(r.n)}</b><small>${esc(r.v || (r.s === 'run' ? 'läuft …' : ''))}</small>${r.h ? `<em>${esc(r.h)}</em>` : ''}</div></div>`).join('')}</div>
+      <div class="dgb"><button class="btn pri" data-d="go" ${DG.run ? 'disabled' : ''}>${DG.res.length && !DG.run ? 'Neu testen' : DG.run ? 'Teste …' : 'Test starten'}</button>${DG.res.length && !DG.run ? '<button class="btn" data-d="copy">Kopieren</button><button class="btn" data-d="rep">Fehlerbericht</button>' : ''}</div>`; };
+  draw();
+  bg.onclick = async e => { const b = e.target.closest('[data-d]'); if (!b) return; const d = b.dataset.d;
+    if (d === 'x') { if (DG.run) return toast('Test läuft noch …'); return bg.remove(); }
+    if (d === 'go') return dgRun(draw);
+    if (d === 'copy') { const txt = dgText(); try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } return toast('Ergebnis kopiert'); }
+    if (d === 'rep') { bg.remove(); return reportSheet(); } };
+}
 /* ---------- Fehlerbericht ---------- */
 async function reportText() {
   let dv = ''; const P = SF(); try { if (P && P.info) { const i = await P.info(); dv = `Android ${i.android} (API ${i.sdk}) · ${i.model} · RAM ${i.ramMb} MB, frei ${i.freeMb} MB${i.lowRam ? ' (knapp!)' : ''} · App-Grenze ${i.appLimitMb}/${i.appLargeMb} MB`; } } catch { }
@@ -746,11 +829,11 @@ async function reportText() {
   return [`7evenMIX Mobile /*VERSION*/ · Kern /*CORECOMMIT*/`, `Zeit: ${new Date().toISOString()}`, ...(dv ? [dv] : []), `Gerät: ${nav.userAgent}`, `Speicher: ${mem} · Bildschirm ${screen.width}×${screen.height} @${devicePixelRatio}`,
     `Bibliothek: ${S.tracks.length} Tracks (${S.tracks.filter(t => t.bpm).length} analysiert, ${S.tracks.filter(t => t.status === 'Fehler').length} Fehler) · Playlists ${plists().length}`, `Mixe: ${mix || '–'}`,
     `Einstellungen: BPM ${SET.bpmLo}–${SET.bpmHi}, Ziel ${SET.lufs} LUFS, Format ${S.fmt || 'mp3-320'}, Master ${S.mgain || 0} dB, Speicherort ${S.saveMode === 'share' ? 'Teilen' : S.saveDir ? S.saveDir.name : '–'}`,
-    `Puffer: ${wCache.size} Tracks, ${wsrc.length} Quellen`, '', '--- Protokoll ---', ...LOG].join('\n');
+    `Puffer: ${wCache.size} Tracks, ${wsrc.length} Quellen`, ...(DG.at ? ['', '--- Diagnose ---', dgText()] : []), '', '--- Protokoll ---', ...LOG].join('\n');
 }
 async function reportSheet() {
   const txt = await reportText();
-  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Fehlerbericht</b><div class="lbl" style="padding:0 6px">Geräteinfos und Protokoll der letzten Ereignisse – ohne Audiodateien. Schick ihn mir, wenn etwas nicht klappt.</div>
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">🩺 Fehlerbericht</b><div class="lbl" style="padding:0 6px">Geräteinfos und Protokoll der letzten Ereignisse – ohne Audiodateien. Schick ihn mir, wenn etwas nicht klappt.</div>
     <textarea class="tin tla" readonly rows="9" style="white-space:pre-wrap;font-size:11px">${esc(txt)}</textarea><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="copy">Kopieren</button><button class="btn pri" data-a="share">Teilen / Speichern</button></div><button class="it" data-a="clear" style="color:var(--mute)">Protokoll leeren</button>`);
   if (ED.on) bg.classList.add('side');
   bg.onclick = async e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-a]'); if (!b) return;
@@ -767,9 +850,9 @@ function settingsSheet() {
     <div class="lbl" style="padding:6px 6px 0">Ziel-Lautheit – alle Tracks werden im Mix auf diese Lautheit gebracht</div>
     <div class="seg sm wrap">${[-14, -12, -11, -10, -9, -8].map(v => `<button data-s="lufs:${v}" class="${SET.lufs === v ? 'on' : ''}">${v} LUFS</button>`).join('')}</div>
     <div class="lbl" style="padding:6px 6px 0">Ein geänderter BPM-Bereich gilt für neu hinzugefügte Tracks. Vorhandene Tracks: Track gedrückt halten → ⋯ → Neu analysieren.</div>
-    <button class="it" data-s="report">🩺 Fehlerbericht …</button>`);
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><button class="btn" data-s="diag">⚡ Diagnose</button><button class="btn" data-s="report">🩺 Fehlerbericht</button></div>`);
   if (ED.on) bg.classList.add('side');
-  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'report') { bg.remove(); return reportSheet(); } const [k, a, c] = b.dataset.s.split(':');
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'report') { bg.remove(); return reportSheet(); } if (b.dataset.s === 'diag') { bg.remove(); return diagSheet(); } const [k, a, c] = b.dataset.s.split(':');
     if (k === 'lo') SET.bpmLo = clamp(SET.bpmLo + +a, 50, SET.bpmHi - 40); if (k === 'hi') SET.bpmHi = clamp(SET.bpmHi + +a, SET.bpmLo + 40, 260);
     if (k === 'set') { SET.bpmLo = +a; SET.bpmHi = +c; } if (k === 'lufs') SET.lufs = +a;
     saveUi(); bg.remove(); settingsSheet(); edReplay(); };
