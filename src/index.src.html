@@ -25,11 +25,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .gh .cv { width: 48px; height: 48px }
 .gh .tt b { font: 600 17px P }
 /* Laufrad */
-.whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: grid; place-items: center; opacity: 0; transition: opacity .2s }
-.whl.in { opacity: 1 } .whb { width: min(440px, 94vw); display: flex; flex-direction: column; gap: 8px; transform: scale(.96); transition: transform .25s cubic-bezier(.2,.8,.2,1) } .whl.in .whb { transform: none }
-.whh { font: 600 17px P; padding: 0 6px; display: flex; flex-direction: column } .whh small { font: 400 12.5px system-ui; color: var(--mute) }
-.whw { position: relative; height: min(384px, 70vh); border-radius: 22px; background: #121216; border: 1px solid #26262e; overflow: hidden }
-.whw::before, .whw::after { content: ''; position: absolute; left: 0; right: 0; height: 32%; z-index: 2; pointer-events: none } .whw::before { top: 0; background: linear-gradient(#121216, rgba(18,18,22,0)) } .whw::after { bottom: 0; background: linear-gradient(rgba(18,18,22,0), #121216) }
+.whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
+.whl.in { background: rgba(6, 6, 10, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .whl .whb { opacity: 0; transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1) } .whl.in .whb { opacity: 1 } .whb { width: min(440px, 94vw); display: flex; flex-direction: column; gap: 8px; transform: scale(.96) } .whl.in .whb { transform: none }
+.whh { font: 600 17px P; padding: 0 18px; text-shadow: 0 1px 8px rgba(0,0,0,.6); display: flex; flex-direction: column } .whh small { font: 400 12.5px system-ui; color: var(--mute) }
+.whw { position: relative; height: min(420px, 72vh); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(transparent, #000 26%, #000 74%, transparent) }
 .whband { position: absolute; left: 8px; right: 8px; top: 50%; height: 64px; margin-top: -32px; border-radius: 16px; background: linear-gradient(90deg, rgba(255,61,154,.16), rgba(139,92,255,.2), rgba(46,168,255,.16)); border: 1px solid rgba(179,92,255,.45); pointer-events: none }
 .whs { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain } .whs::-webkit-scrollbar { display: none }
 .whi { height: 64px; scroll-snap-align: center; display: flex; align-items: center; gap: 12px; padding: 0 18px; transform-origin: 50% 50%; will-change: transform, opacity }
@@ -573,7 +572,7 @@ function wheelPick(list, cur, onPick) {
   let raf = 0; sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); settle(); }, { passive: true });
   requestAnimationFrame(() => { bg.classList.add('in'); paint(); });
   let touching = false, moved = false, tm = 0;
-  const done = id => { clearTimeout(tm); bg.classList.remove('in'); setTimeout(() => bg.remove(), 220); if (id) onPick(id); };
+  const done = id => { clearTimeout(tm); bg.classList.remove('in'); setTimeout(() => bg.remove(), 320); if (id) onPick(id); };
   function settle() { clearTimeout(tm); if (touching || !moved) return; tm = setTimeout(() => { const want = sel * RH; if (Math.abs(sc.scrollTop - want) > 2) sc.scrollTo({ top: want, behavior: 'smooth' }); tm = setTimeout(() => done(list[sel].id), 260); }, 140); }
   sc.addEventListener('pointerdown', () => { touching = true; clearTimeout(tm); }, { passive: true });
   sc.addEventListener('touchstart', () => { touching = true; clearTimeout(tm); }, { passive: true });
