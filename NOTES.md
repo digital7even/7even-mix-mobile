@@ -13,5 +13,9 @@ Testversion für Android.
 - App läuft im Vollbild, Tracks im Mix-Bereich hinzufügen oder entfernen
 - Neu: Bereich direkt im Zeitstrahl festlegen (oben gedrückt halten), Wiedergabe läuft darin als Schleife
 - Neu: Render-Fenster mit Fortschritt und Restzeit, Tracklist mit Zeitmarken zum Kopieren, MP3 wird im Hintergrund kodiert
+- Neu: Speicherort für Exporte wählen – beim ersten Rendern fragt Android einmal nach dem Ordner
+- Neu: Bildschirm bleibt beim Rendern an, damit der Export nicht gebremst wird
+- Neu: Fehlerbericht in den Einstellungen (Geräteinfos und Protokoll zum Kopieren oder Teilen)
+- Weniger Speicherverbrauch beim Abspielen langer Mixe
 
 Installation: APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.

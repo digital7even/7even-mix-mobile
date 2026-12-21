@@ -152,6 +152,23 @@ public class SaveFolderPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void keepAwake(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> { if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void info(PluginCall call) {
+        JSObject o = new JSObject();
+        try { android.app.ActivityManager am = (android.app.ActivityManager) getContext().getSystemService(android.content.Context.ACTIVITY_SERVICE); android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi);
+            o.put("ramMb", mi.totalMem / 1048576L); o.put("freeMb", mi.availMem / 1048576L); o.put("lowRam", mi.lowMemory); o.put("appLimitMb", am.getMemoryClass()); o.put("appLargeMb", am.getLargeMemoryClass()); } catch (Exception e) { }
+        Runtime rt = Runtime.getRuntime(); o.put("javaMb", (rt.totalMemory() - rt.freeMemory()) / 1048576L);
+        o.put("android", android.os.Build.VERSION.RELEASE); o.put("sdk", android.os.Build.VERSION.SDK_INT); o.put("model", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+        call.resolve(o);
+    }
+
+    @PluginMethod
     public void close(PluginCall call) {
         try { OutputStream os = streams.remove(call.getString("id")); if (os != null) { os.flush(); os.close(); } call.resolve(); } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }

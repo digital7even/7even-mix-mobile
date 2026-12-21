@@ -287,6 +287,14 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 
 /* ================= 7evenMIX Mobile: Oberfläche ================= */
 const $ = s => document.querySelector(s);
+/* Protokoll für den Fehlerbericht: wichtige Ereignisse und Fehler, die letzten 400 Zeilen bleiben auch nach einem Absturz erhalten */
+const LOG = (() => { try { return JSON.parse(localStorage.getItem('log7') || '[]'); } catch { return []; } })();
+let logT = 0; function slog(cat, msg) { const d = new Date(), p = n => String(n).padStart(2, '0'); LOG.push(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} [${cat}] ${String(msg).slice(0, 500)}`); if (LOG.length > 400) LOG.splice(0, LOG.length - 400);
+  clearTimeout(logT); logT = setTimeout(() => { try { localStorage.setItem('log7', JSON.stringify(LOG)); } catch { } }, 500); }
+addEventListener('error', e => slog('Fehler', `${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
+addEventListener('unhandledrejection', e => slog('Fehler', 'Promise: ' + ((e.reason && (e.reason.message || e.reason)) || '?')));
+{ const ce = console.error.bind(console), cw = console.warn.bind(console); console.error = (...a) => { slog('Fehler', a.map(x => x && x.message ? x.message : typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ')); ce(...a); };
+  console.warn = (...a) => { slog('Hinweis', a.map(x => x && x.message ? x.message : String(x)).join(' ')); cw(...a); }; }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SET = { bpmLo: 140, bpmHi: 220, lufs: -11 }; // wie die Standardwerte am Desktop
 const S = { view: 'start', tracks: [], prog: {}, mixes: [], folders: [], pl: null, presets: [], vdPre: [], q: '', sort: 'added', mgain: 0 }; // pl: gewählte Playlist (null = alle Tracks)
@@ -731,6 +739,25 @@ function trackInfo(id) {
   bg.querySelector('#tiG').oninput = e => { t.gain = +e.target.value; e.target.nextElementSibling.textContent = (t.gain > 0 ? '+' : '') + t.gain + ' dB'; };
   bg.querySelector('#tiG').onchange = () => { DB.put('tracks', t); edReplay(); };
 }
+/* ---------- Fehlerbericht ---------- */
+async function reportText() {
+  let dv = ''; const P = SF(); try { if (P && P.info) { const i = await P.info(); dv = `Android ${i.android} (API ${i.sdk}) · ${i.model} · RAM ${i.ramMb} MB, frei ${i.freeMb} MB${i.lowRam ? ' (knapp!)' : ''} · App-Grenze ${i.appLimitMb}/${i.appLargeMb} MB`; } } catch { }
+  const nav = navigator, mem = nav.deviceMemory ? nav.deviceMemory + ' GB' : '?', mix = S.mixes.map(m => `${m.name}: ${m.items.length} Tracks`).join(', ');
+  return [`7evenMIX Mobile /*VERSION*/ · Kern /*CORECOMMIT*/`, `Zeit: ${new Date().toISOString()}`, ...(dv ? [dv] : []), `Gerät: ${nav.userAgent}`, `Speicher: ${mem} · Bildschirm ${screen.width}×${screen.height} @${devicePixelRatio}`,
+    `Bibliothek: ${S.tracks.length} Tracks (${S.tracks.filter(t => t.bpm).length} analysiert, ${S.tracks.filter(t => t.status === 'Fehler').length} Fehler) · Playlists ${plists().length}`, `Mixe: ${mix || '–'}`,
+    `Einstellungen: BPM ${SET.bpmLo}–${SET.bpmHi}, Ziel ${SET.lufs} LUFS, Format ${S.fmt || 'mp3-320'}, Master ${S.mgain || 0} dB, Speicherort ${S.saveMode === 'share' ? 'Teilen' : S.saveDir ? S.saveDir.name : '–'}`,
+    `Puffer: ${wCache.size} Tracks, ${wsrc.length} Quellen`, '', '--- Protokoll ---', ...LOG].join('\n');
+}
+async function reportSheet() {
+  const txt = await reportText();
+  const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Fehlerbericht</b><div class="lbl" style="padding:0 6px">Geräteinfos und Protokoll der letzten Ereignisse – ohne Audiodateien. Schick ihn mir, wenn etwas nicht klappt.</div>
+    <textarea class="tin tla" readonly rows="9" style="white-space:pre-wrap;font-size:11px">${esc(txt)}</textarea><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-a="copy">Kopieren</button><button class="btn pri" data-a="share">Teilen / Speichern</button></div><button class="it" data-a="clear" style="color:var(--mute)">Protokoll leeren</button>`);
+  if (ED.on) bg.classList.add('side');
+  bg.onclick = async e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'copy') { try { await navigator.clipboard.writeText(txt); } catch { const ta = bg.querySelector('textarea'); ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', ''); } toast('Fehlerbericht kopiert'); }
+    if (b.dataset.a === 'share') { const d = new Date(), nm = `7evenMIX Mobile Fehlerbericht ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.txt`; try { await saveOut(nm, [new TextEncoder().encode(txt)], 'text/plain'); } catch (err) { toast('Teilen fehlgeschlagen: ' + (err.message || err)); } }
+    if (b.dataset.a === 'clear') { LOG.length = 0; try { localStorage.removeItem('log7'); } catch { } bg.remove(); toast('Protokoll geleert'); } };
+}
 /* ---------- Einstellungen: Analyse und Lautheit ---------- */
 function settingsSheet() {
   const bg = sheet(`<b style="font:600 17px P;padding:0 6px 4px">Einstellungen</b>
@@ -739,9 +766,10 @@ function settingsSheet() {
     <div class="seg sm wrap">${[[70, 140, 'House 70–140'], [100, 200, 'Allround 100–200'], [140, 220, 'Hardstyle 140–220']].map(([a, b, n]) => `<button data-s="set:${a}:${b}" class="${SET.bpmLo === a && SET.bpmHi === b ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div class="lbl" style="padding:6px 6px 0">Ziel-Lautheit – alle Tracks werden im Mix auf diese Lautheit gebracht</div>
     <div class="seg sm wrap">${[-14, -12, -11, -10, -9, -8].map(v => `<button data-s="lufs:${v}" class="${SET.lufs === v ? 'on' : ''}">${v} LUFS</button>`).join('')}</div>
-    <div class="lbl" style="padding:6px 6px 0">Ein geänderter BPM-Bereich gilt für neu hinzugefügte Tracks. Vorhandene Tracks: Track gedrückt halten → ⋯ → Neu analysieren.</div>`);
+    <div class="lbl" style="padding:6px 6px 0">Ein geänderter BPM-Bereich gilt für neu hinzugefügte Tracks. Vorhandene Tracks: Track gedrückt halten → ⋯ → Neu analysieren.</div>
+    <button class="it" data-s="report">🩺 Fehlerbericht …</button>`);
   if (ED.on) bg.classList.add('side');
-  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; const [k, a, c] = b.dataset.s.split(':');
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'report') { bg.remove(); return reportSheet(); } const [k, a, c] = b.dataset.s.split(':');
     if (k === 'lo') SET.bpmLo = clamp(SET.bpmLo + +a, 50, SET.bpmHi - 40); if (k === 'hi') SET.bpmHi = clamp(SET.bpmHi + +a, SET.bpmLo + 40, 260);
     if (k === 'set') { SET.bpmLo = +a; SET.bpmHi = +c; } if (k === 'lufs') SET.lufs = +a;
     saveUi(); bg.remove(); settingsSheet(); edReplay(); };
@@ -935,8 +963,8 @@ function getSW() { if (sw) return sw; sw = new Worker(URL.createObjectURL(new Bl
 const wcall = (msg, tr, onp) => new Promise((res, rej) => { const id = uid(); sjobs.set(id, { res, rej, p: onp }); getSW().postMessage(Object.assign({ id }, msg), tr || []); });
 async function ensureSrc(t) {
   if (wsrc.includes(t.id)) return; const rec = await DB.get('blobs', t.id); if (!rec) throw new Error('Audiodatei fehlt: ' + (t.title || t.file));
-  const buf = await decodeCtx().decodeAudioData(await rec.data.arrayBuffer()), chs = []; for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c).slice());
-  await wcall({ type: 'src', key: t.id, chs, sr: buf.sampleRate }, chs.map(c => c.buffer)); wsrc.push(t.id); while (wsrc.length > 2) wsrc.shift();
+  let buf = await decodeCtx().decodeAudioData(await rec.data.arrayBuffer()); const chs = [], sr = buf.sampleRate; for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c).slice()); buf = null;
+  await wcall({ type: 'src', key: t.id, chs, sr }, chs.map(c => c.buffer)); wsrc.push(t.id); while (wsrc.length > 2) wsrc.shift(); // der Worker hält selbst höchstens zwei Quellen
 }
 async function warpBuf(e, kl, onp) {
   const a = e.S, b = e.E, key = wKey(e, kl, a, b);
@@ -947,7 +975,7 @@ async function warpBuf(e, kl, onp) {
     for (let k = 0; k < 2 && !out; k++) { await ensureSrc(e.t); try { out = await wcall({ type: 'warp', key: e.t.id, mapT, mapS, o0: 0, o1: b - a, kl, beats }, null, onp); } catch (err) { if (String(err.message) !== 'nosrc') throw err; const j = wsrc.indexOf(e.t.id); if (j >= 0) wsrc.splice(j, 1); } }
     if (!out) throw new Error('Track konnte nicht geladen werden');
     const nb = decodeCtx().createBuffer(out.length, out[0].length, 44100); out.forEach((c, i) => nb.copyToChannel(c, i));
-    wCache.set(key, nb); while (wCache.size > 3) wCache.delete(wCache.keys().next().value); return { buf: nb, t0: a };
+    wCache.set(key, nb); while (wCache.size > 2) wCache.delete(wCache.keys().next().value); return { buf: nb, t0: a };
   } finally { wPending.delete(key); } })();
   wPending.set(key, pr); return pr;
 }
@@ -957,7 +985,7 @@ async function dropBuf(g, kl) { // Vocal-Drops aus Mixen vom PC
   const e = g.eB, { mapT, mapS } = dropMaps(g); await ensureSrc(e.t);
   const out = await wcall({ type: 'warp', key: e.t.id, mapT, mapS, o0: 0, o1: g.T1 - g.T0, kl, beats: null });
   const { L2, R2, n, tail } = dropProcess(out, g.d, Math.pow(10, autoGain(e.t) / 20), g.bl, 44100);
-  const nb = decodeCtx().createBuffer(2, n + tail, 44100); nb.copyToChannel(L2, 0); nb.copyToChannel(R2, 1); DROPC.set(key, nb); return nb;
+  const nb = decodeCtx().createBuffer(2, n + tail, 44100); nb.copyToChannel(L2, 0); nb.copyToChannel(R2, 1); DROPC.set(key, nb); while (DROPC.size > 8) DROPC.delete(DROPC.keys().next().value); return nb;
 }
 // Abspielen: in Stücken rendern und lückenlos hintereinander einplanen
 const MP = { ctx: null, tok: 0, on: false, ch: [], cur: 0, stat: '', raf: 0, sel: null };
@@ -967,7 +995,7 @@ function mPos() { const c = MP.ctx; if (!MP.on || !c || !MP.ch.length) return MP
 function mStop() { if (MP.on) MP.cur = mPos(); MP.tok++; MP.on = false; for (const x of MP.ch) try { x.src.stop(); } catch { } MP.ch = []; MP.stat = ''; cancelAnimationFrame(MP.raf); MP.raf = 0; mSync(); }
 async function mPlay(T, tEnd) {
   mStop(); const { m, L } = mixL(); if (!L.ok) return; const loopR = tEnd == null ? rngOf(m, L) : null; if (loopR && (T < loopR.a || T >= loopR.b - 0.5)) T = loopR.a; T = clamp(T, 0, Math.max(0, L.total - 1)); MP.cur = T;
-  const tok = ++MP.tok, sr = 44100, kl = m.keylock !== false; MP.on = true; MP.stat = 'Bereite vor …'; mSync();
+  const tok = ++MP.tok, sr = 44100, kl = m.keylock !== false; MP.on = true; MP.stat = 'Bereite vor …'; mSync(); slog('Wiedergabe', `Start bei ${fmtT(T)}${loopR ? ' (Schleife ' + fmtT(loopR.a) + '–' + fmtT(loopR.b) + ')' : ''}`);
   if (!MP.ctx) MP.ctx = new AudioContext({ sampleRate: sr }); try { await MP.ctx.resume(); } catch { }
   let next = null; const ctx = MP.ctx, mm = clone(m), LL = mixLayout(mm, trk);
   const tick = () => { if (tok !== MP.tok) return; mDrawPos(); if (ED.on) edFollow(); MP.raf = requestAnimationFrame(tick); }; tick();
@@ -988,6 +1016,7 @@ async function mPlay(T, tEnd) {
         next += cnt / sr; if (MP.stat) { MP.stat = ''; mSync(); }
         // nächsten Track schon vorbereiten, solange Zeit ist
         const cur = LL.T.find(e => e.S <= T0 && e.E > T0), nx = cur && LL.T[cur.i + 1]; if (nx) warpBuf(nx, kl).catch(() => { });
+        if (cur) for (const e of LL.T) if (e.E < T0 - 2) { const k = wKey(e, kl, e.S, e.E); if (wCache.has(k)) wCache.delete(k); } // vorbei: Speicher frei
         while (tok === MP.tok && next - ctx.currentTime > 20) await new Promise(r => setTimeout(r, 200));
         if (tok !== MP.tok) throw ABORT;
       } }); if (!loopR || tok !== MP.tok) break; }
@@ -1129,11 +1158,17 @@ function fileSink(name, type, dir) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
 }
 const yieldUi = () => new Promise(r => setTimeout(r, 0));
+// Bildschirm beim Rendern anlassen (Android würde die App sonst bremsen oder anhalten)
+let wakeL = null;
+async function keepAwake(on) { const P = SF(); try { if (P && P.keepAwake) await P.keepAwake({ on }); } catch { }
+  try { if (on && navigator.wakeLock && !wakeL) { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); } if (!on && wakeL) { await wakeL.release(); wakeL = null; } } catch { } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && exporting) keepAwake(true); if (document.hidden && exporting) slog('Export', 'App in den Hintergrund – Android kann das Rendern bremsen'); });
 async function mExport(ui) {
   if (exporting) return; mStop(); const { m: m0 } = mixL(), m = clone(m0), L = mixLayout(m, trk); if (!L.ok) return; const rg = rngOf(m, L), tA = rg ? rg.a : 0, tB = rg ? rg.b : L.total;
   const fmt = S.fmt || 'mp3-320', sr = 44100, total = tB - tA, N = Math.ceil(total * sr), kl = m.keylock !== false, mmss = v => `${Math.floor(v / 60)}m${String(Math.floor(v % 60)).padStart(2, '0')}s`;
   const name = (('7evenMIX - ' + m.name).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || '7evenMIX') + (rg ? ` - Ausschnitt ${mmss(tA)}-${mmss(tB)}` : '') + (fmt === 'wav' ? '.wav' : '.mp3');
-  exporting = true; RJ.abort = false; const t0 = performance.now(); let done = 0, stat = 'Starte …';
+  exporting = true; RJ.abort = false; const t0 = performance.now(); let done = 0, stat = 'Starte …'; keepAwake(true);
+  slog('Export', `Start: ${name} · ${fmtT(total)} · ${m.items.length} Tracks · Keylock ${kl ? 'an' : 'aus'}`);
   const show = () => ui && ui({ p: done / total, stat, el: (performance.now() - t0) / 1000, total, done, name });
   const tick = setInterval(show, 500); const dir = S.saveMode === 'share' ? null : S.saveDir, sink = fileSink(name, fmt === 'wav' ? 'audio/wav' : 'audio/mpeg', dir); let enc = null;
   try {
@@ -1155,9 +1190,9 @@ async function mExport(ui) {
         done = Math.min(total, done + cnt / sr); stat = 'Rendere …'; show(); } });
     await pend; if (enc) { const f2 = await enc.flush(); if (f2.length) await sink.write(f2); }
     done = total; stat = 'Speichere …'; show(); await sink.close(true);
-    stat = sink.where ? `Gespeichert in ${sink.where}: ${name}` : `Fertig: ${name}`; show(); return true;
-  } catch (err) { stat = err === ABORT ? 'Abgebrochen' : 'Export fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error(err); show(); return false; }
-  finally { clearInterval(tick); if (enc) enc.end(); exporting = false; }
+    stat = sink.where ? `Gespeichert in ${sink.where}: ${name}` : `Fertig: ${name}`; show(); const sec = (performance.now() - t0) / 1000; slog('Export', `Fertig in ${fmtT(sec)} (${(total / sec).toFixed(1)}× Echtzeit)${sink.where ? ' → ' + sink.where : ''}`); return true;
+  } catch (err) { stat = err === ABORT ? 'Abgebrochen' : 'Export fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error('Export:', err); else slog('Export', 'abgebrochen bei ' + fmtT(done)); show(); return false; }
+  finally { clearInterval(tick); if (enc) enc.end(); exporting = false; keepAwake(false); }
 }
 // Render-Fenster: links Datei rendern mit Fortschritt, rechts Tracklist mit Zeitmarken
 function renderSheet() {
@@ -1902,7 +1937,7 @@ async function runQueue() {
         getWorker().postMessage({ id: jid, chs, sr: buf.sampleRate, opt: analysisOpts(SET, t, false) }, chs.map(c => c.buffer)); });
       applyAnalysis(t, r, 'full', buf.sampleRate, buf.numberOfChannels);
       if (S.tracks.includes(t)) await DB.put('tracks', t);
-    } catch (e) { console.error('Analyse fehlgeschlagen:', t.file, e); t.status = 'Fehler'; t.err = String(e.message || e); if (S.tracks.includes(t)) await DB.put('tracks', t); }
+    } catch (e) { console.error('Analyse fehlgeschlagen:', t.file, e && e.message || e); t.status = 'Fehler'; t.err = String(e.message || e); if (S.tracks.includes(t)) await DB.put('tracks', t); }
     queue.shift(); delete S.prog[id]; render();
   }
   qRun = false; render();
