@@ -1160,9 +1160,10 @@ function mDrawOv() { const cv = $('#mOv'); if (!cv) return; const { L } = mixL()
   if (MP.sel != null && L.X[MP.sel]) { const x = L.X[MP.sel]; g.strokeStyle = '#c9a6ff'; g.lineWidth = 1.5; g.strokeRect(sx(x.Ts), 1, Math.max(2, sx(x.Te) - sx(x.Ts)), H - 2); }
   MOV.L = L; mDrawPos(); }
 function mDrawPos() { const cv = $('#mOv'), L = MOV.L; if (!cv || !L) return; const T = mPos(), ps = $('#mPos'); if (ps) ps.textContent = fmtT(T);
-  let pl = $('#mHead'); if (!pl) { pl = document.createElement('div'); pl.id = 'mHead'; pl.style.cssText = 'position:fixed;z-index:2;width:2px;background:#fff;pointer-events:none;border-radius:1px'; document.body.appendChild(pl); }
-  const r = cv.getBoundingClientRect(), mr = $('main').getBoundingClientRect(); pl.style.left = (r.left + T / L.total * r.width - 1) + 'px'; pl.style.top = r.top + 'px'; pl.style.height = r.height + 'px';
-  pl.style.display = S.view === 'mix' && r.bottom > mr.top && r.top < mr.bottom ? '' : 'none';
+  // Marker hängt an der Übersicht selbst: verschwindet mit ihr, sobald eine andere Seite offen ist
+  const host = cv.parentElement; let pl = $('#mHead'); if (pl && pl.parentElement !== host) { pl.remove(); pl = null; }
+  if (!pl) { pl = document.createElement('div'); pl.id = 'mHead'; pl.style.cssText = 'position:absolute;z-index:2;width:2px;background:#fff;pointer-events:none;border-radius:1px'; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(pl); }
+  pl.style.left = (cv.offsetLeft + T / L.total * cv.offsetWidth - 1) + 'px'; pl.style.top = cv.offsetTop + 'px'; pl.style.height = cv.offsetHeight + 'px';
   if (MP.on) { const k = MOV.L.X.findIndex(x => T >= x.Ts && T < x.Te); document.querySelectorAll('.xcard').forEach(c => c.classList.toggle('on', +c.dataset.x === k)); } }
 $('main').addEventListener('scroll', () => { if (S.view === 'mix') mDrawPos(); }, { passive: true });
 document.addEventListener('pointerdown', e => { const cv = e.target.closest('#mOv'); if (!cv || !MOV.L) return; const r = cv.getBoundingClientRect(), T = (e.clientX - r.left) / r.width * MOV.L.total;
