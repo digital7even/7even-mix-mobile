@@ -1,0 +1,166 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/icon-white.png">
+    <img src="docs/icon-dark.png" alt="" width="96">
+  </picture>
+</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.png">
+    <img src="docs/wordmark-light.png" alt="7evenMIX" width="360">
+  </picture>
+</p>
+
+<p align="center"><b>Build complete, beat-accurate DJ mixes on your phone and render them as MP3 or WAV.</b><br>
+For Android · runs entirely on your phone · no account, no subscription</p>
+
+<p align="center"><a href="../../releases/latest"><b>Download the latest version</b></a> · <a href="https://github.com/digital7even/7even-mix"><b>7evenMIX for Windows and Linux</b></a> · <a href="README.md">🇩🇪 Deutsche Version</a> · <b>English</b></p>
+
+![7evenMIX Mobile: tracks, beatgrid, order and mix](docs/screens/hero.png)
+
+---
+
+## What is it?
+
+7evenMIX Mobile is the Android version of [7evenMIX](https://github.com/digital7even/7even-mix). It lets you build a complete mix right on your phone, with no controller and no computer. Add music from your phone, the app detects tempo, beatgrid and key, and lines up the transitions automatically, bar by bar. Then you shape each transition with your finger: swap the bass, bring in the highs, open the filter, echo out. Finally, the app renders the whole mix into a single file.
+
+It uses the same audio core as the desktop version, so a mix sounds exactly the same on your phone as on your computer.
+
+**At a glance**
+
+- Automatic analysis: BPM, beatgrid, downbeat, key, loudness and energy
+- Guided workflow in four steps: Tracks → Beatgrid → Order → Mix
+- Playlists, each with its own mix
+- Landscape mix editor with two decks and curves drawn right on the waveform
+- Tempo changes, keylock, flex grid, echo out, vocal drops
+- Presets, automix, copy & paste, undo
+- Export as MP3 (up to 320 kbps) or WAV, straight into a folder of your choice
+- Tracklist with timestamps for YouTube, SoundCloud, Mixcloud and cue sheets
+- In-app update notice, diagnostics and error report
+- Built for touch, full screen, in portrait and landscape
+
+> The app is currently in German. An English interface will follow.
+
+---
+
+## Installation
+
+1. Download **`7evenMIX-Mobile-<version>.apk`** from [Releases](../../releases/latest) onto your phone.
+2. Open the file. The first time, Android asks whether your browser or file manager may install apps. Allow it once.
+3. Tap **Install**. 7evenMIX then appears among your apps.
+
+Requires Android 6 or newer.
+
+### Updates
+
+7evenMIX checks for new versions by itself. When one is available, a notice with the release notes appears at the bottom. **Jetzt Update laden** (download update) fetches it and opens the Android installer. On the first update, Android asks once whether 7evenMIX may install apps. Your library, mixes and presets are kept with every update.
+
+You can also check yourself: **Start → Einstellungen → Updates suchen**.
+
+---
+
+## How it works
+
+### 1. Tracks
+
+<img src="docs/screens/tracks.png" alt="Tracks" width="260" align="right">
+
+Tap **+ Tracks** and pick music from your phone. While adding, choose a playlist or create a new one. Each track is analysed in the background: tempo, beatgrid, key and loudness.
+
+- Switch between playlists at the top, or show all tracks.
+- Search by title, artist, key or BPM, and sort the list.
+- Long-press a track to select several and copy them into another playlist.
+- Under **Track-Infos** you can rate a track, add a comment or adjust its gain.
+
+<br clear="right">
+
+### 2. Beatgrid
+
+<img src="docs/screens/grid.png" alt="Beatgrid" width="260" align="right">
+
+Check that the grid sits on the beat. The red lines mark the bars.
+
+- **Swipe** to move the view, **two fingers** to zoom.
+- **Hold a line for 1.5 seconds** and drag to shift the grid.
+- Fine-tune the tempo, halve or double it.
+- **Optionen** offers the flex grid for tracks with a drifting tempo, with flex in, flex out and single markers.
+- Tap the title or cover for the track list; swipe across the title to jump to the next track.
+- When it fits, tap **Grid stimmt** (grid is correct).
+
+<br clear="right">
+
+### 3. Order
+
+<img src="docs/screens/order.png" alt="Order" width="260" align="right">
+
+All tracks of the playlist go into the mix automatically. The overview shows the tempo curve, key clashes and tracks whose beatgrid hasn't been checked yet.
+
+- **Automatisch** orders by tempo, key and energy.
+- **Nach Tempo** or **Nach Tonart** sorts by tempo or key.
+- Drag the handle on the left to move a track.
+
+<br clear="right">
+
+### 4. Mix
+
+<img src="docs/screens/mix.png" alt="Mix" width="260" align="right">
+
+Listen to the mix and to each transition on its own. For detailed work, turn your phone to landscape and the mix editor opens.
+
+- Swipe between **Übergänge** (transitions) and **Tracks im Mix** (tracks in the mix).
+- **＋** adds tracks or removes them from the mix.
+- **Anhören** plays the transition, **Bearbeiten** opens it in the editor.
+
+<br clear="right">
+
+---
+
+## Mix editor
+
+![Landscape mix editor](docs/screens/editor.png)
+
+In landscape, both decks sit on top of each other. Each deck has its own curves for volume, bass, lows, mids, highs and filter.
+
+- **Drag points** to shape a curve, **double-tap** to add or delete a point.
+- **Long-press** opens menus for points, tracks and vocal drops. On track B this also moves its entry point.
+- **Long-press the timeline** to set a range. It plays as a loop and can be rendered on its own.
+- The side panel on the right shows transition, curves, tempo and effects. Drag its handle to open it; past 80 % of the width it opens fully.
+- Presets, length in bars, start and entry, echo out, tail, tempo changes and keylock.
+- Copy and paste points and whole transitions, your own presets, undo and redo.
+
+### Vocal drops
+
+![Vocal drop](docs/screens/vocal.png)
+
+A vocal drop lays a short snippet from another track over the running mix, such as a vocal line over a break. Pick the snippet on the waveform on the left; set vocal filter, volume, ducking of track A, bass cut and echo on the right. Drops can be copied and saved as presets.
+
+### Rendering and tracklist
+
+![Rendering and tracklist](docs/screens/render.png)
+
+Tap **Exportieren** at the top. On the left you choose format, master level and range; on the right is the finished tracklist with timestamps for YouTube, SoundCloud, Mixcloud, cue sheets or plain text. The first time you render, you pick a folder; every export after that goes straight there. The screen stays on while rendering, and a progress bar shows the time remaining.
+
+---
+
+## Privacy
+
+7evenMIX runs entirely on your phone. Your music is never uploaded anywhere, there's no account and no ads. The app only contacts GitHub to check for updates.
+
+## Problems?
+
+**Start → Einstellungen** has two tools:
+
+- **Diagnose** tests memory, CPU, audio, rendering and export in about a minute and shows where things get stuck.
+- **Fehlerbericht** collects device info and a log of recent events, without any audio files. You can copy or share it.
+
+Please report bugs and ideas as an [issue](../../issues).
+
+---
+
+## For developers
+
+- **Core (`core/`)**: taken unchanged from the desktop project (`src/core`) and never edited here. `core.lock` records which desktop commit it comes from; update it with `node scripts/update-core.js <path to 7even-mix>`.
+- **Interface (`src/`)**: a touch interface of its own for Android, in portrait and landscape.
+- **Android shell**: Capacitor; the app runs in Android's WebView. `scripts/android-prepare.js` adjusts the project at build time: icons, splash screen, full screen, version, signing and a small native module for folder access, keeping the screen on and updates.
+- **Builds**: every push to `main` builds the APK with GitHub Actions ("Android bauen") and publishes it as a **beta** (pre-release), with release notes from `NOTES.md`. The **"Beta freigeben"** workflow turns a beta into a regular release; only then does the app announce the update to everyone.
+- Web interface only, locally: `node scripts/build-web.js` → `dist/index.html`.
