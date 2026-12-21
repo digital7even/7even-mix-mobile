@@ -19,3 +19,5 @@ Testversion für Android.
 - Weniger Speicherverbrauch beim Abspielen langer Mixe
 
 Installation: APK auf dem Handy öffnen und „Unbekannte Apps installieren“ für den Browser oder Dateimanager erlauben.
+- Neu: Beatgrid – Tipp auf Titel oder Cover öffnet ein Laufrad zur Trackauswahl
+- Seitenleiste im Editor folgt dem Finger und gleitet weich auf
