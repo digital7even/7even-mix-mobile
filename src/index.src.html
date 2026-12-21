@@ -157,7 +157,7 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .fxbox .row2b { display: flex; gap: 6px } .fxbox .btn { flex: 1; height: 38px } .fxbox .btn:disabled { opacity: .4 }
 /* Seitenleiste kompakt */
 #med .ep { overflow: hidden !important; padding: 8px 10px !important; gap: 7px !important }
-#med .ew.pw0 .ep { display: none } #med .ew.pw2 .ep { width: 64vw } #med .ew.pw3 .etl { display: none } #med .ew.pw3 .ep { flex: 1; width: auto } #med .ew.pw0 .egrip i { background: #b35cff }
+#med .ew.pw0 .ep { display: none } #med .ew.pwdrag .ep { display: flex; min-width: 0; padding-left: 0 !important; padding-right: 0 !important } #med .ew.pwdrag .ep > * { min-width: 260px; padding: 0 10px; box-sizing: border-box } #med .ew.pw2 .ep { width: 64vw } #med .ew.pw3 .etl { display: none } #med .ew.pw3 .ep { flex: 1; width: auto } #med .ew.pw0 .egrip i { background: #b35cff }
 #med .hd { display: flex; align-items: center; gap: 6px } #med .hd .ttl { flex: 1; min-width: 0 } #med .hd .ttl b { font: 600 13.5px P; display: block; line-height: 1.25 } #med .hd .ttl small { font-size: 11px; color: var(--mute); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } #med .hd .key { font-size: 9.5px; padding: 0 4px }
 #med .tabs { display: flex; gap: 2px; background: #1d1d1d; border-radius: 11px; padding: 3px; flex: none } #med .tabs button { flex: 1; height: 28px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--mute) } #med .tabs button.on { background: rgba(155, 44, 255, .38); color: #fff }
 #med .pc { display: flex; flex-direction: column; gap: 7px; min-height: 0 } #med .cd { background: #1d1d1d; border-radius: 13px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px }
@@ -1394,10 +1394,28 @@ const edW = () => { const c = $('#eCv'); return c ? c.getBoundingClientRect().wi
 function edPw(k) { const ew = $('#med .ew'); k = clamp(k, 0, 3); if (!ew || ED.pw === k) return; const W0 = edW(), Tc = ED.x0 + W0 / 2 / ED.pps; ED.pw = k; try { localStorage.setItem('edPw', String(k)); } catch { }
   ew.className = 'ew pw' + k; edPanel(); requestAnimationFrame(() => { if (k < 3) { ED.x0 = Tc - edW() / 2 / ED.pps; edDraw(); } }); }
 try { const v = localStorage.getItem('edPw'); ED.pw = v == null ? 1 : +v; } catch { ED.pw = 1; }
-// Griff: antippen = ein-/ausklappen, nach links ziehen = breiter (rastet in Stufen), nach rechts = schmaler
-document.addEventListener('pointerdown', e => { const g = e.target.closest('.egrip'); if (!g) return; let x0 = e.clientX; g.setPointerCapture(e.pointerId);
-  g.onpointermove = ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 40) { x0 = ev.clientX; g.dataset.dragged = '1'; edPw(ED.pw + (dx < 0 ? 1 : -1)); } };
-  g.onpointerup = () => { g.onpointermove = null; setTimeout(() => delete g.dataset.dragged, 0); }; });
+// Griff: Seitenleiste folgt dem Finger. Loslassen rastet weich ein: erst die normale Breite, ganz breit erst ab 80 % des Bildschirms.
+const EPX = { ease: 'width .32s cubic-bezier(.22,.8,.24,1)' };
+function epWidth(k) { const ew = $('#med .ew'), g = $('#med .egrip'), full = ew ? ew.clientWidth - (g ? g.offsetWidth : 16) : innerWidth;
+  return k === 0 ? 0 : k === 1 ? Math.min(300, innerWidth * .38) : k === 2 ? innerWidth * .64 : full; }
+function epLive(on) { const ew = $('#med .ew'), ep = $('#ePanel'); if (!ew || !ep) return null;
+  if (on) { const w = ED.pw === 0 ? 0 : ep.getBoundingClientRect().width; ew.classList.remove('pw0', 'pw3'); ew.classList.add('pwdrag'); ep.style.transition = 'none'; ep.style.width = w + 'px'; return w; }
+  ew.classList.remove('pwdrag'); ep.style.transition = ''; ep.style.width = ''; return null; }
+let epRaf = 0; const epDraw = () => { if (!epRaf) epRaf = requestAnimationFrame(() => { epRaf = 0; edDraw(); }); };
+function epGo(k) { // weich zur Zielbreite gleiten, danach die Stufe übernehmen
+  const ep = $('#ePanel'); if (!ep) return edPw(k); if (!$('#med .ew').classList.contains('pwdrag')) epLive(true);
+  void ep.offsetWidth; ep.style.transition = EPX.ease; ep.style.width = epWidth(k) + 'px';
+  const t0 = performance.now(), step = () => { edDraw(); if (performance.now() - t0 < 330) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  clearTimeout(EPX.t); EPX.t = setTimeout(() => { epLive(false); const old = ED.pw; ED.pw = -1; edPw(k); if (ED.pw !== k) { ED.pw = k; $('#med .ew').className = 'ew pw' + k; edPanel(); } if (old === k) edDraw(); }, 340); }
+document.addEventListener('pointerdown', e => { const g = e.target.closest('.egrip'); if (!g) return; const x0 = e.clientX, k0 = ED.pw; let w0 = null; g.setPointerCapture(e.pointerId);
+  g.onpointermove = ev => { const dx = ev.clientX - x0; if (w0 == null) { if (Math.abs(dx) < 8) return; clearTimeout(EPX.t); w0 = epLive(true); g.dataset.dragged = '1'; }
+    $('#ePanel').style.width = clamp(w0 - dx, 0, epWidth(3)) + 'px'; epDraw(); };
+  g.onpointerup = g.onpointercancel = ev => { g.onpointermove = g.onpointerup = g.onpointercancel = null; setTimeout(() => delete g.dataset.dragged, 0); if (w0 == null) return;
+    const w = $('#ePanel').getBoundingClientRect().width, full = epWidth(3), std = epWidth(1), open = ev.clientX < x0;
+    let k; if (w >= full * .8) k = 3;                         // ab 80 %: ganz breit
+    else if (open) k = k0 === 0 || k0 === 1 ? 1 : k0;         // aufziehen: nur bis zur normalen Breite
+    else k = w < std * .6 ? 0 : 1;                            // zuziehen: normal oder ganz zu
+    epGo(k); }; });
 function edFitSel() { const L = mixLayout(curMix(), trk), x = L.X[ED.selT]; if (!x) return edFitAll(); const W = edW(), a = L.tOfB(x.bTs - 8), b = L.tOfB(x.bTe + 8); ED.pps = W / Math.max(1, b - a); ED.x0 = a; edDraw(); }
 function edFitAll() { const L = mixLayout(curMix(), trk), W = edW(); if (!L.ok) return; ED.pps = W / Math.max(10, L.total * 1.02); ED.x0 = 0; edDraw(); }
 function edSel(i) { const m = curMix(); ED.selT = clamp(i, 0, Math.max(0, m.trans.length - 1)); const L = mixLayout(m, trk), x = L.X[ED.selT], W = edW();
@@ -1701,7 +1719,7 @@ function secChips(t, mult, kind, cur, len) {
 function edClick(e) {
   const b = e.target.closest('button,summary'); if (!b || b.disabled) return; const d = b.dataset, i = ED.selT, m = curMix();
   if (d.e === 'back') { edLand(false); if (isLand()) go('order'); return; }
-  if (d.e === 'col') { if (b.dataset.dragged) return; return edPw(ED.pw ? 0 : 1); }
+  if (d.e === 'col') { if (b.dataset.dragged) return; return epGo(ED.pw ? 0 : 1); }
   if (d.e === 'render') return renderSheet();
   if (d.e === 'add') return pickTracks();
   if (d.e === 'undo') return undo(); if (d.e === 'redo') return redo(); if (d.e === 'fit') return edFitAll(); if (d.e === 'set') return edSettings();
