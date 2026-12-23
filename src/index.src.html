@@ -76,8 +76,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Sprachwahl beim ersten Start */
 .lgp { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(6,6,10,0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); transition: background .3s, backdrop-filter .3s, -webkit-backdrop-filter .3s }
 .lgp.in { background: rgba(6,6,10,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .lgb { width: min(340px, 88vw); background: var(--p1); border: 1px solid #6b4bb0; border-radius: 22px; padding: 22px 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 30px 80px -20px rgba(155,44,255,.55); opacity: 0; transform: translateY(14px) scale(.98); transition: opacity .3s, transform .35s cubic-bezier(.2,.8,.2,1) }
-.lgp.in .lgb { opacity: 1; transform: none } .lgb img { width: 56px; height: 56px } .lgw { font: 300 28px/1 P; letter-spacing: .01em; color: #fff } .lgw b { font-weight: 500; letter-spacing: 0; background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent } .lgb small { color: var(--mute); font-size: 13px; text-align: center } .lgb .lgn { font-size: 11.5px; margin-top: 4px }
+.lgp.in .lgb { opacity: 1; transform: none } .lgb img { width: 56px; height: 56px } .lgw { font: 300 28px/1 P; letter-spacing: .01em; color: #fff } .lgw b { font-weight: 500; letter-spacing: 0; background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent } .lgb small { color: var(--mute); font-size: 13px; text-align: center } .lgb .lgn { font-size: 11.5px; margin-top: 4px } .lgb .lgt, .lgb .lgn { display: flex; flex-direction: column; gap: 1px; align-items: center }
 .lgb button { width: 100%; height: 52px; border-radius: 14px; background: var(--p2); border: 1px solid var(--line); color: #fff; font: 600 16px P; display: flex; align-items: center; justify-content: center; gap: 10px } .lgb button:active { background: #3a2560 } .lgb button span { font-size: 20px }
+/* Saubere Zeilenumbrüche: keine einzelnen Wörter in der letzten Zeile, kurze Titel ausgewogen */
+.lbl, small, p, em, .hbub, .empty, .note, .tla { text-wrap: pretty } b, h1, h2, h3, h4, h5, h6, .tile b, button { text-wrap: balance }
+/* Schmale Bildschirme: Einstellungen BPM-Zeile, Reihenfolge-Knöpfe, Diagnose */
+.sg .er { flex-wrap: nowrap } .sg .er .es { gap: 3px } .sg .er .es .sb { min-width: 32px; width: 32px; height: 34px; font-size: 13px } .sg .er .es b { min-width: 34px; text-align: center; font-size: 14px } .sg .er > span { font-size: 12.5px }
+#v-order .chips { overflow: visible; margin: 0; padding: 0 } #v-order .chips .chip { flex: 1 1 0; min-width: 0; padding: 0 6px; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#dBox .dgr b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+@media (orientation: portrait) { #dBox .rhd { flex-wrap: wrap } #dBox .rhd .dsum { order: 3; flex-basis: 100%; white-space: normal } }
+#tBox .rch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } @media (orientation: portrait) { #tBox .rch { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+#med .chs.wr button { flex: 1 1 auto }
 /* Trackauswahl-Liste */
 .whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
 .whl.in { background: rgba(6, 6, 10, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .whl .whb { opacity: 0; transform: translateY(12px); transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1) } .whl.in .whb { opacity: 1; transform: none }
@@ -939,8 +948,8 @@ function diagSheet() {
 function langSet(l) { try { localStorage.setItem('lang7', l); } catch { } if (l !== UI_LANG) { document.documentElement.style.visibility = 'hidden'; location.replace((l === 'en' ? 'index.en.html' : 'index.html') + location.hash); return true; } return false; }
 function langAsk() {
   let l = null; try { l = localStorage.getItem('lang7'); } catch { } if (l) return;
-  const bg = document.createElement('div'); bg.className = 'lgp'; bg.innerHTML = `<div class="lgb"><img src="/*ICON*/" alt=""><div class="lgw"><b>7even</b>MIX</div><small>Sprache wählen · Choose language</small>
-    <button data-lg="de"><span>🇩🇪</span>Deutsch</button><button data-lg="en"><span>🇬🇧</span>English</button><small class="lgn">Später änderbar in den Einstellungen · You can change this later in Settings</small></div>`;
+  const bg = document.createElement('div'); bg.className = 'lgp'; bg.innerHTML = `<div class="lgb"><img src="/*ICON*/" alt=""><div class="lgw"><b>7even</b>MIX</div><small class="lgt"><span>Sprache wählen</span><span>Choose language</span></small>
+    <button data-lg="de"><span>🇩🇪</span>Deutsch</button><button data-lg="en"><span>🇬🇧</span>English</button><small class="lgn"><span>Später änderbar in den Einstellungen</span><span>You can change this later in Settings</span></small></div>`;
   document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add('in'));
   bg.onclick = e => { const b = e.target.closest('[data-lg]'); if (!b) return; if (!langSet(b.dataset.lg)) { bg.classList.remove('in'); setTimeout(() => bg.remove(), 300); } };
 }
@@ -1934,7 +1943,7 @@ function edPanel() {
   const S2 = `<div class="pc"><div class="lns">${LANES.map(l => { const q = tr.modes[l.k] || { m: 'none' }, Q = modeOf(q.m);
       return `<button class="ln${ED.lane === l.k ? ' on' : ''}${q.m === 'none' ? ' off' : ''}" data-lane="${l.k}"><b><i style="background:${l.c}"></i>${l.n}</b><small>${Q.n}${Q.v != null && q.m !== 'man' ? ' ' + Math.round((q.v ?? Q.v) * 100) + '%' : ''}</small>${spark(l)}</button>`; }).join('')}</div>
     <div class="cd"><div class="er"><b>${laneOf(ED.lane).n}</b><span>${md.m === 'man' ? 'Punkte auf der Welle ziehen' : 'auf der Wellenform'}</span></div>
-      ${chips('md', md.m, MODES.map(o => [o.m, o.n]), 'scr')}
+      ${chips('md', md.m, MODES.map(o => [o.m, o.n]), 'wr')}
       ${M.v != null && md.m !== 'man' ? `<div class="er"><span>${M.lbl}</span><input type="range" data-mv="1" min="${M.m.startsWith('swap') ? 1 : 5}" max="${M.m.startsWith('swap') ? 99 : 100}" value="${Math.round(mv * 100)}"><b class="v">${Math.round(mv * 100)} %</b></div>` : ''}</div></div>`;
   const S3 = `<div class="pc">${L.fixed ? '<div class="cd"><div class="er"><span>Das Tempo ist fest eingestellt.</span><button class="lnk" data-e="set">⚙ ändern</button></div></div>' : `
       <div class="cd"><div class="er"><b>Tempo-Wechsel</b><span>${x.tA ? x.tA.toFixed(1) + ' → ' + x.tB.toFixed(1) + ' BPM' : ''}</span></div>${chips('rpos', tr.ramp.pos, [['before', 'Vorher'], ['in', 'Im Übergang'], ['after', 'Danach'], ['custom', 'Eigener']], 'wr')}</div>
@@ -1944,7 +1953,7 @@ function edPanel() {
   const drops = (tr.drops || []).filter(q => !q.draft);
   const S4 = `<div class="pc">
       <div class="cd"><div class="er"><b>🎤 Vocal-Drops</b><button class="lnk" data-e="vdnew">＋ setzen</button></div>
-        ${drops.length ? `<div class="chs scr">${drops.map((q, j) => `<button data-vd="${j}">B ${vdRangeTxt(q.src || 0, q.len).replace('Takt ', 'T ')}</button>`).join('')}</div>` : ''}</div>
+        ${drops.length ? `<div class="chs wr">${drops.map((q, j) => `<button data-vd="${j}">B ${vdRangeTxt(q.src || 0, q.len).replace('Takt ', 'T ')}</button>`).join('')}</div>` : ''}</div>
       <div class="cd"><div class="er"><b>Echo-Out</b>${ec.on ? chips('elen', ec.len, [[.5, '½'], [.75, '¾'], [1, '1'], [2, '2']], 'in mini') : ''}<button class="tgl sm${ec.on ? ' on' : ''}" data-e="echo"><i></i></button></div>
         ${ec.on ? `<div class="er two"><span>Ab</span><input type="range" data-ec="at" min="0" max="100" value="${Math.round(ec.at * 100)}"><b class="v">${Math.round(ec.at * 100)}%</b><span>FB</span><input type="range" data-ec="fb" min="10" max="80" value="${Math.round(ec.fb * 100)}"><b class="v">${Math.round(ec.fb * 100)}%</b></div>` : ''}</div>
       <div class="cd"><div class="er"><b>Ende A</b>${chips('tail', tl.len, [[0, 'mit Übergang'], [16, '+4'], [32, '+8'], [64, '+16'], [-1, 'Ende']], 'in mini')}</div></div></div>`;
@@ -2059,7 +2068,7 @@ function edSettings() {
     <div class="scols">
       <div class="rc"><div class="ph2">Mix</div>
         <div class="cd2"><div class="rrow"><span>Name</span><input class="tin" id="msN" value="${esc(m.name)}"></div></div>
-        <div class="cd2"><div class="rrow"><span>Tempo</span><div class="rch"><button data-tm="track" class="${!fixed ? 'on' : ''}">folgt den Tracks</button><button data-tm="fixed" class="${fixed ? 'on' : ''}">fest</button></div></div>
+        <div class="cd2"><div class="rrow"><span>Tempo</span><div class="rch"><button data-tm="track" class="${!fixed ? 'on' : ''}">pro Track</button><button data-tm="fixed" class="${fixed ? 'on' : ''}">fest</button></div></div>
           ${fixed ? `<div class="rrow"><span>BPM</span><div class="rch"><button data-bpm="-1">−1</button><button data-bpm="-0.1">−0,1</button><b class="bv">${(m.tempo.bpm || L.Bm).toFixed(2)}</b><button data-bpm="0.1">+0,1</button><button data-bpm="1">+1</button></div></div>` : `<div class="rrow"><span></span><small class="mut">Tempo-Wechsel stellst du je Übergang ein</small></div>`}
           <div class="rrow"><span>Keylock</span><button class="tgl sm${m.keylock !== false ? ' on' : ''}" data-kl="${m.keylock !== false ? '0' : '1'}"><i></i></button><small class="mut">${m.keylock !== false ? 'Tonhöhe bleibt erhalten' : 'Tonhöhe folgt dem Tempo'}</small></div></div></div>
       <div class="rc"><div class="ph2">Automix</div>
@@ -2067,9 +2076,9 @@ function edSettings() {
           <div class="rrow"><span>Länge</span><div class="rch">${[4, 8, 16, 32, 64].map(b => `<button data-amb="${b}" class="${AM.bars === b ? 'on' : ''}">${b}</button>`).join('')}</div></div>
           <button class="btn pri" data-a="amgo">Auf alle ${L.X.length} anwenden</button></div></div>
       <div class="rc"><div class="ph2">Export &amp; Verwalten</div>
-        <button class="tile2" data-a="render"><i>⤓</i><span><b>Rendern &amp; Tracklist</b><small>MP3 oder WAV, Zeitmarken</small></span></button>
+        <button class="tile2" data-a="render"><i>⤓</i><span><b>Rendern &amp; Tracklist</b><small>MP3 oder WAV</small></span></button>
         <button class="tile2" data-a="new"><i>＋</i><span><b>Neuer Mix</b><small>aus einer neuen Playlist</small></span></button>
-        <button class="tile2 bad" data-a="reset"><i>↺</i><span><b>Mix zurücksetzen</b><small>Tracks neu anordnen, Übergänge neu</small></span></button></div>
+        <button class="tile2 bad" data-a="reset"><i>↺</i><span><b>Mix zurücksetzen</b><small>Alles neu anordnen</small></span></button></div>
     </div></div>`);
   bg.classList.add('full');
   const re = () => { bg.remove(); edSettings(); };
