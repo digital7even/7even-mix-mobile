@@ -47,6 +47,29 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tf { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .tf span { font-size: 11.5px; color: var(--mute); padding-left: 2px } .tf .tin { height: 36px; padding: 0 10px; font-size: 14px; min-width: 0; width: 100%; box-sizing: border-box }
 #tBox .tgl { flex: none; height: 36px } #tBox .tgl small { color: var(--mute); font-size: 12px; margin-left: 6px } #tBox .btn.pri { margin-top: auto }
 @media (orientation: portrait) { .sheet-bg.full #tBox { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto } .tg2 .tf:first-child, .tg2 .tf:nth-child(2) { grid-column: span 3 } }
+/* Playlist-Karten mit Fortschritt */
+.plc { display: flex; gap: 12px; align-items: stretch; padding: 10px; border-radius: 18px; background: var(--p1); border: 1px solid var(--line); text-align: left; width: 100% }
+.plc .pcv { width: 76px; height: 76px; border-radius: 14px; overflow: hidden; flex: none; background: linear-gradient(135deg, #3a1f5e, #1a2a4a); display: grid; place-items: center; box-shadow: 0 6px 18px -8px rgba(0,0,0,.8) } .plc .pcv img { width: 100%; height: 100%; object-fit: cover } .plc .pcv i { font-style: normal; color: #c9a6ff; font-size: 26px }
+.pci { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px } .pci b { font: 600 15.5px P; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .pci small { color: var(--mute); font-size: 12.5px }
+.pst { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 3px } .pst span { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: #6f6f7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pst i { height: 4px; border-radius: 2px; background: #2c2c34 } .pst .ok { color: #b9b9c4 } .pst .ok i { background: var(--grad) } .pst .cur { color: #e8d6ff; font-weight: 600 } .pst .cur i { background: linear-gradient(90deg, #8b5cff 40%, #2c2c34 40%) }
+.pci em { font-style: normal; font-size: 12.5px; color: #d9c2ff; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .pci em.done { color: var(--ok) }
+/* Einstellungen in Gruppen */
+.sheet-bg.setg .sheet { gap: 8px } .sgh { display: flex; align-items: baseline; gap: 8px; padding: 0 6px } .sgh b { font: 600 17px P } .sgh small { color: var(--mute); font-size: 12px }
+.sgw { display: flex; flex-direction: column; gap: 8px } .sg { background: var(--p1); border: 1px solid var(--line); border-radius: 16px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px }
+.sg h6 { margin: 0; font: 600 13.5px P; display: flex; align-items: center; gap: 6px; color: #fff } .sg h6 span { width: 24px; height: 24px; border-radius: 8px; background: rgba(155,44,255,.18); display: grid; place-items: center; font-size: 13px }
+.sg .lbl { padding: 0 2px; font-size: 12.5px } .sg .er { margin: 0 } .sg .seg.sm button { height: 32px }
+.sgr { display: flex; align-items: center; gap: 8px } .sgr > span { width: 58px; flex: none; font-size: 13px; color: var(--mute) } .sgr .seg { flex: 1 } .sgr .btn.sm { flex: 1; height: 34px; font-size: 13.5px; justify-content: space-between }
+.sg .tgl { flex: none; height: 36px; background: var(--p2); white-space: nowrap; overflow: hidden } .sg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .sg2 .btn { height: 38px; font-size: 13px; padding: 0 8px }
+.sgv { font-size: 11.5px; color: #6f6f7a; text-align: center; padding-top: 2px }
+.sg .er .es .sb { min-width: 38px; padding: 0 } .sg .er { gap: 6px } .sg h6 span { font: 700 12px P; color: #d9c2ff }
+@media (orientation: landscape) { .sheet-bg.setg:not(.side) .sheet { width: min(1000px, 98vw); padding: 8px 12px 10px; max-height: 100vh } .sheet-bg.setg:not(.side) .grab { display: none }
+  .sheet-bg.setg:not(.side) .sgw { display: grid; grid-template-columns: 1.1fr 1.15fr .75fr; grid-template-rows: auto 1fr; gap: 8px; align-items: stretch }
+  .sheet-bg.setg:not(.side) .sg-a { grid-row: 1 / 3 } .sheet-bg.setg:not(.side) .sg-m { grid-column: 2; grid-row: 1 } .sheet-bg.setg:not(.side) .sg-d { grid-column: 2; grid-row: 2 } .sheet-bg.setg:not(.side) .sg-h { grid-column: 3; grid-row: 1 / 3 }
+  .sheet-bg.setg:not(.side) .sg-h .sg2 { grid-template-columns: 1fr } .sheet-bg.setg:not(.side) .sg { padding: 7px 9px; gap: 5px } .sheet-bg.setg:not(.side) .sgr > span { width: 48px } }
+/* Kurze Hinweise mit ⓘ */
+.lbl.hnt { display: flex; align-items: center; gap: 6px } .ib { width: 18px; height: 18px; min-height: 0; border-radius: 50%; border: 1px solid #6b5a8a; background: rgba(155,44,255,.12); color: #d9c2ff; font: italic 700 11px Georgia, serif; display: inline-grid; place-items: center; padding: 0; flex: none }
+.hbub { position: fixed; z-index: 80; background: #231c30; border: 1px solid #6b4bb0; color: #eee; font-size: 13px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; box-shadow: 0 12px 40px -10px rgba(0,0,0,.8); opacity: 0; transform: translateY(4px); transition: opacity .18s, transform .18s; pointer-events: none } .hbub.in { opacity: 1; transform: none }
 /* Trackauswahl-Liste */
 .whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
 .whl.in { background: rgba(6, 6, 10, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .whl .whb { opacity: 0; transform: translateY(12px); transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1) } .whl.in .whb { opacity: 1; transform: none }
@@ -378,6 +401,7 @@ const VORD = ['start', 'tracks', 'grid', 'order', 'mix'];
 function go(v) {
   const from = S.view;
   if (v !== 'grid') gStop(); if (v !== 'mix') mStop(); if (v !== 'tracks') SEL.clear();
+  if (v === 'mix') { const m = S.mixes.find(x => x.pl === S.pl); if (m && !m.seen && m.items.length > 1) { m.seen = true; saveMixes(); } }
   S.view = v; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   const V = VIEWS.find(x => x.k === v);
@@ -408,16 +432,38 @@ function backKey() {
 function render() { if (S.view === 'start') renderStart(); else if (S.view === 'tracks') renderTracks(); else if (S.view === 'grid') renderGrid(); else if (S.view === 'order') renderOrder(); else if (S.view === 'mix') renderMix(); else renderSoon(); }
 // Begrüßung nach Tageszeit
 const greet = (h = new Date().getHours()) => h >= 5 && h < 11 ? 'Guten Morgen' : h >= 11 && h < 18 ? 'Guten Tag' : 'Guten Abend';
+// Kleines Playlist-Cover aus den Vorschaubildern (Stil „Verlauf“), zwischengespeichert
+const MINIC = new Map();
+function miniCover(tracks) {
+  const arts = tracks.filter(t => t.art).slice(0, 12), key = arts.map(t => t.id).join(','); if (!arts.length) return null;
+  if (MINIC.has(key)) return MINIC.get(key); MINIC.set(key, '');
+  Promise.all(arts.map(t => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = t.art; })))
+    .then(l => coverCanvas(l.filter(Boolean), 'band', 192)).then(c => { MINIC.set(key, c.toDataURL('image/jpeg', .85)); if (S.view === 'start') renderStart(); }).catch(() => { });
+  return '';
+}
+// Wie weit ist eine Playlist? Tracks → Grid → Reihenfolge → Mix
+function plStage(f) {
+  const tr = S.tracks.filter(t => inF(t, f.id)), m = S.mixes.find(x => x.pl === f.id), n = tr.length, ana = tr.filter(t => t.bpm).length, grid = tr.filter(t => t.bpm && t.gridOk).length;
+  const st = [n > 0 && ana === n, n > 0 && grid === ana && ana === n, !!(m && m.items.length > 1 && m.seen), !!(m && m.exportedAt)], next = st.indexOf(false);
+  const nx = next < 0 ? { v: 'mix', t: 'Fertig exportiert – erneut öffnen' } : [
+    { v: 'tracks', t: n ? `${n - ana} ${n - ana === 1 ? 'Track wird' : 'Tracks werden'} noch analysiert` : 'Tracks hinzufügen' },
+    { v: 'grid', t: `${ana - grid} ${ana - grid === 1 ? 'Beatgrid' : 'Beatgrids'} prüfen` },
+    { v: 'order', t: 'Reihenfolge festlegen' }, { v: 'mix', t: 'Mix fertigstellen und exportieren' }][next];
+  return { tr, m, n, st, next, nx, dur: m && m.items.length ? null : tr.reduce((a, t) => a + (t.dur || 0), 0) };
+}
 function renderStart() {
   const n = S.tracks.length, ok = S.tracks.filter(t => t.bpm).length, dur = S.tracks.reduce((a, t) => a + (t.dur || 0), 0);
   $('#v-start').innerHTML = `
-    <div class="card hint"><div class="h" style="color:#c9a6ff">${greet()}</div><div class="lbl">Füge Tracks hinzu – BPM, Beatgrid, Tonart und Lautheit werden automatisch erkannt.</div></div>
+    <div class="card hint"><div class="h" style="color:#c9a6ff">${greet()}</div>${hint('Tracks hinzufügen, prüfen, ordnen, mixen.', 'Füge Tracks hinzu – BPM, Beatgrid, Tonart und Lautheit werden automatisch erkannt. Danach prüfst du die Beatgrids, legst die Reihenfolge fest und formst die Übergänge.')}</div>
     <div class="tiles">
       <button class="tile" data-act="add"><span class="ic">♫</span><b>Tracks hinzufügen</b><span class="lbl">vom Handy</span></button>
       <button class="tile" data-act="mix"><span class="ic">＋</span><b>Neuer Mix</b><span class="lbl">aus deinen Tracks</span></button>
     </div>
-    ${plists().length ? `<div class="h">Playlists</div><div class="pls">${plists().map(f => { const n = S.tracks.filter(t => inF(t, f.id)).length, m = S.mixes.find(x => x.pl === f.id);
-      return `<button class="plsel" data-act="pl" data-id="${f.id}"><span class="ic">♫</span><div class="tt"><b>${esc(f.name)}</b><small>${n === 1 ? '1 Track' : n + ' Tracks'}${m && m.items.length ? ' · Mix mit ' + m.items.length + ' Tracks' : ''}</small></div><span class="ar">›</span></button>`; }).join('')}</div>` : ''}
+    ${plists().length ? `<div class="h">Playlists</div><div class="pls">${plists().map(f => { const P = plStage(f), cov = miniCover(P.tr), SN = ['Tracks', 'Grid', 'Ordnen', 'Mix'];
+      return `<button class="plc" data-act="plgo" data-id="${f.id}" data-v="${P.nx.v}"><span class="pcv">${cov ? `<img src="${cov}" alt="">` : '<i>♫</i>'}</span>
+        <div class="pci"><b>${esc(f.name)}</b><small>${P.n === 1 ? '1 Track' : P.n + ' Tracks'}${P.m && P.m.items.length ? ' · Mix mit ' + P.m.items.length + ' Tracks' : ''}</small>
+          <div class="pst">${P.st.map((d, i) => `<span class="${d ? 'ok' : i === P.next ? 'cur' : ''}"><i></i>${SN[i]}</span>`).join('')}</div>
+          <em class="${P.next < 0 ? 'done' : ''}">${P.next < 0 ? '✓ ' : 'Als Nächstes: '}${esc(P.nx.t)} ›</em></div></button>`; }).join('')}</div>` : ''}
     <button class="btn" data-act="set">⚙ Einstellungen</button>
     <div class="h">Bibliothek</div>
     <div class="stats"><div><b>${n}</b><span class="lbl">Tracks</span></div><div><b>${ok}</b><span class="lbl">analysiert</span></div><div><b>${fmtT(dur)}</b><span class="lbl">Musik</span></div></div>`;
@@ -959,25 +1005,44 @@ async function reportSheet() {
     if (b.dataset.a === 'clear') { LOG.length = 0; try { localStorage.removeItem('log7'); } catch { } bg.remove(); toast('Protokoll geleert'); } };
 }
 /* ---------- Einstellungen: Analyse und Lautheit ---------- */
+// Hinweistexte: kurz mit ⓘ (Standard) oder ausführlich
+const hint = (short, long, cls = '') => SET.longHints ? `<div class="lbl ${cls}">${long}</div>` : `<div class="lbl hnt ${cls}">${short}${long ? `<button class="ib" data-hint="${esc(long)}" aria-label="Mehr erfahren">i</button>` : ''}</div>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-hint]'); const old = $('.hbub'); if (old) old.remove(); if (!b) return; e.stopPropagation();
+  const r = b.getBoundingClientRect(), bu = document.createElement('div'); bu.className = 'hbub'; bu.textContent = b.dataset.hint; document.body.appendChild(bu);
+  const w = Math.min(300, innerWidth - 24); bu.style.width = w + 'px'; bu.style.left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12) + 'px';
+  const below = r.bottom + 8 + bu.offsetHeight < innerHeight; bu.style.top = (below ? r.bottom + 8 : r.top - 8 - bu.offsetHeight) + 'px'; requestAnimationFrame(() => bu.classList.add('in')); }, true);
+// Standards für neue Übergänge und Mixe
+const defPreset = () => allPresets().find(p => p.id === SET.defPre) || BUILTIN[0];
 function settingsSheet() {
-  const bg = sheet(`<b style="font:600 17px P;padding:0 6px 4px">Einstellungen</b>
-    <div class="lbl" style="padding:0 6px">BPM-Bereich der Analyse – halbe oder doppelte Tempi werden in diesen Bereich gelegt</div>
-    <div class="er"><span>von</span><div class="es"><button class="sb" data-s="lo:-5">−5</button><b>${SET.bpmLo}</b><button class="sb" data-s="lo:5">+5</button></div><span>bis</span><div class="es"><button class="sb" data-s="hi:-5">−5</button><b>${SET.bpmHi}</b><button class="sb" data-s="hi:5">+5</button></div></div>
-    <div class="seg sm wrap">${[[70, 140, 'House 70–140'], [100, 200, 'Allround 100–200'], [140, 220, 'Hardstyle 140–220']].map(([a, b, n]) => `<button data-s="set:${a}:${b}" class="${SET.bpmLo === a && SET.bpmHi === b ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="lbl" style="padding:6px 6px 0">Ziel-Lautheit – alle Tracks werden im Mix auf diese Lautheit gebracht</div>
-    <div class="seg sm wrap">${[-14, -12, -11, -10, -9, -8].map(v => `<button data-s="lufs:${v}" class="${SET.lufs === v ? 'on' : ''}">${v} LUFS</button>`).join('')}</div>
-    <div class="lbl" style="padding:6px 6px 0">Ein geänderter BPM-Bereich gilt für neu hinzugefügte Tracks. Vorhandene Tracks: Track gedrückt halten → ⋯ → Neu analysieren.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><button class="btn" data-s="diag">⚡ Diagnose</button><button class="btn" data-s="report">🩺 Fehlerbericht</button></div>
-    <div class="uprow"><span data-s="ver">Version ${APPV}${betaOn() ? ' · Beta-Kanal' : ''}</span><button class="btn" data-s="upd">Updates suchen</button><button class="btn" data-s="rel">Versionen</button></div>
-    ${betaOn() || S.betaVis ? `<button class="tgl uprow2${betaOn() ? ' on' : ''}" data-s="beta"><i></i><span>Beta-Versionen erhalten</span></button>` : ''}`);
-  if (ED.on) bg.classList.add('side');
-  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; if (b.dataset.s === 'report') { bg.remove(); return reportSheet(); }
-    if (b.dataset.s === 'upd') { bg.remove(); toast('Suche nach Updates …'); return checkUpd(true); } if (b.dataset.s === 'rel') { bg.remove(); return showReleases(); }
-    if (b.dataset.s === 'ver') { S.verTap = (S.verTap || 0) + 1; if (S.verTap >= 7 && !S.betaVis) { S.betaVis = true; bg.remove(); toast('Beta-Kanal sichtbar'); return settingsSheet(); } return; }
-    if (b.dataset.s === 'beta') { const on = !betaOn(); b.classList.toggle('on', on); try { localStorage.setItem('betaUpd', on ? '1' : '0'); } catch { } toast(on ? 'Beta-Versionen eingeschaltet' : 'Nur freigegebene Versionen'); updHidden = false; REL = null; checkUpd(false); return; } if (b.dataset.s === 'diag') { bg.remove(); return diagSheet(); } const [k, a, c] = b.dataset.s.split(':');
+  const P = defPreset(), sec = (ic, t, body) => `<section class="sg sg-${ic === '∿' ? 'a' : ic === '⇄' ? 'm' : ic === 'Aa' ? 'd' : 'h'}"><h6><span>${ic}</span>${t}</h6>${body}</section>`;
+  const bg = sheet(`<div class="sgh"><b>Einstellungen</b><small>Version ${APPV}${betaOn() ? ' · Beta' : ''}</small></div><div class="sgw">
+    ${sec('∿', 'Analyse', `${hint('Tempo-Bereich der Erkennung', 'Halbe oder doppelte Tempi werden in diesen Bereich gelegt. Ein geänderter Bereich gilt für neu hinzugefügte Tracks – vorhandene: Track gedrückt halten → ⋯ → Neu analysieren.')}
+      <div class="er"><span>von</span><div class="es"><button class="sb" data-s="lo:-5">−5</button><b>${SET.bpmLo}</b><button class="sb" data-s="lo:5">+5</button></div><span>bis</span><div class="es"><button class="sb" data-s="hi:-5">−5</button><b>${SET.bpmHi}</b><button class="sb" data-s="hi:5">+5</button></div></div>
+      <div class="seg sm wrap">${[[70, 140, 'House'], [100, 200, 'Allround'], [140, 220, 'Hardstyle']].map(([a, b, n]) => `<button data-s="set:${a}:${b}" class="${SET.bpmLo === a && SET.bpmHi === b ? 'on' : ''}">${n}</button>`).join('')}</div>
+      ${hint('Ziel-Lautheit', 'Alle Tracks werden im Mix auf diese Lautheit gebracht. −9 bis −11 LUFS passt für Club und Streaming.')}
+      <div class="seg sm wrap">${[-14, -12, -11, -10, -9, -8].map(v => `<button data-s="lufs:${v}" class="${SET.lufs === v ? 'on' : ''}">${v}</button>`).join('')}</div>`)}
+    ${sec('⇄', 'Mix-Standards', `${hint('Gilt für neue Übergänge und Mixe', 'Bestehende Übergänge bleiben, wie sie sind. Im Editor lässt sich jeder Übergang weiter einzeln anpassen.')}
+      <div class="sgr"><span>Takte</span><div class="seg sm">${[8, 16, 32].map(v => `<button data-s="bars:${v}" class="${(SET.defBars || 16) === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+      <div class="sgr"><span>Vorlage</span><button class="btn sm" data-s="pre">${esc(P.name)} ▾</button></div>
+      <button class="tgl ${SET.defKl !== false ? 'on' : ''}" data-s="kl"><i></i><span>Keylock in neuen Mixen</span></button>`)}
+    ${sec('Aa', 'Anzeige', `<button class="tgl ${!SET.longHints ? 'on' : ''}" data-s="hints"><i></i><span>Kurze Hinweise</span></button>${hint('Mehr Infos per Tipp auf i', 'Ausgeschaltet stehen überall die ausführlichen Erklärungen direkt unter den Einstellungen.')}`)}
+    ${sec('?', 'Hilfe & Updates', `<div class="sg2"><button class="btn" data-s="diag">⚡ Diagnose</button><button class="btn" data-s="report">🩺 Fehlerbericht</button><button class="btn" data-s="upd">⟳ Updates suchen</button><button class="btn" data-s="rel">Versionen</button></div>
+      <div class="sgv" data-s="ver">7evenMIX Mobile ${APPV}</div>${betaOn() || S.betaVis ? `<button class="tgl${betaOn() ? ' on' : ''}" data-s="beta"><i></i><span>Beta-Versionen erhalten</span></button>` : ''}`)}
+  </div>`);
+  bg.classList.add('setg'); if (ED.on) bg.classList.add('side');
+  const re = () => { saveUi(); bg.remove(); settingsSheet(); };
+  bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; const d = b.dataset.s;
+    if (d === 'report') { bg.remove(); return reportSheet(); } if (d === 'diag') { bg.remove(); return diagSheet(); }
+    if (d === 'upd') { bg.remove(); toast('Suche nach Updates …'); return checkUpd(true); } if (d === 'rel') { bg.remove(); return showReleases(); }
+    if (d === 'ver') { S.verTap = (S.verTap || 0) + 1; if (S.verTap >= 7 && !S.betaVis) { S.betaVis = true; toast('Beta-Kanal sichtbar'); return re(); } return; }
+    if (d === 'beta') { const on = !betaOn(); b.classList.toggle('on', on); try { localStorage.setItem('betaUpd', on ? '1' : '0'); } catch { } toast(on ? 'Beta-Versionen eingeschaltet' : 'Nur freigegebene Versionen'); updHidden = false; REL = null; checkUpd(false); return; }
+    if (d === 'kl') { SET.defKl = SET.defKl === false; return re(); } if (d === 'hints') { SET.longHints = !SET.longHints; re(); return render(); }
+    if (d === 'pre') { const l = allPresets(), ps = sheet(`<b style="font:600 17px P;padding:0 6px">Standard-Vorlage</b><div class="lbl" style="padding:0 6px">Für jeden neuen Übergang</div>${l.map(p => `<button class="it${p.id === P.id ? ' on' : ''}" data-p="${p.id}">${esc(p.name)}${p.id === P.id ? ' ✓' : ''}</button>`).join('')}`);
+      if (ED.on) ps.classList.add('side'); ps.onclick = ev => { if (ev.target === ps) return ps.remove(); const x = ev.target.closest('[data-p]'); if (!x) return; SET.defPre = x.dataset.p; ps.remove(); re(); }; return; }
+    const [k, a, c] = d.split(':');
     if (k === 'lo') SET.bpmLo = clamp(SET.bpmLo + +a, 50, SET.bpmHi - 40); if (k === 'hi') SET.bpmHi = clamp(SET.bpmHi + +a, SET.bpmLo + 40, 260);
-    if (k === 'set') { SET.bpmLo = +a; SET.bpmHi = +c; } if (k === 'lufs') SET.lufs = +a;
-    saveUi(); bg.remove(); settingsSheet(); edReplay(); };
+    if (k === 'set') { SET.bpmLo = +a; SET.bpmHi = +c; } if (k === 'lufs') SET.lufs = +a; if (k === 'bars') SET.defBars = +a;
+    re(); edReplay(); };
 }
 
 /* ---------- Schritt 3: Reihenfolge ---------- */
@@ -987,9 +1052,9 @@ const compatCol = c => ['#ff6b6b', 'var(--mid)', 'var(--ok)'][c] || '#555';
 const compatTxt = c => ['Tonart-Clash', 'mit Spannung', 'harmonisch'][c] || 'Key unbekannt';
 function curMix() { // ein Mix je Playlist; ohne Playlist ein freier Mix aus der ganzen Bibliothek
   const pl = S.pl || undefined; let m = S.mixes.find(x => (x.pl || undefined) === pl);
-  if (!m) { m = { id: uid(), name: pl ? fold(pl).name : 'Mein Mix', tempo: { mode: 'track', bpm: 155 }, keylock: true, items: [], trans: [] }; if (pl) m.pl = pl; S.mixes.push(m); }
+  if (!m) { m = { id: uid(), name: pl ? fold(pl).name : 'Mein Mix', tempo: { mode: 'track', bpm: 155 }, keylock: SET.defKl !== false, items: [], trans: [] }; if (pl) m.pl = pl; S.mixes.push(m); }
   return m; }
-function defTrans() { const t = { bars: 16, out: null, in: 0, nudge: 0, ramp: { pos: 'in', bars: 16 } }; applyPreset(t, BUILTIN[0]); return t; }
+function defTrans() { const t = { bars: SET.defBars || 16, out: null, in: 0, nudge: 0, ramp: { pos: 'in', bars: 16 } }; applyPreset(t, defPreset()); if (SET.defBars) t.bars = SET.defBars; return t; }
 function syncTrans(m) { // Übergänge an Paare binden; nicht mehr benachbarte Paare wandern ins Archiv (wie am Desktop)
   const arch = m.tarch || (m.tarch = {}), outOf = {};
   for (const t of m.trans) if (t.key) { arch[t.key] = t; outOf[t.key.split('>')[0]] = t; }
@@ -1406,7 +1471,7 @@ async function mExport(ui) {
     await pend; if (enc) { const f2 = await enc.flush(); if (f2.length) await sink.write(f2); }
     if (wavTag) { const hd = new DataView(new ArrayBuffer(8)); 'id3 '.split('').forEach((ch, i) => hd.setUint8(i, ch.charCodeAt(0))); hd.setUint32(4, wavTag.length, true); await sink.write(new Uint8Array(hd.buffer)); await sink.write(wavTag); if (wavTag.length & 1) await sink.write(new Uint8Array(1)); }
     done = total; stat = 'Speichere …'; show(); await sink.close(true);
-    stat = sink.where ? `Gespeichert in ${sink.where}: ${name}` : `Fertig: ${name}`; show(); const sec = (performance.now() - t0) / 1000; slog('Export', `Fertig in ${fmtT(sec)} (${(total / sec).toFixed(1)}× Echtzeit)${sink.where ? ' → ' + sink.where : ''}`); return true;
+    m0.exportedAt = Date.now(); saveMixes(); stat = sink.where ? `Gespeichert in ${sink.where}: ${name}` : `Fertig: ${name}`; show(); const sec = (performance.now() - t0) / 1000; slog('Export', `Fertig in ${fmtT(sec)} (${(total / sec).toFixed(1)}× Echtzeit)${sink.where ? ' → ' + sink.where : ''}`); return true;
   } catch (err) { stat = err === ABORT ? 'Abgebrochen' : 'Export fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error('Export:', err); else slog('Export', 'abgebrochen bei ' + fmtT(done)); show(); return false; }
   finally { clearInterval(tick); if (enc) enc.end(); exporting = false; keepAwake(false); }
 }
@@ -1442,8 +1507,10 @@ async function trackCover(t) {
   FULLCOV.set(t.id, bm); return bm;
 }
 async function mixCover(m, L, style, opt) {
-  if (style === 'none') return null; const S0 = 1400, c = document.createElement('canvas'); c.width = c.height = S0; const g = c.getContext('2d');
-  const list = (await Promise.all(L.T.map(e => trackCover(e.t)))).filter(Boolean);
+  if (style === 'none') return null; return coverCanvas((await Promise.all(L.T.map(e => trackCover(e.t)))).filter(Boolean), style, 1400, opt);
+}
+async function coverCanvas(list, style, S0, opt) {
+  const c = document.createElement('canvas'); c.width = c.height = S0; const g = c.getContext('2d');
   const fill = (x2, img, x, y, w, h) => { const iw0 = img.width || img.naturalWidth, ih0 = img.height || img.naturalHeight, k = Math.max(w / iw0, h / ih0), iw = iw0 * k, ih = ih0 * k; x2.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); };
   if (!list.length) { const gr = g.createLinearGradient(0, 0, S0, S0); gr.addColorStop(0, '#ff3d9a'); gr.addColorStop(.5, '#8b5cff'); gr.addColorStop(1, '#2ea8ff'); g.fillStyle = gr; g.fillRect(0, 0, S0, S0); }
   else if (style === 'mosaic') { const n = list.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), cw = S0 / cols, rh = S0 / rows; g.fillStyle = '#000'; g.fillRect(0, 0, S0, S0);
@@ -1457,7 +1524,7 @@ async function mixCover(m, L, style, opt) {
       fill(x2, list[i], x0 - fe, 0, bw + fe * 2, S0 * 2); x2.globalCompositeOperation = 'destination-in'; const mg = x2.createLinearGradient(x0 - fe, 0, x0 + bw + fe, 0), q = fe / (bw + fe * 2);
       mg.addColorStop(0, i ? 'rgba(0,0,0,0)' : '#000'); mg.addColorStop(q, '#000'); mg.addColorStop(1 - q, '#000'); mg.addColorStop(1, i < n - 1 ? 'rgba(0,0,0,0)' : '#000'); x2.fillStyle = mg; x2.fillRect(0, 0, S0 * 2, S0 * 2); g.drawImage(cv, -S0, -S0); }
     g.restore(); }
-  if (opt && opt.text && (opt.title || opt.artist)) { const sh = g.createLinearGradient(0, S0 * .58, 0, S0); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.78)'); g.fillStyle = sh; g.fillRect(0, S0 * .58, S0, S0 * .42);
+  if (opt && opt.text && (opt.title || opt.artist) && S0 >= 600) { const sh = g.createLinearGradient(0, S0 * .58, 0, S0); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.78)'); g.fillStyle = sh; g.fillRect(0, S0 * .58, S0, S0 * .42);
     try { await document.fonts.load('700 120px P'); } catch { } g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; let fs = 120; g.font = `700 ${fs}px P, sans-serif`; while (g.measureText(opt.title || '').width > S0 - 180 && fs > 56) { fs -= 6; g.font = `700 ${fs}px P, sans-serif`; }
     if (opt.title) g.fillText(opt.title, 90, S0 - (opt.artist ? 190 : 110)); g.shadowBlur = 0; if (opt.artist) { g.font = '600 64px P, sans-serif'; g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(opt.artist, 94, S0 - 95); } }
   return c;
@@ -2206,7 +2273,8 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-act]
   if (a.dataset.act === 'add') { go('tracks'); importSheet(); }
   if (a.dataset.act === 'set') return settingsSheet();
   if (a.dataset.act === 'mix') nameSheet('Neuer Mix', 'Jeder Mix entsteht aus einer Playlist. Wie soll sie heißen?', 'Anlegen und Tracks wählen', async n => { const f = await newPlaylist(n); setPl(f.id); go('tracks'); IMP.pl = f.id; $('#file').click(); });
-  const pl = a.dataset.act === 'pl' && a.dataset.id; if (pl) { setPl(pl); go('order'); } });
+  const pl = a.dataset.act === 'pl' && a.dataset.id; if (pl) { setPl(pl); go('order'); }
+  if (a.dataset.act === 'plgo') { setPl(a.dataset.id); go(a.dataset.v || 'order'); } });
 $('#file').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) await importFiles(fs); };
 async function artThumb(pic) {
   if (!pic || !pic.data || pic.data.length < 100) return null;
