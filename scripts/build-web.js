@@ -7,7 +7,7 @@ const R = path.join(__dirname, '..');
 const CORE = path.join(R, 'core');
 const DIST = path.join(R, 'dist');
 // Reihenfolge wie im Desktop-Projekt: spätere Dateien nutzen frühere
-const CORE_FILES = ['util.js', 'model.js', 'layout.js', 'order.js', 'podcast.js', 'tags.js', 'dsp.js', 'engine.js', 'store.js', 'library.js'];
+const CORE_FILES = ['util.js', 'model.js', 'layout.js', 'order.js', 'podcast.js', 'tags.js', 'dsp.js', 'engine.js', 'store.js', 'library.js', 'id3.js'];
 const read = f => { const t = fs.readFileSync(f, 'utf8'); if (t.includes('</script')) throw new Error(path.relative(R, f) + ' darf kein </script enthalten'); return t; };
 
 const core = CORE_FILES.map(f => '// ===== core/' + f + ' =====\n' + read(path.join(CORE, f))).join('\n');

@@ -1,10 +1,11 @@
 {
   "repo": "digital7even/7even-mix",
-  "commit": "4681705ce328100545c9ca01cda8162eb77d37fe",
+  "commit": "5d5e286c4f87996dae8142210ada028e6723a571",
   "files": [
     "analysis.js",
     "dsp.js",
     "engine.js",
+    "id3.js",
     "layout.js",
     "library.js",
     "model.js",
