@@ -1907,3 +1907,81 @@ You can change this later in Settings	You can change this later in Settings
 MP3 oder WAV	MP3 or WAV
 Alles neu anordnen	Re-arrange everything
 pro Track	per track
+Audio noch am PC	Audio still on the PC
+⇄ SmartSync	⇄ SmartSync
+SmartSync	SmartSync
+PC nicht bestätigt	PC could not be verified
+nicht gekoppelt	not paired
+SmartSync: erst nach der Wiedergabe oder dem Rendern	SmartSync: only after playback or rendering
+Verbinde …	Connecting …
+Der PC spielt gerade ab oder rendert	The PC is playing or rendering right now
+SmartSync: 	SmartSync: 
+Hole Stand vom PC …	Fetching from the PC …
+Rückfrage …	Waiting for your choice …
+Übernehme …	Applying …
+Sende an den PC …	Sending to the PC …
+SmartSync: {0} vom PC übernommen, {1} an den PC	SmartSync: {0} from the PC, {1} sent to the PC
+SmartSync: {0} Änderungen vom PC übernommen	SmartSync: {0} changes from the PC
+SmartSync: {0} Änderungen an den PC geschickt	SmartSync: {0} changes sent to the PC
+SmartSync: Alles ist auf dem gleichen Stand	SmartSync: Everything is up to date
+SmartSync: Der PC hat die Kopplung aufgehoben	SmartSync: The PC removed the pairing
+PC nicht erreichbar	PC not reachable
+„{0}“ wurde zweimal geändert	“{0}” was changed on both devices
+am Handy und am PC seit dem letzten Abgleich	on the phone and on the PC since the last sync
+📱 Handy-Fassung behalten	📱 Keep the phone version
+{0} Tracks	{0} tracks
+🖥 PC-Fassung übernehmen	🖥 Use the PC version
+Die andere Fassung wird überschrieben.	The other version will be replaced.
+Playlists und Mixe mit dem PC abgleichen	Sync playlists and mixes with your PC
+● Verbunden	● Connected
+abgeglichen {0}	synced {0}
+Nicht verbunden	Not connected
+zuletzt {0}	last {0}
+SmartSync mit {0}	SmartSync with {0}
+Abgleichen	Sync
+Auswählen	Choose
+Verbinde mit dem PC …	Connecting to the PC …
+● Im WLAN verbunden	● Connected via Wi-Fi
+Wähle die Playlists, die zwischen Handy und PC abgeglichen werden.	Choose the playlists to sync between phone and PC.
+Neue Tracks in diesen Playlists kommen automatisch mit. Podcasts bleiben am PC. Die Auswahl gilt auf beiden Geräten.	New tracks in these playlists come along automatically. Podcasts stay on the PC. The choice applies to both devices.
+Podcast · nur am PC	Podcast · PC only
+mit Mix	with mix
+ohne Mix	no mix
+ · nur am Handy	 · phone only
+{0} MB	{0} MB
+Noch keine Playlists – am PC oder hier anlegen.	No playlists yet – create one on the PC or here.
+1 Playlist	1 playlist
+{0} Playlists	{0} playlists
+ohne Audio	no audio
+ca. {0} MB Audio	approx. {0} MB audio
+Audio: Mix-Tracks	Audio: mix tracks
+Kein Audio	No audio
+Entkoppeln	Unpair
+Wirklich entkoppeln?	Really unpair?
+SmartSync: entkoppelt	SmartSync: unpaired
+Mit dem PC im selben WLAN koppeln	Pair with the PC on the same Wi-Fi
+Gefunden im WLAN	Found on Wi-Fi
+Suche nach dem PC …	Looking for the PC …
+Kein PC gefunden. Am PC: Einstellungen → SmartSync → Handy koppeln.	No PC found. On the PC: Settings → SmartSync → Pair phone.
+● bereit zum Koppeln	● ready to pair
+Am PC „Handy koppeln“ öffnen	Open “Pair phone” on the PC
+QR-Code scannen	Scan QR code
+oder Code vom PC eingeben	or enter the code from the PC
+Code vom PC eingeben	Enter the code from the PC
+Code vom PC	Code from the PC
+Abgeglichen werden nur Playlists, die du auswählst. Podcasts bleiben am PC.	Only playlists you choose are synced. Podcasts stay on the PC.
+Erneut suchen	Search again
+SmartSync: mit „{0}“ gekoppelt	SmartSync: paired with “{0}”
+Der Code stimmt nicht. Bitte noch einmal.	That code is wrong. Please try again.
+Am PC ist „Handy koppeln“ nicht geöffnet oder abgelaufen.	“Pair phone” is not open on the PC, or it has expired.
+Der PC ist nicht erreichbar. Sind beide im selben WLAN?	The PC can’t be reached. Are both on the same Wi-Fi?
+Kein PC gefunden – bitte erneut suchen.	No PC found – please search again.
+Das ist kein 7evenMIX-Code.	That’s not a 7evenMIX code.
+Wie soll abgeglichen werden?	How should syncing work?
+Später änderbar in SmartSync	You can change this later in SmartSync
+Sobald Handy und PC im selben WLAN sind und 7evenMIX offen ist – nie während der Wiedergabe oder beim Rendern	Whenever phone and PC are on the same Wi-Fi and 7evenMIX is open – never during playback or rendering
+Nur wenn ich es starte	Only when I start it
+Über „Abgleichen“ auf der Startseite oder am PC	With “Sync” on the start page or on the PC
+SmartSync:	SmartSync:
+· nur am Handy	· phone only
+{0} von {1}	{0} of {1}

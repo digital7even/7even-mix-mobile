@@ -69,6 +69,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SaveFolderPlugin.class);
+        registerPlugin(SmartSyncPlugin.class);
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -222,4 +223,148 @@ public class SaveFolderPlugin extends Plugin {
     }
 }
 `);
+
+// SmartSync: PC im WLAN finden, verschlüsselte Nachrichten an den PC schicken, Schlüssel im Android-Schlüsselspeicher, QR-Code scannen
+fs.writeFileSync(path.join(path.dirname(MA), 'SmartSyncPlugin.java'), `package de.digital7even.mix;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.InterfaceAddress;
+import java.net.NetworkInterface;
+import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+@CapacitorPlugin(name = "SmartSync")
+public class SmartSyncPlugin extends Plugin {
+    private static final String ALIAS = "7evenmix-smartsync";
+
+    // PC im WLAN suchen: Broadcast an Port 47861, die PCs antworten mit ihren Daten
+    @PluginMethod
+    public void discover(PluginCall call) {
+        final int ms = call.getInt("ms", 1500);
+        new Thread(() -> {
+            JSArray out = new JSArray(); HashSet<String> seen = new HashSet<>();
+            try (DatagramSocket s = new DatagramSocket()) {
+                s.setBroadcast(true); s.setSoTimeout(250);
+                byte[] q = "7evenMIX?".getBytes(StandardCharsets.UTF_8);
+                List<InetAddress> targets = new ArrayList<>(); targets.add(InetAddress.getByName("255.255.255.255"));
+                for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                    if (!ni.isUp() || ni.isLoopback()) continue;
+                    for (InterfaceAddress ia : ni.getInterfaceAddresses()) if (ia.getBroadcast() != null) targets.add(ia.getBroadcast());
+                }
+                long end = System.currentTimeMillis() + ms, next = 0; byte[] buf = new byte[2048];
+                while (System.currentTimeMillis() < end) {
+                    if (System.currentTimeMillis() >= next) { for (InetAddress a : targets) { try { s.send(new DatagramPacket(q, q.length, a, 47861)); } catch (Exception e) { } } next = System.currentTimeMillis() + 500; }
+                    try { DatagramPacket p = new DatagramPacket(buf, buf.length); s.receive(p);
+                        String host = p.getAddress().getHostAddress(), txt = new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8);
+                        if (seen.add(host)) { JSObject o = new JSObject(); o.put("host", host); o.put("info", txt); out.put(o); }
+                    } catch (SocketTimeoutException e) { }
+                }
+            } catch (Exception e) { }
+            JSObject r = new JSObject(); r.put("list", out); call.resolve(r);
+        }).start();
+    }
+
+    // Anfrage an den PC (POST mit JSON); der Inhalt ist bereits verschlüsselt
+    @PluginMethod
+    public void post(PluginCall call) {
+        final String url = call.getString("url"), body = call.getString("body", "{}"); final int to = call.getInt("timeout", 20000);
+        if (url == null || !url.startsWith("http://")) { call.reject("Ungültige Adresse"); return; }
+        new Thread(() -> {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL(url).openConnection(); c.setConnectTimeout(Math.min(to, 5000)); c.setReadTimeout(to);
+                c.setRequestMethod("POST"); c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
+                byte[] b = body.getBytes(StandardCharsets.UTF_8); c.setFixedLengthStreamingMode(b.length);
+                try (OutputStream os = c.getOutputStream()) { os.write(b); }
+                int code = c.getResponseCode(); InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                ByteArrayOutputStream bo = new ByteArrayOutputStream(); if (in != null) { byte[] buf = new byte[65536]; for (int n; (n = in.read(buf)) > 0; ) bo.write(buf, 0, n); in.close(); }
+                JSObject r = new JSObject(); r.put("status", code); r.put("body", new String(bo.toByteArray(), StandardCharsets.UTF_8)); call.resolve(r);
+            } catch (Exception e) { call.reject("offline"); }
+            finally { if (c != null) c.disconnect(); }
+        }).start();
+    }
+
+    private SecretKey key() throws Exception {
+        KeyStore ks = KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        if (ks.containsAlias(ALIAS)) return ((KeyStore.SecretKeyEntry) ks.getEntry(ALIAS, null)).getSecretKey();
+        KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        g.init(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build());
+        return g.generateKey();
+    }
+    private SharedPreferences prefs() { return getContext().getSharedPreferences("smartsync", Context.MODE_PRIVATE); }
+
+    // Geheimnis ablegen: mit einem Schlüssel aus dem Android-Schlüsselspeicher verschlüsselt (verlässt das Gerät nie)
+    @PluginMethod
+    public void secretPut(PluginCall call) {
+        try { Cipher c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, key());
+            byte[] ct = c.doFinal(call.getString("v", "").getBytes(StandardCharsets.UTF_8));
+            prefs().edit().putString("k_" + call.getString("k"), Base64.encodeToString(c.getIV(), Base64.NO_WRAP) + ":" + Base64.encodeToString(ct, Base64.NO_WRAP)).apply(); call.resolve();
+        } catch (Exception e) { call.reject("Schlüsselspeicher nicht verfügbar"); }
+    }
+    @PluginMethod
+    public void secretGet(PluginCall call) {
+        JSObject r = new JSObject();
+        try { String s = prefs().getString("k_" + call.getString("k"), null);
+            if (s != null) { String[] p = s.split(":"); Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+                c.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(p[0], Base64.NO_WRAP)));
+                r.put("v", new String(c.doFinal(Base64.decode(p[1], Base64.NO_WRAP)), StandardCharsets.UTF_8)); }
+        } catch (Exception e) { }
+        call.resolve(r);
+    }
+    @PluginMethod
+    public void secretDel(PluginCall call) { prefs().edit().remove("k_" + call.getString("k")).apply(); call.resolve(); }
+
+    // QR-Code vom PC scannen (Google-Scanner, braucht keine Kamera-Berechtigung der App)
+    @PluginMethod
+    public void scan(PluginCall call) {
+        try {
+            GmsBarcodeScannerOptions o = new GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build();
+            GmsBarcodeScanner sc = GmsBarcodeScanning.getClient(getActivity(), o);
+            sc.startScan()
+                .addOnSuccessListener(b -> { JSObject r = new JSObject(); r.put("text", b.getRawValue()); call.resolve(r); })
+                .addOnCanceledListener(() -> { JSObject r = new JSObject(); r.put("cancel", true); call.resolve(r); })
+                .addOnFailureListener(e -> call.reject("Scanner nicht verfügbar"));
+        } catch (Exception e) { call.reject("Scanner nicht verfügbar"); }
+    }
+}
+`);
+// Scanner (Google Play-Dienste) und unverschlüsseltes HTTP im WLAN (die Inhalte sind selbst verschlüsselt)
+{ let g2 = fs.readFileSync(gradle, 'utf8'); if (!g2.includes('play-services-code-scanner')) g2 = g2.replace(/dependencies\s*\{/, "dependencies {\n    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'"); fs.writeFileSync(gradle, g2);
+  const man = path.join(R, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'); let m = fs.readFileSync(man, 'utf8');
+  if (!m.includes('usesCleartextTraffic')) m = m.replace(/<application\b/, '<application android:usesCleartextTraffic="true"');
+  if (!m.includes('ACCESS_WIFI_STATE')) m = m.replace(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />');
+  if (!m.includes('android.permission.INTERNET')) m = m.replace(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.INTERNET" />');
+  fs.writeFileSync(man, m); }
 console.log(`Android angepasst: Vollbild, Icons, ${n} Startbilder, Version ${versionName || '-'} (${versionCode || '-'}), ${signed ? 'fester Schlüssel' : 'Test-Schlüssel'}`);

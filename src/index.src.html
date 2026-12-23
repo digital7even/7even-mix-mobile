@@ -58,6 +58,21 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .pst i { height: 4px; border-radius: 2px; background: #2c2c34 } .pst .ok { color: #b9b9c4 } .pst .ok i { background: var(--grad) } .pst .cur { color: #e8d6ff; font-weight: 600 } .pst .cur i { background: linear-gradient(90deg, #8b5cff 40%, #2c2c34 40%) }
 .pci em { font-style: normal; font-size: 12.5px; color: #d9c2ff; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .pci em.done { color: var(--ok) }
 /* Einstellungen in Gruppen */
+.sscard { display: flex; align-items: center; gap: 10px; background: var(--p1); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; cursor: pointer; min-height: 58px }
+.sscard > span:nth-child(2), .ssh > span:nth-child(2), .ssr .sst { flex: 1; min-width: 0 } .sscard b { display: block; font: 600 14.5px P; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ssh b { display: block; font: 600 15px P; text-wrap: balance }
+.sscard small, .ssh small { display: block; color: var(--mute); font-size: 12.5px; text-wrap: pretty } .sscard small.ok, .ssh small.ok, .ssr small.ok { color: #6ff0a6 } .sscard small.go { color: #c9a6ff } .sscard em { font-style: normal; color: var(--mute); font-size: 20px } .sscard .btn.sm { height: 34px; padding: 0 12px; font-size: 13px; flex: none }
+.ssi { width: 38px; height: 38px; border-radius: 12px; background: rgba(155,44,255,.22); display: grid; place-items: center; font-size: 17px; flex: none }
+.ssspin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(201,166,255,.3); border-top-color: #c9a6ff; animation: ssr .8s linear infinite; flex: none } @keyframes ssr { to { transform: rotate(360deg) } }
+.sheet-bg.ssw .sheet { gap: 8px } #ssBox { display: flex; flex-direction: column; gap: 8px } .ssh { display: flex; align-items: center; gap: 10px; padding: 0 4px }
+.ssl { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 46vh } .ssr { display: flex; align-items: center; gap: 10px; background: #1b1b20; border: 1px solid #26262c; border-radius: 14px; padding: 8px 10px; text-align: left; width: 100% }
+.ssr.on { border-color: rgba(179,92,255,.55); background: rgba(155,44,255,.10) } .ssr.dis { opacity: .5 } .ssr .ssc { width: 40px; height: 40px; border-radius: 10px; flex: none; display: grid; place-items: center; background: linear-gradient(135deg,#ff3d9a,#6b2cff); font-size: 17px }
+.ssr b { display: block; font: 600 14px P; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .ssr small { color: #a8a8b4; font-size: 12px; display: block }
+.sw2 { width: 44px; height: 26px; border-radius: 13px; background: #3a3a44; position: relative; flex: none } .sw2::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s } .ssr.on .sw2 { background: linear-gradient(90deg,#8b5cff,#b35cff) } .ssr.on .sw2::after { left: 21px }
+.ssum { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: #cfcfd8; padding: 2px 4px } .ssum b { font: 600 14px P; color: #fff; white-space: nowrap }
+.ssft { display: flex; align-items: center; justify-content: space-between; gap: 8px } .ssft .tgl { flex: none } .ssft .lnk { color: #ff8b8b; font-size: 13.5px; padding: 8px }
+.sscin { height: 54px; border-radius: 14px; background: #1b1b20; border: 1px solid #33333b; color: #fff; text-align: center; font: 700 26px ui-monospace, monospace; letter-spacing: 8px; width: 100% } .sserr { color: #ff8b8b; font-size: 13px; text-align: center }
+.ssv { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 12px 14px; border-radius: 14px; background: #1b1b20; border: 1px solid #26262c } .ssv b { font: 600 15px P } .ssv small { color: #a8a8b4; font-size: 12.5px; text-wrap: pretty } .ssv.on { border-color: rgba(179,92,255,.55) }
+.sscf { display: flex; flex-direction: column; gap: 6px } .sg2 .ss2 { grid-column: 1 / -1 }
 .sheet-bg.setg .sheet { gap: 8px } .sgh { display: flex; align-items: baseline; gap: 8px; padding: 0 6px } .sgh b { font: 600 17px P } .sgh small { color: var(--mute); font-size: 12px }
 .sgw { display: flex; flex-direction: column; gap: 8px } .sg { background: var(--p1); border: 1px solid var(--line); border-radius: 16px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px }
 .sg h6 { margin: 0; font: 600 13.5px P; display: flex; align-items: center; gap: 6px; color: #fff } .sg h6 span { width: 24px; height: 24px; border-radius: 8px; background: rgba(155,44,255,.18); display: grid; place-items: center; font-size: 13px }
@@ -382,11 +397,12 @@ addEventListener('error', e => slog('Fehler', `${e.message} (${(e.filename || ''
 addEventListener('unhandledrejection', e => slog('Fehler', 'Promise: ' + ((e.reason && (e.reason.message || e.reason)) || '?')));
 { const ce = console.error.bind(console), cw = console.warn.bind(console); console.error = (...a) => { slog('Fehler', a.map(x => x && x.message ? x.message : typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ')); ce(...a); };
   console.warn = (...a) => { slog('Hinweis', a.map(x => x && x.message ? x.message : String(x)).join(' ')); cw(...a); }; }
+const fmtS = (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]); // Satz mit Platzhaltern {0}, {1} …
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SET = { bpmLo: 140, bpmHi: 220, lufs: -11 }; // wie die Standardwerte am Desktop
 const S = { view: 'start', tracks: [], prog: {}, mixes: [], folders: [], pl: null, presets: [], vdPre: [], q: '', sort: 'added', mgain: 0 }; // pl: gewählte Playlist (null = alle Tracks)
 Object.defineProperty(S, 'dj', { get: () => SET.dj || '', set: v => { SET.dj = v; } }); Object.defineProperty(S, 'vdPre', { get: () => SET.vdPre || (SET.vdPre = []), set: v => { SET.vdPre = v; } });
-const DB = makeStore(() => { });
+const DB = makeStore(() => ssEdited()); // Änderungen lösen (falls eingeschaltet) einen SmartSync-Abgleich aus
 const trk = id => S.tracks.find(t => t.id === id);
 /* Playlists wie am Desktop: Ordner der Art 'dj', ein Track kann in mehreren liegen (t.folders), jeder Mix gehört zu einer Playlist (m.pl) */
 const inF = (t, fid) => !!(t && t.folders && t.folders.includes(fid));
@@ -483,9 +499,11 @@ function renderStart() {
         <div class="pci"><b>${esc(f.name)}</b><small>${P.n === 1 ? '1 Track' : P.n + ' Tracks'}${P.m && P.m.items.length ? ' · Mix mit ' + P.m.items.length + ' Tracks' : ''}</small>
           <div class="pst">${P.st.map((d, i) => `<span class="${d ? 'ok' : i === P.next ? 'cur' : ''}"><i></i>${SN[i]}</span>`).join('')}</div>
           <em class="${P.next < 0 ? 'done' : ''}">${P.next < 0 ? '✓ ' : 'Als Nächstes: '}${esc(P.nx.t)} ›</em></div></button>`; }).join('')}</div>` : ''}
+    <div class="sscard" id="ssCard" data-act="ss"></div>
     <button class="btn" data-act="set">⚙ Einstellungen</button>
     <div class="h">Bibliothek</div>
     <div class="stats"><div><b>${n}</b><span class="lbl">Tracks</span></div><div><b>${ok}</b><span class="lbl">analysiert</span></div><div><b>${fmtT(dur)}</b><span class="lbl">Musik</span></div></div>`;
+  ssCard();
 }
 function renderSoon() {
   const V = VIEWS.find(x => x.k === S.view);
@@ -495,6 +513,7 @@ function stTxt(t) {
   if (t.status === 'läuft') return `Analyse ${Math.round((S.prog[t.id] || 0) * 100)} %`;
   if (t.status === 'wartet') return 'wartet auf Analyse';
   if (t.status === 'Fehler') return 'Fehler: ' + (t.err || 'Analyse');
+  if (t.ssLocal && t.ssLocal.needAudio) return 'Audio noch am PC';
   return '';
 }
 function renderTracks() {
@@ -1061,7 +1080,7 @@ function settingsSheet() {
   bg.classList.add('setg'); if (ED.on) bg.classList.add('side');
   const re = () => { saveUi(); bg.remove(); settingsSheet(); };
   bg.onclick = e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('[data-s]'); if (!b) return; const d = b.dataset.s;
-    if (d === 'report') { bg.remove(); return reportSheet(); } if (d === 'diag') { bg.remove(); return diagSheet(); }
+    if (d === 'report') { bg.remove(); return reportSheet(); } if (d === 'ss') { bg.remove(); return ssSheet(); } if (d === 'diag') { bg.remove(); return diagSheet(); }
     if (d === 'upd') { bg.remove(); toast('Suche nach Updates …'); return checkUpd(true); } if (d === 'rel') { bg.remove(); return showReleases(); }
     if (d === 'ver') { S.verTap = (S.verTap || 0) + 1; if (S.verTap >= 7 && !S.betaVis) { S.betaVis = true; toast('Beta-Kanal sichtbar'); return re(); } return; }
     if (d === 'beta') { const on = !betaOn(); b.classList.toggle('on', on); try { localStorage.setItem('betaUpd', on ? '1' : '0'); } catch { } toast(on ? 'Beta-Versionen eingeschaltet' : 'Nur freigegebene Versionen'); updHidden = false; REL = null; checkUpd(false); return; }
@@ -1073,6 +1092,196 @@ function settingsSheet() {
     if (k === 'lo') SET.bpmLo = clamp(SET.bpmLo + +a, 50, SET.bpmHi - 40); if (k === 'hi') SET.bpmHi = clamp(SET.bpmHi + +a, SET.bpmLo + 40, 260);
     if (k === 'set') { SET.bpmLo = +a; SET.bpmHi = +c; } if (k === 'lufs') SET.lufs = +a; if (k === 'bars') SET.aBars = +a;
     re(); edReplay(); };
+}
+
+/* ---------- SmartSync: direkter Abgleich mit dem PC im selben WLAN ----------
+   Das Handy führt den Abgleich: Datensätze der ausgewählten Playlists vom PC holen, mit dem gemeinsamen Kern (smartsync.js) planen,
+   Übernommenes speichern, eigene Änderungen an den PC schicken. Jede Nachricht ist mit dem beim Koppeln vereinbarten Schlüssel verschlüsselt. */
+const SSP = () => { const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null; return (C.Plugins && C.Plugins.SmartSync) || (C.registerPlugin ? C.registerPlugin('SmartSync') : null); };
+const SSY = { cfg: { pc: null, dev: '', sel: [], selMt: 0, auto: null, audio: 'mix', base: null, last: 0 }, key: null, busy: false, on: false, info: null, err: '', poll: 0, editT: 0, fail: 0, step: '' };
+const u8b64 = u => { let s = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const b64u8 = s => Uint8Array.from(atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const ssSaveCfg = () => DB.put('kv', { id: 'smartsync', v: SSY.cfg });
+const ssView = () => ({ folders: S.folders, tracks: S.tracks, mixes: S.mixes, presets: S.presets, set: SET });
+const ssBusyHere = () => exporting || MP.on || (() => { const a = $('#aud'); return !!(a && !a.paused); })();
+// Schlüssel: auf dem Handy im Android-Schlüsselspeicher, im Browser (nur zum Testen) im lokalen Speicher
+async function ssKeyPut(b64) { const P = SSP(); if (P) await P.secretPut({ k: 'pc', v: b64 }); else try { localStorage.setItem('ssKey', b64); } catch { } }
+async function ssKeyGet() { const P = SSP(); if (P) { const r = await P.secretGet({ k: 'pc' }); return r && r.v || null; } try { return localStorage.getItem('ssKey'); } catch { return null; } }
+async function ssKeyDel() { const P = SSP(); if (P) await P.secretDel({ k: 'pc' }); else try { localStorage.removeItem('ssKey'); } catch { } }
+// POST an den PC; Fehler mit Statuscode
+async function ssPost(host, port, url, body, ms) {
+  const P = SSP(), u = `http://${host}:${port}${url}`;
+  if (P) { const r = await P.post({ url: u, body: JSON.stringify(body), timeout: ms || 20000 }); let j = {}; try { j = JSON.parse(r.body || '{}'); } catch { } if (r.status !== 200) throw Object.assign(new Error(j.error || 'HTTP ' + r.status), { code: r.status }); return j; }
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 20000);
+  try { const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'HTTP ' + r.status), { code: r.status }); return j; }
+  catch (e) { if (e.code) throw e; throw Object.assign(new Error('offline'), { code: 0 }); } finally { clearTimeout(t); }
+}
+// PCs im WLAN suchen (Broadcast); im Browser nur die Adresse aus ?pc=host:port (Testen)
+async function ssFind() {
+  const P = SSP(), out = [];
+  if (P) { try { const r = await P.discover({ ms: 1600 }); for (const x of r.list || []) { try { const i = JSON.parse(x.info); if (i.app === '7evenMIX') out.push(Object.assign(i, { host: x.host })); } catch { } } } catch { } }
+  else { const m = /[?&]pc=([^&]+)/.exec(location.search); if (m) { const [h, p] = decodeURIComponent(m[1]).split(':'); try { out.push(Object.assign(await ssPost(h, +p || 47860, '/ss/hello', {}, 2500), { host: h })); } catch { } } }
+  return out;
+}
+const sha = async b => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+// Koppeln: ECDH-Schlüsselpaar, gemeinsames Geheimnis + Code (QR: Zufallswert) → Schlüssel, gegenseitig per HMAC bestätigt
+async function ssPair(pc, secret, qr) {
+  const enc = new TextEncoder(), kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  if (!SSY.cfg.dev) { SSY.cfg.dev = 'h' + uid(); await ssSaveCfg(); }
+  let model = 'Handy'; try { const r = SF() && await SF().info(); if (r && r.model) model = r.model; } catch { }
+  const r1 = await ssPost(pc.host, pc.port, '/ss/pair1', { pub: u8b64(pub), dev: { id: SSY.cfg.dev, name: model }, qr: !!qr }, 8000);
+  const pcPub = b64u8(r1.pub), pk = await crypto.subtle.importKey('raw', pcPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: pk }, kp.privateKey, 256);
+  const salt = await sha(enc.encode('7evenMIX SmartSync ' + secret)), info = new Uint8Array([...enc.encode('7evenMIX SmartSync 1|'), ...pub, ...pcPub]);
+  const hk = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveBits']);
+  const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, hk, 256));
+  const hm = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), mac = async s => new Uint8Array(await crypto.subtle.sign('HMAC', hm, enc.encode(s)));
+  const r2 = await ssPost(pc.host, pc.port, '/ss/pair2', { sid: r1.sid, mac: u8b64(await mac('phone')) }, 8000);
+  if (u8b64(await mac('pc')) !== r2.mac) throw new Error('PC nicht bestätigt');
+  await ssKeyPut(u8b64(raw)); SSY.key = null;
+  Object.assign(SSY.cfg, { pc: { id: r2.id, name: r2.name || pc.name, host: pc.host, port: pc.port }, sel: [], selMt: 0, auto: null, base: null, last: 0 }); await ssSaveCfg();
+}
+async function ssKey() { if (SSY.key) return SSY.key; const b = await ssKeyGet(); if (!b) return null; SSY.key = await crypto.subtle.importKey('raw', b64u8(b), 'AES-GCM', false, ['encrypt', 'decrypt']); return SSY.key; }
+// Verschlüsselte Anfrage; findet den PC neu, wenn sich seine Adresse geändert hat
+async function ssCall(op, d, ms) {
+  const c = SSY.cfg, key = await ssKey(); if (!c.pc || !key) throw Object.assign(new Error('nicht gekoppelt'), { code: 410 });
+  const enc = new TextEncoder(), aad = enc.encode(c.dev), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, enc.encode(JSON.stringify({ op, d, ts: Date.now(), n: u8b64(crypto.getRandomValues(new Uint8Array(12))) })));
+  const body = { id: c.dev, iv: u8b64(iv), ct: u8b64(ct) };
+  let r; try { r = await ssPost(c.pc.host, c.pc.port, '/ss/x', body, ms); }
+  catch (e) { if (e.code) throw e; const l = await ssFind(), pc = l.find(x => x.id === c.pc.id); if (!pc) throw e;
+    if (pc.host !== c.pc.host || pc.port !== c.pc.port) { c.pc.host = pc.host; c.pc.port = pc.port; await ssSaveCfg(); } r = await ssPost(c.pc.host, c.pc.port, '/ss/x', body, ms); }
+  const out = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(r.iv), additionalData: aad }, key, b64u8(r.ct))));
+  if (out.d && out.d.error) throw new Error(out.d.error); return out.d;
+}
+async function ssUnpair(tellPc) { if (tellPc) { try { await ssCall('unpair', {}, 4000); } catch { } } await ssKeyDel(); SSY.key = null; Object.assign(SSY.cfg, { pc: null, base: null, last: 0, sel: [], selMt: 0, auto: null }); SSY.on = false; SSY.info = null; await ssSaveCfg(); ssCard(); }
+// Hat sich hier seit dem letzten Abgleich etwas geändert?
+function ssPendHere() { const c = SSY.cfg; if (!c.sel.length) return false; if (!c.base) return true; const b = ssBase(ssRecords(ssView(), c.sel)), k = Object.keys(b); return k.length !== Object.keys(c.base).length || k.some(x => b[x] !== c.base[x]); }
+// Abgleich. manual: vom Nutzer gestartet (meldet Fehler, auch ohne „Automatisch“)
+async function ssRun(manual) {
+  const c = SSY.cfg; if (!c.pc || SSY.busy) return;
+  if (ssBusyHere()) { if (manual) toast('SmartSync: erst nach der Wiedergabe oder dem Rendern'); return; }
+  SSY.busy = true; SSY.step = 'Verbinde …'; ssCard();
+  try {
+    const info = SSY.info = await ssCall('info', {}, 6000); SSY.on = true; SSY.fail = 0; SSY.err = '';
+    if ((info.selMt || 0) > (c.selMt || 0)) { c.sel = info.sel; c.selMt = info.selMt; if (info.auto != null) c.auto = info.auto; if (info.audio) c.audio = info.audio; await ssSaveCfg(); }
+    else if ((c.selMt || 0) > (info.selMt || 0)) await ssCall('sel', { sel: c.sel, selMt: c.selMt, auto: c.auto, audio: c.audio });
+    const go = manual || info.want || (c.auto !== false && (info.pend || ssPendHere()));
+    if (!go || !c.sel.length) return;
+    if (info.busy) { SSY.err = 'Der PC spielt gerade ab oder rendert'; if (manual) toast('SmartSync: ' + SSY.err); return; }
+    SSY.step = 'Hole Stand vom PC …'; ssCard();
+    const { list } = await ssCall('pull', { sel: c.sel }, 60000), V = ssView(), sel = c.sel;
+    const { L, R, plan, adopted } = ssPrepare(V, list, c.base, sel);
+    for (const [old, nw] of adopted) { const b = await DB.get('blobs', old); if (b) { await DB.put('blobs', { id: nw, data: b.data }); await DB.del('blobs', old); } await DB.del('tracks', old); const t = trk(nw); if (t) await DB.put('tracks', t, true); }
+    const put = plan.send.map(k => [k, L.get(k).rec]), del = plan.delRemote.slice(), took = plan.take.slice(), tdel = plan.delLocal.slice();
+    if (plan.conflicts.length) { SSY.step = 'Rückfrage …'; ssCard(); const pick = await ssConflicts(plan.conflicts, R); for (const k of plan.conflicts) { if (pick[k] === 'pc') took.push(k); else put.push([k, L.get(k).rec]); } }
+    SSY.step = 'Übernehme …'; ssCard();
+    const tr = new Set(); let mx = false, ns = 0, na = 0;
+    for (const k of took) { const r = ssApply(V, k, clone(R.get(k).rec), sel); if (!r) continue; if (r.kind === 't') { tr.add(r.id); if (r.needAudio) na++; } else if (r.kind === 'f') await DB.put('folders', fold(r.id), true); else if (r.kind === 'm') { mx = true; const m = S.mixes.find(x => x.id === r.id); if (m) fixMix(m); } else if (r.kind === 's') ns++; }
+    for (const k of tdel) { const r = ssRemove(V, k, sel); if (!r) continue; if (r.kind === 't') tr.add(r.id); else if (r.kind === 'f') { await DB.del('folders', r.id); S.tracks.forEach(t => tr.add(t.id)); if (S.pl === r.id) S.pl = null; } else mx = true; }
+    for (const id of tr) { const t = trk(id); if (t) await DB.put('tracks', t, true); }
+    if (mx || took.some(k => k[0] === 'm')) await DB.put('kv', { id: 'mixes', v: S.mixes });
+    if (took.some(k => k[0] === 'p')) await DB.put('kv', { id: 'presets', v: S.presets });
+    saveUi();
+    if (put.length || del.length) { SSY.step = 'Sende an den PC …'; ssCard(); const r = await ssCall('push', { sel, put, del }, 60000); if (r && r.error === 'busy') throw new Error('Der PC spielt gerade ab oder rendert'); }
+    const base = ssBase(ssRecords(V, sel)); await ssCall('done', { base, sel });
+    c.base = base; c.last = Date.now(); await ssSaveCfg();
+    const n = took.length + tdel.length, m = put.length + del.length;
+    if (n || m) { MINIC.clear(); render(); toast(n && m ? fmtS('SmartSync: {0} vom PC übernommen, {1} an den PC', n, m) : n ? fmtS('SmartSync: {0} Änderungen vom PC übernommen', n) : fmtS('SmartSync: {0} Änderungen an den PC geschickt', m)); }
+    else if (manual) toast('SmartSync: Alles ist auf dem gleichen Stand');
+  } catch (e) {
+    if (e.code === 410) { await ssUnpair(false); toast('SmartSync: Der PC hat die Kopplung aufgehoben'); }
+    else { SSY.on = false; SSY.fail++; SSY.err = e.code === 0 || e.message === 'offline' ? 'PC nicht erreichbar' : (e.message || String(e)); if (manual) toast('SmartSync: ' + SSY.err); }
+  } finally { SSY.busy = false; SSY.step = ''; ssCard(); }
+}
+// Beide Seiten haben denselben Mix geändert: nachfragen, welche Fassung gilt
+function ssConflicts(keys, R) {
+  return new Promise(done => { const pick = {}; let i = 0;
+    const next = () => { if (i >= keys.length) return done(pick); const k = keys[i], m = S.mixes.find(x => x.id === k.slice(2)), rm = R.get(k).rec, nm = (m || rm).name;
+      const bg = sheet(`<div class="ssh"><span class="ssi">⇄</span><span><b>${esc(fmtS('„{0}“ wurde zweimal geändert', nm))}</b><small>${keys.length > 1 ? fmtS('{0} von {1}', i + 1, keys.length) + ' · ' : ''}am Handy und am PC seit dem letzten Abgleich</small></span></div>
+        <div class="sscf"><button class="ssv" data-k="here"><b>📱 Handy-Fassung behalten</b><small>${m ? fmtS('{0} Tracks', m.items.length) : ''}</small></button><button class="ssv" data-k="pc"><b>🖥 PC-Fassung übernehmen</b><small>${fmtS('{0} Tracks', (rm.items || []).length)}</small></button></div>
+        <div class="lbl" style="padding:0 6px">Die andere Fassung wird überschrieben.</div>`);
+      bg.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; pick[k] = b.dataset.k; bg.remove(); i++; next(); }; };
+    next(); });
+}
+// Karte auf der Startseite
+function ssCard() {
+  const el = $('#ssCard'); if (!el) return; const c = SSY.cfg;
+  if (!c.pc) { el.innerHTML = `<span class="ssi">⇄</span><span><b>SmartSync</b><small>Playlists und Mixe mit dem PC abgleichen</small></span><em>›</em>`; return; }
+  const st = SSY.busy ? `<small class="go">${esc(SSY.step || 'Gleiche ab …')}</small>` : SSY.on ? `<small class="ok">● Verbunden${c.last ? ' · ' + fmtS('abgeglichen {0}', agoTxt(c.last)) : ''}</small>` : `<small>${esc(SSY.err || 'Nicht verbunden')}${c.last ? ' · ' + fmtS('zuletzt {0}', agoTxt(c.last)) : ''}</small>`;
+  el.innerHTML = `<span class="ssi">🖥</span><span><b>${esc(fmtS('SmartSync mit {0}', c.pc.name))}</b>${st}</span>${SSY.busy ? '<i class="ssspin"></i>' : `<button class="btn sm" data-ss="run">${c.sel.length ? 'Abgleichen' : 'Auswählen'}</button>`}`;
+}
+const agoTxt = t => { const d = (Date.now() - t) / 6e4; return d < 2 ? 'gerade eben' : d < 60 ? fmtS('vor {0} Min.', Math.round(d)) : d < 1440 ? fmtS('vor {0} Std.', Math.round(d / 60)) : d < 2880 ? 'gestern' : fmtS('vor {0} Tagen', Math.round(d / 1440)); };
+// Fenster „SmartSync“: koppeln oder Playlists auswählen
+async function ssSheet() {
+  if (!SSY.cfg.pc) return ssPairSheet();
+  const bg = sheet('<div id="ssBox"><div class="lbl" style="padding:20px;text-align:center">Verbinde mit dem PC …</div></div>'); bg.classList.add('ssw');
+  try { SSY.info = await ssCall('info', {}, 6000); SSY.on = true; SSY.err = ''; if ((SSY.info.selMt || 0) > (SSY.cfg.selMt || 0)) { Object.assign(SSY.cfg, { sel: SSY.info.sel, selMt: SSY.info.selMt, auto: SSY.info.auto != null ? SSY.info.auto : SSY.cfg.auto, audio: SSY.info.audio || SSY.cfg.audio }); await ssSaveCfg(); } }
+  catch (e) { SSY.on = false; if (e.code === 410) { bg.remove(); await ssUnpair(false); toast('SmartSync: Der PC hat die Kopplung aufgehoben'); return; } SSY.err = 'PC nicht erreichbar'; }
+  ssCard(); if (!bg.isConnected) return; const box = bg.querySelector('#ssBox'), c = SSY.cfg;
+  const draw = () => {
+    const pcl = (SSY.info && SSY.info.pls) || [], loc = plists().filter(f => !pcl.some(p => p.id === f.id)).map(f => { const tr = S.tracks.filter(t => inF(t, f.id)), m = S.mixes.find(x => x.pl === f.id); return { id: f.id, name: f.name, n: tr.length, mix: !!(m && m.items.length), items: m ? m.items.length : 0, mbMix: 0, mbAll: Math.round(tr.reduce((a, t) => a + (t.size || 0), 0) / 1048576), here: true }; });
+    const all = pcl.concat(loc), on = new Set(c.sel), sel = all.filter(p => on.has(p.id)), mbOf = p => c.audio === 'all' ? p.mbAll : c.audio === 'none' ? 0 : (p.mbMix || p.mbAll);
+    const mb = sel.reduce((a, p) => a + mbOf(p), 0), nt = sel.reduce((a, p) => a + (c.audio === 'mix' && p.mix ? p.items : p.n), 0);
+    box.innerHTML = `<div class="ssh"><span class="ssi">🖥</span><span><b>${esc(fmtS('SmartSync mit {0}', c.pc.name))}</b><small class="${SSY.on ? 'ok' : ''}">${SSY.on ? '● Im WLAN verbunden' : esc(SSY.err || 'Nicht verbunden')}</small></span></div>
+      ${hint('Wähle die Playlists, die zwischen Handy und PC abgeglichen werden.', 'Neue Tracks in diesen Playlists kommen automatisch mit. Podcasts bleiben am PC. Die Auswahl gilt auf beiden Geräten.')}
+      <div class="ssl">${all.length ? all.map(p => `<button class="ssr${on.has(p.id) ? ' on' : ''}${p.pod ? ' dis' : ''}" data-p="${p.id}" ${p.pod ? 'disabled' : ''}><span class="ssc">♫</span><span class="sst"><b>${esc(p.name)}</b><small>${p.pod ? 'Podcast · nur am PC' : `${p.n === 1 ? '1 Track' : fmtS('{0} Tracks', p.n)} · ${p.mix ? 'mit Mix' : 'ohne Mix'}${p.here ? ' · nur am Handy' : mbOf(p) ? ' · ' + fmtS('{0} MB', mbOf(p)) : ''}`}</small></span>${p.pod ? '<small>🔒</small>' : '<i class="sw2"></i>'}</button>`).join('') : '<div class="lbl" style="padding:10px">Noch keine Playlists – am PC oder hier anlegen.</div>'}</div>
+      <div class="ssum"><span>${sel.length === 1 ? '1 Playlist' : fmtS('{0} Playlists', sel.length)} · ${nt === 1 ? '1 Track' : fmtS('{0} Tracks', nt)}</span><b>${c.audio === 'none' ? 'ohne Audio' : fmtS('ca. {0} MB Audio', mb)}</b></div>
+      <div class="seg sm"><button data-a="mix" class="${c.audio === 'mix' ? 'on' : ''}">Audio: Mix-Tracks</button><button data-a="all" class="${c.audio === 'all' ? 'on' : ''}">Alle Tracks</button><button data-a="none" class="${c.audio === 'none' ? 'on' : ''}">Kein Audio</button></div>
+      <button class="btn pri" data-x="run" ${sel.length && SSY.on ? '' : 'disabled'}>Jetzt abgleichen</button>
+      <div class="ssft"><button class="tgl ${c.auto !== false ? 'on' : ''}" data-x="auto"><i></i><span>Automatisch</span></button><button class="lnk" data-x="unpair">Entkoppeln</button></div>`; };
+  draw();
+  const changed = async () => { c.selMt = Date.now(); await ssSaveCfg(); draw(); if (SSY.on) ssCall('sel', { sel: c.sel, selMt: c.selMt, auto: c.auto, audio: c.audio }).catch(() => { }); };
+  bg.onclick = async e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.p) { const s = new Set(c.sel); s.has(b.dataset.p) ? s.delete(b.dataset.p) : s.add(b.dataset.p); c.sel = [...s]; return changed(); }
+    if (b.dataset.a) { c.audio = b.dataset.a; return changed(); }
+    if (b.dataset.x === 'auto') { c.auto = c.auto === false; return changed(); }
+    if (b.dataset.x === 'unpair') { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Wirklich entkoppeln?'; return; } bg.remove(); await ssUnpair(true); toast('SmartSync: entkoppelt'); return; }
+    if (b.dataset.x === 'run') { bg.remove(); return ssRun(true); } };
+}
+// Koppeln: PC im WLAN suchen, QR-Code scannen oder Code eingeben
+function ssPairSheet() {
+  const bg = sheet('<div id="ssBox"></div>'), box = bg.querySelector('#ssBox'); bg.classList.add('ssw'); let found = null, list = [], busy = false, err = '';
+  const draw = () => { box.innerHTML = `<div class="ssh"><span class="ssi">⇄</span><span><b>SmartSync</b><small>Mit dem PC im selben WLAN koppeln</small></span></div>
+    <div class="lbl" style="padding:0 4px">${list.length ? 'Gefunden im WLAN' : found === null ? 'Suche nach dem PC …' : 'Kein PC gefunden. Am PC: Einstellungen → SmartSync → Handy koppeln.'}</div>
+    ${list.map(p => `<button class="ssr${found === p ? ' on' : ''}" data-h="${list.indexOf(p)}"><span class="ssc">🖥</span><span class="sst"><b>${esc(p.name)}</b><small class="${p.pairing ? 'ok' : ''}">${p.pairing ? '● bereit zum Koppeln' : 'Am PC „Handy koppeln“ öffnen'}</small></span></button>`).join('')}
+    ${SSP() ? '<button class="btn pri" data-x="scan">QR-Code scannen</button>' : ''}
+    <div class="lbl" style="text-align:center">${SSP() ? 'oder Code vom PC eingeben' : 'Code vom PC eingeben'}</div>
+    <input class="sscin" id="ssCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000" aria-label="Code vom PC">
+    ${err ? `<div class="sserr">${esc(err)}</div>` : ''}
+    <div class="lbl" style="padding:0 4px">Abgeglichen werden nur Playlists, die du auswählst. Podcasts bleiben am PC.</div>
+    <div class="row2b"><button class="btn" data-x="again">Erneut suchen</button><button class="btn" data-x="close">Abbrechen</button></div>`;
+    const inp = box.querySelector('#ssCode'); inp.oninput = () => { const v = inp.value.replace(/\D/g, '').slice(0, 6); inp.value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v; if (v.length === 6) tryCode(v); }; };
+  const search = async () => { found = null; list = []; draw(); list = await ssFind(); found = list.find(p => p.pairing) || list[0] || false; if (bg.isConnected) draw(); };
+  const finish = async () => { bg.remove(); ssLoop(); toast(fmtS('SmartSync: mit „{0}“ gekoppelt', SSY.cfg.pc.name)); SSY.on = true; ssCard(); await ssAutoAsk(); ssSheet(); };
+  const fail = e => { busy = false; err = e.code === 401 ? 'Der Code stimmt nicht. Bitte noch einmal.' : e.code === 403 ? 'Am PC ist „Handy koppeln“ nicht geöffnet oder abgelaufen.' : 'Der PC ist nicht erreichbar. Sind beide im selben WLAN?'; draw(); };
+  const tryCode = async code => { if (busy) return; if (!found) { err = 'Kein PC gefunden – bitte erneut suchen.'; return draw(); } busy = true; err = ''; box.querySelector('#ssCode').disabled = true;
+    try { await ssPair(found, code, false); await finish(); } catch (e) { fail(e); } };
+  bg.onclick = async e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.h) { found = list[+b.dataset.h]; err = ''; return draw(); }
+    if (b.dataset.x === 'close') return bg.remove(); if (b.dataset.x === 'again') return search();
+    if (b.dataset.x === 'scan') { try { const r = await SSP().scan(); if (!r || !r.text) return; const q = /^7evenmix:ss\?(.*)$/.exec(r.text); if (!q) { err = 'Das ist kein 7evenMIX-Code.'; return draw(); }
+      const P = new URLSearchParams(q[1]), hosts = (P.get('h') || '').split(',').filter(Boolean), port = +P.get('p') || 47860; let pc = null;
+      for (const h of hosts) { try { const i = await ssPost(h, port, '/ss/hello', {}, 2500); if (i.id === P.get('i')) { pc = Object.assign(i, { host: h }); break; } } catch { } }
+      if (!pc) pc = list.find(x => x.id === P.get('i')); if (!pc) { err = 'Der PC ist nicht erreichbar. Sind beide im selben WLAN?'; return draw(); }
+      busy = true; await ssPair(pc, P.get('t'), true); await finish(); } catch (e2) { fail(e2); } } };
+  draw(); search();
+}
+// Beim ersten Koppeln fragen, wie abgeglichen werden soll
+function ssAutoAsk() {
+  return new Promise(done => { const bg = sheet(`<div class="ssh"><span class="ssi">⇄</span><span><b>Wie soll abgeglichen werden?</b><small>Später änderbar in SmartSync</small></span></div>
+    <button class="ssv on" data-v="1"><b>Automatisch</b><small>Sobald Handy und PC im selben WLAN sind und 7evenMIX offen ist – nie während der Wiedergabe oder beim Rendern</small></button>
+    <button class="ssv" data-v="0"><b>Nur wenn ich es starte</b><small>Über „Abgleichen“ auf der Startseite oder am PC</small></button>`); bg.classList.add('ssw');
+    bg.onclick = async e => { const b = e.target.closest('[data-v]'); if (!b) return; SSY.cfg.auto = b.dataset.v === '1'; SSY.cfg.selMt = Date.now(); await ssSaveCfg(); bg.remove(); done(); }; });
+}
+// Automatisch: beim Öffnen, beim Zurückkehren in die App, nach Änderungen und regelmäßig, solange die App offen ist
+function ssEdited() { if (!SSY.cfg.pc || SSY.cfg.auto === false) return; clearTimeout(SSY.editT); SSY.editT = setTimeout(() => ssRun(false), 20000); }
+function ssLoop() { clearTimeout(SSY.poll); if (!SSY.cfg.pc) return; SSY.poll = setTimeout(async () => { if (!document.hidden) await ssRun(false); ssLoop(); }, SSY.fail ? Math.min(300000, 30000 * SSY.fail) : 30000); }
+async function ssStart() {
+  const r = await DB.get('kv', 'smartsync'); if (r && r.v) Object.assign(SSY.cfg, r.v);
+  const C = window.Capacitor, A = C && C.Plugins && C.Plugins.App; if (A && A.addListener) A.addListener('resume', () => { if (SSY.cfg.pc) { ssRun(false); ssLoop(); } });
+  ssCard(); if (!SSY.cfg.pc) return; setTimeout(() => ssRun(false), 1500); ssLoop();
 }
 
 /* ---------- Schritt 3: Reihenfolge ---------- */
@@ -2263,6 +2472,7 @@ $('#fab').onclick = () => S.view === 'order' ? pickTracks() : importSheet();
 document.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'add') { go('tracks'); importSheet(); }
   if (a.dataset.act === 'set') return settingsSheet();
+  if (a.dataset.act === 'ss') { if (e.target.closest('[data-ss="run"]') && SSY.cfg.sel.length) return ssRun(true); return ssSheet(); }
   if (a.dataset.act === 'mix') nameSheet('Neuer Mix', 'Jeder Mix entsteht aus einer Playlist. Wie soll sie heißen?', 'Anlegen und Tracks wählen', async n => { const f = await newPlaylist(n); setPl(f.id); go('tracks'); IMP.pl = f.id; $('#file').click(); });
   const pl = a.dataset.act === 'pl' && a.dataset.id; if (pl) { setPl(pl); go('order'); }
   if (a.dataset.act === 'plgo') { setPl(a.dataset.id); go(a.dataset.v || 'order'); } });
@@ -2331,9 +2541,9 @@ async function runQueue() {
     if (SET.defPre !== undefined) { SET.aPre = SET.defPre; delete SET.defPre; } if (SET.defBars !== undefined) { SET.aBars = SET.defBars; delete SET.defBars; } if (SET.defKl !== undefined) { SET.newKl = SET.defKl; delete SET.defKl; }
     if (S.djOld && !SET.dj) SET.dj = S.djOld; saveUi(); }
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
-  const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start'); langAsk();
+  const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start'); langAsk(); ssStart().catch(() => { });
   const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
-  window.__app = { S, queue, G, GD, OD, MP, ED, backKey, edHit: (x, y) => edHit(x, y), edrag: () => edrag, edPt: () => { const { L, G: g } = EG, x = L.X[ED.selT], pts = curMix().trans[ED.selT].lanes[ED.lane].A, X = t => (t - ED.x0) * ED.pps, d = ED.selT % 2, p = pts[1] || pts[0]; return { x: X(x.Ts) + p[0] * (X(x.Te) - X(x.Ts)), y: g.cy0[d] + (1 - p[1]) * (g.cy1[d] - g.cy0[d]) }; } }; // für Tests // für Tests
+  window.__app = { S, SET, queue, G, GD, OD, MP, ED, backKey, SSY, ssCall, ssRun, ssPendHere, ssRecords, DB, go, edHit: (x, y) => edHit(x, y), edrag: () => edrag, edPt: () => { const { L, G: g } = EG, x = L.X[ED.selT], pts = curMix().trans[ED.selT].lanes[ED.lane].A, X = t => (t - ED.x0) * ED.pps, d = ED.selT % 2, p = pts[1] || pts[0]; return { x: X(x.Ts) + p[0] * (X(x.Te) - X(x.Ts)), y: g.cy0[d] + (1 - p[1]) * (g.cy1[d] - g.cy0[d]) }; } }; // für Tests // für Tests
 })();
 }
 </script>

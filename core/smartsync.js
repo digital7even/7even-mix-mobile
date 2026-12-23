@@ -15,7 +15,7 @@ const SS_SHARED = ['lufs', 'bpmLo', 'bpmHi', 'aPre', 'aBars', 'newKl', 'dj', 'vd
 // Gerätebezogene Felder eines Tracks: Pfad, Cloud-Verweis, Wellenform (wird vor Ort berechnet), Analysezustand
 const SS_TRACK_LOCAL = ['path', 'opath', 'cloud', 'wave', 'status', 'err', 'folders', 'mt', 'ssLocal'];
 // Gerätebezogene oder ausgenommene Felder eines Mixes
-const SS_MIX_LOCAL = ['pod', 'seen', 'exportedAt', 'mt'];
+const SS_MIX_LOCAL = ['pod', 'seen', 'exportedAt', 'mt', 'tarch', 'rng']; // tarch: Ablage alter Übergänge, rng: Render-Bereich – je Gerät
 
 // Stabiler Text eines Objekts (Schlüssel sortiert), damit gleicher Inhalt auf beiden Geräten den gleichen Prüfwert ergibt
 function ssStable(v) {
@@ -32,8 +32,8 @@ const ssFp = t => t.ah ? 'a:' + t.ah : `f:${t.file || ''}|${t.size || 0}`;
 
 // Was gehört zur Auswahl? sel = Liste von Playlist-IDs
 function ssScope(st, sel) {
-  const pls = new Set((sel || []).filter(id => st.folders.some(f => f.id === id)));
-  const mixes = st.mixes.filter(m => m.pl && pls.has(m.pl));
+  const pls = new Set((sel || []).filter(id => st.folders.some(f => f.id === id && f.kind !== 'episode'))); // Podcasts bleiben am PC
+  const mixes = st.mixes.filter(m => m.pl && pls.has(m.pl) && !m.ep);
   const tids = new Set();
   for (const t of st.tracks) if ((t.folders || []).some(f => pls.has(f))) tids.add(t.id);
   for (const m of mixes) for (const it of m.items || []) if (it.tid) tids.add(it.tid);
@@ -76,20 +76,23 @@ function ssPlan(L, R, B) {
   return plan;
 }
 
-// Gleiche Dateien, die auf beiden Geräten getrennt importiert wurden, auf eine ID bringen: Gegenseite-ID → lokale ID
-function ssMatch(localTracks, remoteRecs) {
-  const byFp = new Map(localTracks.map(t => [ssFp(t), t.id])), ids = new Set(localTracks.map(t => t.id)), map = {};
-  for (const [k, r] of remoteRecs) if (k[0] === 't' && !ids.has(r.rec.id)) { const id = byFp.get(ssFp(r.rec)) || byFp.get(`f:${r.rec.file || ''}|${r.rec.size || 0}`); if (id) map[r.rec.id] = id; }
-  return map;
+// Datensätze der Gegenseite (Liste [k, rec, mt]) in die Form von ssRecords bringen
+const ssFromList = list => new Map((list || []).map(([k, rec, mt]) => [k, { k, rec, tok: ssTok(rec), mt: mt || 0 }]));
+// Gleiche Datei, auf beiden Geräten getrennt importiert: der lokale Track übernimmt die ID der Gegenseite (der PC bleibt maßgeblich).
+// Ändert st (Track-ID, Verweise in Mixen) und gibt die Paare [alt, neu] zurück, damit die App sie speichern kann.
+function ssAdopt(st, remote) {
+  const ids = new Set(st.tracks.map(t => t.id)), rids = new Set(), out = [];
+  for (const [k, r] of remote) if (k[0] === 't') rids.add(r.rec.id);
+  const byFp = new Map(); for (const t of st.tracks) if (!rids.has(t.id)) byFp.set(ssFp(t), t);
+  for (const [k, r] of remote) {
+    if (k[0] !== 't' || ids.has(r.rec.id)) continue;
+    const t = byFp.get(ssFp(r.rec)) || byFp.get(`f:${r.rec.file || ''}|${r.rec.size || 0}`); if (!t) continue;
+    const old = t.id; byFp.delete(ssFp(t)); t.id = r.rec.id; ids.delete(old); ids.add(t.id);
+    for (const m of st.mixes) for (const it of m.items || []) if (it.tid === old) it.tid = t.id;
+    out.push([old, t.id]);
+  }
+  return out;
 }
-// IDs in einem empfangenen Datensatz umschreiben (Tracks, Mix-Einträge)
-function ssRemap(k, rec, map) {
-  if (!map || !Object.keys(map).length) return rec;
-  if (k[0] === 't' && map[rec.id]) return Object.assign({}, rec, { id: map[rec.id] });
-  if (k[0] === 'm') return Object.assign({}, rec, { items: (rec.items || []).map(it => map[it.tid] ? Object.assign({}, it, { tid: map[it.tid] }) : it) });
-  return rec;
-}
-
 // Empfangenen Datensatz in den lokalen Stand übernehmen (ändert st). Gibt zurück, was sich geändert hat.
 function ssApply(st, k, rec, sel) {
   const kind = k[0], id = k.slice(2), pls = new Set(sel || []);
@@ -105,8 +108,19 @@ function ssApply(st, k, rec, sel) {
     if (m) { for (const f of SS_MIX_LOCAL) if (m[f] !== undefined) loc[f] = m[f]; for (const kk of Object.keys(m)) delete m[kk]; Object.assign(m, rec, loc); return { kind, id, upd: true }; }
     st.mixes.push(Object.assign({}, rec)); return { kind, id, add: true }; }
   if (kind === 'p') { const i = (st.presets || []).findIndex(x => x.id === id); if (i >= 0) st.presets[i] = rec; else (st.presets || (st.presets = [])).push(rec); return { kind, id, upd: i >= 0, add: i < 0 }; }
-  if (kind === 's') { for (const kk of SS_SHARED) if (rec[kk] !== undefined) st.set[kk] = rec[kk]; return { kind, id, upd: true }; }
+  if (kind === 's') { for (const kk of SS_SHARED) { if (rec[kk] !== undefined) st.set[kk] = rec[kk]; else delete st.set[kk]; } return { kind, id, upd: true }; }
   return null;
+}
+// Gemeinsame Ablaufplanung für das Gerät, das den Abgleich führt (Handy): eigener Stand st, Datensätze der Gegenseite (Liste), letzter Stand base.
+// Gibt den Plan und die aufbereiteten Datensätze beider Seiten zurück; Konflikte ohne gemeinsamen Stand (erster Abgleich) gehen an die Gegenseite, außer bei Mixen.
+function ssPrepare(st, list, base, sel) {
+  const R = ssFromList(list), adopted = ssAdopt(st, R), L = ssRecords(st, sel), plan = ssPlan(L, R, base);
+  if (!base) { const keep = []; for (const k of plan.conflicts) (k[0] === 'm' ? keep : plan.take).push(k); plan.conflicts = keep;
+    // Einstellungen beim ersten Abgleich zusammenführen: Werte des PCs gelten, was nur hier gesetzt ist (z. B. DJ-Name), bleibt und geht an den PC
+    const l = L.get('s:shared'), r = R.get('s:shared');
+    if (l && r && l.tok !== r.tok) { const rec = Object.assign({}, l.rec, r.rec), e = { k: 's:shared', rec, tok: ssTok(rec), mt: r.mt }; L.set('s:shared', e); R.set('s:shared', Object.assign({}, e));
+      if (!plan.take.includes('s:shared')) plan.take.push('s:shared'); plan.send = plan.send.filter(k => k !== 's:shared'); if (rec && ssTok(rec) !== r.tok) plan.send.push('s:shared'); } }
+  return { L, R, plan, adopted };
 }
 // Lokal entfernen, weil drüben gelöscht (Tracks nur aus den gesyncten Playlists nehmen, nie aus der Bibliothek löschen)
 function ssRemove(st, k, sel) {
