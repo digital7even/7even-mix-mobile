@@ -1,6 +1,6 @@
 {
   "repo": "digital7even/7even-mix",
-  "commit": "5d5e286c4f87996dae8142210ada028e6723a571",
+  "commit": "9922839e630d334be06bd4d34123b59e4e162578",
   "files": [
     "analysis.js",
     "dsp.js",
@@ -11,6 +11,7 @@
     "model.js",
     "order.js",
     "podcast.js",
+    "smartsync.js",
     "store.js",
     "tags.js",
     "util.js",
