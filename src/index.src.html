@@ -38,7 +38,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Abspielen: gespielter Teil hell, Rest gedimmt */
 #mDim { position: absolute; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(10,10,14,.15), rgba(10,10,14,.62) 18px, rgba(10,10,14,.62)); border-radius: 0 6px 6px 0; transition: left .12s linear, width .12s linear }
 #mOv.lit { filter: saturate(1.25) brightness(1.08) }
-#mHead.glow { width: 2px !important; box-shadow: 0 0 6px 1px #fff, 0 0 18px 4px rgba(179,92,255,.85), 0 0 36px 10px rgba(255,61,154,.35); transition: left .12s linear }
 /* Tags & Cover */
 .sheet-bg.full #tBox { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 16px; height: 100% } #tBox .rhd { grid-column: 1 / -1 }
 .tcol { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0 } .tcv { position: relative; flex: 1; min-height: 0 }
@@ -1289,7 +1288,7 @@ function mDrawPos() { const cv = $('#mOv'), L = MOV.L; if (!cv || !L) return; co
   // Gespielter Teil leuchtet, der Rest liegt gedimmt dahinter; der Marker glüht
   let dm = $('#mDim'); if (dm && dm.parentElement !== host) { dm.remove(); dm = null; }
   if (!dm) { dm = document.createElement('div'); dm.id = 'mDim'; host.appendChild(dm); }
-  const px = T / L.total * cv.offsetWidth, on = MP.on || T > 0.05; pl.classList.toggle('glow', on); dm.hidden = !on;
+  const px = T / L.total * cv.offsetWidth, on = MP.on || T > 0.05; dm.hidden = !on;
   dm.style.left = (cv.offsetLeft + px) + 'px'; dm.style.top = cv.offsetTop + 'px'; dm.style.height = cv.offsetHeight + 'px'; dm.style.width = Math.max(0, cv.offsetWidth - px) + 'px';
   cv.style.setProperty('--px', px + 'px'); cv.classList.toggle('lit', on);
   if (MP.on) { const k = MOV.L.X.findIndex(x => T >= x.Ts && T < x.Te); document.querySelectorAll('.xcard').forEach(c => c.classList.toggle('on', +c.dataset.x === k)); } }
