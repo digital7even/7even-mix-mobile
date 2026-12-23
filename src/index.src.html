@@ -76,7 +76,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Sprachwahl beim ersten Start */
 .lgp { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(6,6,10,0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); transition: background .3s, backdrop-filter .3s, -webkit-backdrop-filter .3s }
 .lgp.in { background: rgba(6,6,10,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .lgb { width: min(340px, 88vw); background: var(--p1); border: 1px solid #6b4bb0; border-radius: 22px; padding: 22px 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 30px 80px -20px rgba(155,44,255,.55); opacity: 0; transform: translateY(14px) scale(.98); transition: opacity .3s, transform .35s cubic-bezier(.2,.8,.2,1) }
-.lgp.in .lgb { opacity: 1; transform: none } .lgb img { width: 56px; height: 56px } .lgb b { font: 600 20px P } .lgb small { color: var(--mute); font-size: 13px; text-align: center } .lgb .lgn { font-size: 11.5px; margin-top: 4px }
+.lgp.in .lgb { opacity: 1; transform: none } .lgb img { width: 56px; height: 56px } .lgw { font: 300 28px/1 P; letter-spacing: .01em; color: #fff } .lgw b { font-weight: 500; letter-spacing: 0; background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent } .lgb small { color: var(--mute); font-size: 13px; text-align: center } .lgb .lgn { font-size: 11.5px; margin-top: 4px }
 .lgb button { width: 100%; height: 52px; border-radius: 14px; background: var(--p2); border: 1px solid var(--line); color: #fff; font: 600 16px P; display: flex; align-items: center; justify-content: center; gap: 10px } .lgb button:active { background: #3a2560 } .lgb button span { font-size: 20px }
 /* Trackauswahl-Liste */
 .whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
@@ -939,7 +939,7 @@ function diagSheet() {
 function langSet(l) { try { localStorage.setItem('lang7', l); } catch { } if (l !== UI_LANG) { document.documentElement.style.visibility = 'hidden'; location.replace((l === 'en' ? 'index.en.html' : 'index.html') + location.hash); return true; } return false; }
 function langAsk() {
   let l = null; try { l = localStorage.getItem('lang7'); } catch { } if (l) return;
-  const bg = document.createElement('div'); bg.className = 'lgp'; bg.innerHTML = `<div class="lgb"><img src="/*ICON*/" alt=""><b>7evenMIX</b><small>Sprache wählen · Choose language</small>
+  const bg = document.createElement('div'); bg.className = 'lgp'; bg.innerHTML = `<div class="lgb"><img src="/*ICON*/" alt=""><div class="lgw"><b>7even</b>MIX</div><small>Sprache wählen · Choose language</small>
     <button data-lg="de"><span>🇩🇪</span>Deutsch</button><button data-lg="en"><span>🇬🇧</span>English</button><small class="lgn">Später änderbar in den Einstellungen · You can change this later in Settings</small></div>`;
   document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add('in'));
   bg.onclick = e => { const b = e.target.closest('[data-lg]'); if (!b) return; if (!langSet(b.dataset.lg)) { bg.classList.remove('in'); setTimeout(() => bg.remove(), 300); } };
