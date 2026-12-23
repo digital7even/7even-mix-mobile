@@ -16,7 +16,7 @@ For Android · runs entirely on your phone · no account, no subscription</p>
 
 <p align="center"><a href="../../releases/latest"><b>Download the latest version</b></a> · <a href="https://github.com/digital7even/7even-mix"><b>7evenMIX for Windows and Linux</b></a> · <a href="README.md">🇩🇪 Deutsche Version</a> · <b>English</b></p>
 
-![7evenMIX Mobile: tracks, beatgrid, order and mix](docs/screens/hero.png)
+![7evenMIX Mobile: tracks, beatgrid, order and mix](docs/screens/en/hero.png)
 
 ---
 
@@ -39,7 +39,7 @@ It uses the same audio core as the desktop version, so a mix sounds exactly the 
 - In-app update notice, diagnostics and error report
 - Built for touch, full screen, in portrait and landscape
 
-> The app is currently in German. An English interface will follow.
+> The app is available in English and German. You pick the language on first start, and can change it later under **Settings → Display**.
 
 ---
 
@@ -53,9 +53,9 @@ Requires Android 6 or newer.
 
 ### Updates
 
-7evenMIX checks for new versions by itself. When one is available, a notice with the release notes appears at the bottom. **Jetzt Update laden** (download update) fetches it and opens the Android installer. On the first update, Android asks once whether 7evenMIX may install apps. Your library, mixes and presets are kept with every update.
+7evenMIX checks for new versions by itself. When one is available, a notice with the release notes appears at the bottom. **Download update now** fetches it and opens the Android installer. On the first update, Android asks once whether 7evenMIX may install apps. Your library, mixes and presets are kept with every update.
 
-You can also check yourself: **Start → Einstellungen → Updates suchen**.
+You can also check yourself: **Start → Settings → Check for updates**.
 
 ---
 
@@ -63,53 +63,53 @@ You can also check yourself: **Start → Einstellungen → Updates suchen**.
 
 ### 1. Tracks
 
-<img src="docs/screens/tracks.png" alt="Tracks" width="260" align="right">
+<img src="docs/screens/en/tracks.png" alt="Tracks" width="260" align="right">
 
 Tap **+ Tracks** and pick music from your phone. While adding, choose a playlist or create a new one. Each track is analysed in the background: tempo, beatgrid, key and loudness.
 
 - Switch between playlists at the top, or show all tracks.
 - Search by title, artist, key or BPM, and sort the list.
 - Long-press a track to select several and copy them into another playlist.
-- Under **Track-Infos** you can rate a track, add a comment or adjust its gain.
+- Under **Track info** you can rate a track, add a comment or adjust its gain.
 
 <br clear="right">
 
 ### 2. Beatgrid
 
-<img src="docs/screens/grid.png" alt="Beatgrid" width="260" align="right">
+<img src="docs/screens/en/grid.png" alt="Beatgrid" width="260" align="right">
 
 Check that the grid sits on the beat. The red lines mark the bars.
 
 - **Swipe** to move the view, **two fingers** to zoom.
 - **Hold a line for 1.5 seconds** and drag to shift the grid.
 - Fine-tune the tempo, halve or double it.
-- **Optionen** offers the flex grid for tracks with a drifting tempo, with flex in, flex out and single markers.
+- **Options** offers the flex grid for tracks with a drifting tempo, with flex in, flex out and single markers.
 - Tap the title or cover for the track list; swipe across the title to jump to the next track.
-- When it fits, tap **Grid stimmt** (grid is correct).
+- When it fits, tap **Grid is correct**.
 
 <br clear="right">
 
 ### 3. Order
 
-<img src="docs/screens/order.png" alt="Order" width="260" align="right">
+<img src="docs/screens/en/order.png" alt="Order" width="260" align="right">
 
 All tracks of the playlist go into the mix automatically. The overview shows the tempo curve, key clashes and tracks whose beatgrid hasn't been checked yet.
 
-- **Automatisch** orders by tempo, key and energy.
-- **Nach Tempo** or **Nach Tonart** sorts by tempo or key.
+- **Automatic** orders by tempo, key and energy.
+- **By tempo** or **By key** sorts the list.
 - Drag the handle on the left to move a track.
 
 <br clear="right">
 
 ### 4. Mix
 
-<img src="docs/screens/mix.png" alt="Mix" width="260" align="right">
+<img src="docs/screens/en/mix.png" alt="Mix" width="260" align="right">
 
 Listen to the mix and to each transition on its own. For detailed work, turn your phone to landscape and the mix editor opens.
 
-- Swipe between **Übergänge** (transitions) and **Tracks im Mix** (tracks in the mix).
+- Swipe between **Transitions** and **Tracks in the mix**.
 - **＋** adds tracks or removes them from the mix.
-- **Anhören** plays the transition, **Bearbeiten** opens it in the editor.
+- **Listen** plays the transition, **Edit** opens it in the editor.
 
 <br clear="right">
 
@@ -117,7 +117,7 @@ Listen to the mix and to each transition on its own. For detailed work, turn you
 
 ## Mix editor
 
-![Landscape mix editor](docs/screens/editor.png)
+![Landscape mix editor](docs/screens/en/editor.png)
 
 In landscape, both decks sit on top of each other. Each deck has its own curves for volume, bass, lows, mids, highs and filter.
 
@@ -130,15 +130,15 @@ In landscape, both decks sit on top of each other. Each deck has its own curves 
 
 ### Vocal drops
 
-![Vocal drop](docs/screens/vocal.png)
+![Vocal drop](docs/screens/en/vocal.png)
 
 A vocal drop lays a short snippet from another track over the running mix, such as a vocal line over a break. Pick the snippet on the waveform on the left; set vocal filter, volume, ducking of track A, bass cut and echo on the right. Drops can be copied and saved as presets.
 
 ### Rendering and tracklist
 
-![Rendering and tracklist](docs/screens/render.png)
+![Rendering and tracklist](docs/screens/en/render.png)
 
-Tap **Exportieren** at the top. On the left you choose format, master level and range; on the right is the finished tracklist with timestamps for YouTube, SoundCloud, Mixcloud, cue sheets or plain text. The first time you render, you pick a folder; every export after that goes straight there. The screen stays on while rendering, and a progress bar shows the time remaining.
+Tap **Export** at the top. On the left you choose format, master level and range; on the right is the finished tracklist with timestamps for YouTube, SoundCloud, Mixcloud, cue sheets or plain text. The first time you render, you pick a folder; every export after that goes straight there. The screen stays on while rendering, and a progress bar shows the time remaining.
 
 ---
 
@@ -148,10 +148,10 @@ Tap **Exportieren** at the top. On the left you choose format, master level and 
 
 ## Problems?
 
-**Start → Einstellungen** has two tools:
+**Start → Settings** has two tools:
 
-- **Diagnose** tests memory, CPU, audio, rendering and export in about a minute and shows where things get stuck.
-- **Fehlerbericht** collects device info and a log of recent events, without any audio files. You can copy or share it.
+- **Diagnostics** tests memory, CPU, audio, rendering and export in about a minute and shows where things get stuck.
+- **Error report** collects device info and a log of recent events, without any audio files. You can copy or share it.
 
 Please report bugs and ideas as an [issue](../../issues).
 

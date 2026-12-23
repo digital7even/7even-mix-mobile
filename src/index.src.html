@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <title>7evenMIX</title>
+<script>const UI_LANG = 'de';
+// Gespeicherte Sprache: die passende Fassung laden (index.html deutsch, index.en.html englisch)
+(() => { let l = null; try { l = localStorage.getItem('lang7'); } catch { } if (l && l !== UI_LANG) { window.__langGo = 1; document.documentElement.style.visibility = 'hidden'; location.replace((l === 'en' ? 'index.en.html' : 'index.html') + location.hash); } })();</script>
 <style>
 @font-face { font-family: P; src: url(fonts/Poppins-Light.ttf); font-weight: 300 }
 @font-face { font-family: P; src: url(fonts/Poppins-Regular.ttf); font-weight: 400 }
@@ -70,6 +73,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* Kurze Hinweise mit ⓘ */
 .lbl.hnt { display: flex; align-items: center; gap: 6px } .ib { width: 18px; height: 18px; min-height: 0; border-radius: 50%; border: 1px solid #6b5a8a; background: rgba(155,44,255,.12); color: #d9c2ff; font: italic 700 11px Georgia, serif; display: inline-grid; place-items: center; padding: 0; flex: none }
 .hbub { position: fixed; z-index: 80; background: #231c30; border: 1px solid #6b4bb0; color: #eee; font-size: 13px; line-height: 1.45; padding: 10px 12px; border-radius: 12px; box-shadow: 0 12px 40px -10px rgba(0,0,0,.8); opacity: 0; transform: translateY(4px); transition: opacity .18s, transform .18s; pointer-events: none } .hbub.in { opacity: 1; transform: none }
+/* Sprachwahl beim ersten Start */
+.lgp { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(6,6,10,0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); transition: background .3s, backdrop-filter .3s, -webkit-backdrop-filter .3s }
+.lgp.in { background: rgba(6,6,10,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .lgb { width: min(340px, 88vw); background: var(--p1); border: 1px solid #6b4bb0; border-radius: 22px; padding: 22px 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 30px 80px -20px rgba(155,44,255,.55); opacity: 0; transform: translateY(14px) scale(.98); transition: opacity .3s, transform .35s cubic-bezier(.2,.8,.2,1) }
+.lgp.in .lgb { opacity: 1; transform: none } .lgb img { width: 56px; height: 56px } .lgb b { font: 600 20px P } .lgb small { color: var(--mute); font-size: 13px; text-align: center } .lgb .lgn { font-size: 11.5px; margin-top: 4px }
+.lgb button { width: 100%; height: 52px; border-radius: 14px; background: var(--p2); border: 1px solid var(--line); color: #fff; font: 600 16px P; display: flex; align-items: center; justify-content: center; gap: 10px } .lgb button:active { background: #3a2560 } .lgb button span { font-size: 20px }
 /* Trackauswahl-Liste */
 .whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
 .whl.in { background: rgba(6, 6, 10, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .whl .whb { opacity: 0; transform: translateY(12px); transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1) } .whl.in .whb { opacity: 1; transform: none }
@@ -350,6 +358,7 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 <script type="text/plain" id="wk">/*WORKER*/</script>
 <script type="text/plain" id="wl">/*WORKLET*/</script>
 <script>
+if (window.__langGo) throw new Error('Sprachwechsel');
 'use strict';
 {
 /*CORE*/
@@ -909,7 +918,7 @@ async function dgRun(draw) {
     r.ms = performance.now() - t0; slog('Diagnose', `${r.n}: ${{ ok: 'OK', warn: 'Achtung', bad: 'Problem', skip: 'übersprungen' }[r.s]} · ${r.v || ''}${r.h ? ' · ' + r.h : ''}`); draw(); }
   DG.run = false; DG.at = new Date(); draw();
 }
-const dgText = () => [`7evenMIX Mobile /*VERSION*/ · Diagnose ${DG.at ? DG.at.toLocaleString('de-DE') : ''}`, ...DG.res.map(r => `${{ ok: '✓', warn: '!', bad: '✗', skip: '–' }[r.s] || '?'} ${r.n}: ${r.v || ''}${r.h ? ' → ' + r.h : ''}`)].join('\n');
+const dgText = () => [`7evenMIX Mobile /*VERSION*/ · Diagnose ${DG.at ? DG.at.toLocaleString(LOC) : ''}`, ...DG.res.map(r => `${{ ok: '✓', warn: '!', bad: '✗', skip: '–' }[r.s] || '?'} ${r.n}: ${r.v || ''}${r.h ? ' → ' + r.h : ''}`)].join('\n');
 function diagSheet() {
   const bg = sheet('<div id="dBox"></div>'); bg.classList.add('full'); const box = bg.querySelector('#dBox');
   const ic = { ok: '✓', warn: '!', bad: '✗', skip: '–', wait: '·', run: '' };
@@ -926,9 +935,18 @@ function diagSheet() {
     if (d === 'copy') { const txt = dgText(); try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } return toast('Ergebnis kopiert'); }
     if (d === 'rep') { bg.remove(); return reportSheet(); } };
 }
+/* ---------- Sprache: beim ersten Start fragen, danach in den Einstellungen ---------- */
+function langSet(l) { try { localStorage.setItem('lang7', l); } catch { } if (l !== UI_LANG) { document.documentElement.style.visibility = 'hidden'; location.replace((l === 'en' ? 'index.en.html' : 'index.html') + location.hash); return true; } return false; }
+function langAsk() {
+  let l = null; try { l = localStorage.getItem('lang7'); } catch { } if (l) return;
+  const bg = document.createElement('div'); bg.className = 'lgp'; bg.innerHTML = `<div class="lgb"><img src="/*ICON*/" alt=""><b>7evenMIX</b><small>Sprache wählen · Choose language</small>
+    <button data-lg="de"><span>🇩🇪</span>Deutsch</button><button data-lg="en"><span>🇬🇧</span>English</button><small class="lgn">Später änderbar in den Einstellungen · You can change this later in Settings</small></div>`;
+  document.body.appendChild(bg); requestAnimationFrame(() => bg.classList.add('in'));
+  bg.onclick = e => { const b = e.target.closest('[data-lg]'); if (!b) return; if (!langSet(b.dataset.lg)) { bg.classList.remove('in'); setTimeout(() => bg.remove(), 300); } };
+}
 /* ---------- Updates über GitHub-Releases (wie am PC) ----------
    Neue Versionen erscheinen erst, wenn sie auf GitHub freigegeben sind. Vorabversionen (Beta) nur mit eingeschaltetem Beta-Kanal. */
-const UREPO = 'digital7even/7even-mix-mobile', APPV = '/*VERSION*/';
+const UREPO = 'digital7even/7even-mix-mobile', APPV = '/*VERSION*/', LOC = UI_LANG === 'en' ? 'en-GB' : 'de-DE';
 let UPD = { state: 'idle' }, updHidden = false, updLast = 0, REL = null;
 const betaOn = () => { try { return localStorage.getItem('betaUpd') === '1'; } catch { return false; } };
 const newerV = (a, b) => { const x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
@@ -947,7 +965,7 @@ async function checkUpd(manual) {
   } catch (e) { if (manual) toast('Update-Suche fehlgeschlagen: ' + (e.message || e)); slog('Update', 'Suche fehlgeschlagen: ' + (e.message || e)); }
   return UPD;
 }
-const relNotes = md => { const s = String(md || '').split(/\n#{1,4} Installation\b/)[0].replace(/^>.*\n?/gm, '').trim(); const m = /(^|\n)#{1,4} Neu in dieser Version[^\n]*\n([\s\S]*?)(?=\n#{1,4} |$)/.exec(s); return (m ? m[2] : s.replace(/^Testversion für Android\.\s*/, '')).trim(); };
+const relNotes = md => { const s = String(md || '').split(/\n#{1,4} Installation\b/)[0].replace(/^>.*\n?/gm, '').trim(); const m = (UI_LANG === 'en' && /(^|\n)#{1,4} New in this version[^\n]*\n([\s\S]*?)(?=\n#{1,4} |$)/.exec(s)) || /(^|\n)#{1,4} Neu in dieser Version[^\n]*\n([\s\S]*?)(?=\n#{1,4} |$)/.exec(s); return (m ? m[2] : s.replace(/^Testversion für Android\.\s*/, '')).trim(); };
 function mdHtml(md) { let out = '', ul = false; const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   for (const raw of String(md || '').split(/\r?\n/)) { const l = raw.trim(), li = /^[-*] (.*)/.exec(l), h = /^#{1,4} (.*)/.exec(l);
     if (!li && ul) { out += '</ul>'; ul = false; } if (li) { if (!ul) { out += '<ul>'; ul = true; } out += '<li>' + inl(li[1]) + '</li>'; } else if (h) out += '<h5>' + inl(h[1]) + '</h5>'; else if (l) out += '<p>' + inl(l) + '</p>'; }
@@ -977,7 +995,7 @@ async function updInstall() {
 function showReleases() {
   const bg = sheet(`<b style="font:600 17px P;padding:0 6px">Versionshinweise</b><div class="rn rlist"><div class="lbl">Lade Versionshinweise …</div></div>`); bg.classList.add('rel');
   (REL ? Promise.resolve(REL) : relList()).then(l => { const box = bg.querySelector('.rlist'); if (!box) return;
-    box.innerHTML = l.length ? l.map(r => `<div class="relx"><b>7evenMIX ${esc(r.version)}</b>${r.version === APPV ? ' <span class="ptag ok">installiert</span>' : newerV(r.version, APPV) ? ' <span class="ptag nw">neu</span>' : ''}${r.pre ? ' <span class="ptag">Beta</span>' : ''}<span class="sm"> · ${r.date ? new Date(r.date).toLocaleDateString('de-DE') : ''}</span>${mdHtml(relNotes(r.notes))}</div>`).join('') : '<div class="lbl">Noch keine Versionen.</div>'; })
+    box.innerHTML = l.length ? l.map(r => `<div class="relx"><b>7evenMIX ${esc(r.version)}</b>${r.version === APPV ? ' <span class="ptag ok">installiert</span>' : newerV(r.version, APPV) ? ' <span class="ptag nw">neu</span>' : ''}${r.pre ? ' <span class="ptag">Beta</span>' : ''}<span class="sm"> · ${r.date ? new Date(r.date).toLocaleDateString(LOC) : ''}</span>${mdHtml(relNotes(r.notes))}</div>`).join('') : '<div class="lbl">Noch keine Versionen.</div>'; })
     .catch(e => { const box = bg.querySelector('.rlist'); if (box) box.innerHTML = `<div class="lbl">${esc(e.message || e)}</div>`; });
   bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
 }
@@ -1017,7 +1035,7 @@ function settingsSheet() {
   const P = defPreset(), sec = (ic, t, body) => `<section class="sg sg-${ic === '∿' ? 'a' : ic === '⇄' ? 'm' : ic === 'Aa' ? 'd' : 'h'}"><h6><span>${ic}</span>${t}</h6>${body}</section>`;
   const bg = sheet(`<div class="sgh"><b>Einstellungen</b><small>Version ${APPV}${betaOn() ? ' · Beta' : ''}</small></div><div class="sgw">
     ${sec('∿', 'Analyse', `${hint('Tempo-Bereich der Erkennung', 'Halbe oder doppelte Tempi werden in diesen Bereich gelegt. Ein geänderter Bereich gilt für neu hinzugefügte Tracks – vorhandene: Track gedrückt halten → ⋯ → Neu analysieren.')}
-      <div class="er"><span>von</span><div class="es"><button class="sb" data-s="lo:-5">−5</button><b>${SET.bpmLo}</b><button class="sb" data-s="lo:5">+5</button></div><span>bis</span><div class="es"><button class="sb" data-s="hi:-5">−5</button><b>${SET.bpmHi}</b><button class="sb" data-s="hi:5">+5</button></div></div>
+      <div class="er"><span>Von</span><div class="es"><button class="sb" data-s="lo:-5">−5</button><b>${SET.bpmLo}</b><button class="sb" data-s="lo:5">+5</button></div><span>Bis</span><div class="es"><button class="sb" data-s="hi:-5">−5</button><b>${SET.bpmHi}</b><button class="sb" data-s="hi:5">+5</button></div></div>
       <div class="seg sm wrap">${[[70, 140, 'House'], [100, 200, 'Allround'], [140, 220, 'Hardstyle']].map(([a, b, n]) => `<button data-s="set:${a}:${b}" class="${SET.bpmLo === a && SET.bpmHi === b ? 'on' : ''}">${n}</button>`).join('')}</div>
       ${hint('Ziel-Lautheit', 'Alle Tracks werden im Mix auf diese Lautheit gebracht. −9 bis −11 LUFS passt für Club und Streaming.')}
       <div class="seg sm wrap">${[-14, -12, -11, -10, -9, -8].map(v => `<button data-s="lufs:${v}" class="${SET.lufs === v ? 'on' : ''}">${v}</button>`).join('')}</div>`)}
@@ -1025,7 +1043,8 @@ function settingsSheet() {
       <div class="sgr"><span>Takte</span><div class="seg sm">${[8, 16, 32].map(v => `<button data-s="bars:${v}" class="${(SET.defBars || 16) === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="sgr"><span>Vorlage</span><button class="btn sm" data-s="pre">${esc(P.name)} ▾</button></div>
       <button class="tgl ${SET.defKl !== false ? 'on' : ''}" data-s="kl"><i></i><span>Keylock in neuen Mixen</span></button>`)}
-    ${sec('Aa', 'Anzeige', `<button class="tgl ${!SET.longHints ? 'on' : ''}" data-s="hints"><i></i><span>Kurze Hinweise</span></button>${hint('Mehr Infos per Tipp auf i', 'Ausgeschaltet stehen überall die ausführlichen Erklärungen direkt unter den Einstellungen.')}`)}
+    ${sec('Aa', 'Anzeige', `<div class="sgr"><span>Sprache</span><div class="seg sm">${[['de', 'Deutsch'], ['en', 'English']].map(([k, n]) => `<button data-s="lang:${k}" class="${UI_LANG === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <button class="tgl ${!SET.longHints ? 'on' : ''}" data-s="hints"><i></i><span>Kurze Hinweise</span></button>${hint('Mehr Infos per Tipp auf i', 'Ausgeschaltet stehen überall die ausführlichen Erklärungen direkt unter den Einstellungen.')}`)}
     ${sec('?', 'Hilfe & Updates', `<div class="sg2"><button class="btn" data-s="diag">⚡ Diagnose</button><button class="btn" data-s="report">🩺 Fehlerbericht</button><button class="btn" data-s="upd">⟳ Updates suchen</button><button class="btn" data-s="rel">Versionen</button></div>
       <div class="sgv" data-s="ver">7evenMIX Mobile ${APPV}</div>${betaOn() || S.betaVis ? `<button class="tgl${betaOn() ? ' on' : ''}" data-s="beta"><i></i><span>Beta-Versionen erhalten</span></button>` : ''}`)}
   </div>`);
@@ -1040,6 +1059,7 @@ function settingsSheet() {
     if (d === 'pre') { const l = allPresets(), ps = sheet(`<b style="font:600 17px P;padding:0 6px">Standard-Vorlage</b><div class="lbl" style="padding:0 6px">Für jeden neuen Übergang</div>${l.map(p => `<button class="it${p.id === P.id ? ' on' : ''}" data-p="${p.id}">${esc(p.name)}${p.id === P.id ? ' ✓' : ''}</button>`).join('')}`);
       if (ED.on) ps.classList.add('side'); ps.onclick = ev => { if (ev.target === ps) return ps.remove(); const x = ev.target.closest('[data-p]'); if (!x) return; SET.defPre = x.dataset.p; ps.remove(); re(); }; return; }
     const [k, a, c] = d.split(':');
+    if (k === 'lang') { if (a !== UI_LANG) { if (exporting) return toast('Erst nach dem Rendern umstellen'); saveUi(); langSet(a); } return; }
     if (k === 'lo') SET.bpmLo = clamp(SET.bpmLo + +a, 50, SET.bpmHi - 40); if (k === 'hi') SET.bpmHi = clamp(SET.bpmHi + +a, SET.bpmLo + 40, 260);
     if (k === 'set') { SET.bpmLo = +a; SET.bpmHi = +c; } if (k === 'lufs') SET.lufs = +a; if (k === 'bars') SET.defBars = +a;
     re(); edReplay(); };
@@ -1116,7 +1136,7 @@ function orderMenu(i) {
   const m = curMix(), it = m.items[i], t = it && trk(it.tid); if (!t) return;
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet"><div class="grab"></div><div class="lbl" style="padding:0 6px 6px">${i + 1}. ${esc(t.title || t.file)} · ${itBpm(it).toFixed(1)} BPM</div>
-    <button class="it" data-a="grid">Beatgrid ${t.gridOk ? 'ansehen' : 'prüfen'}</button>
+    <button class="it" data-a="grid">${t.gridOk ? 'Beatgrid ansehen' : 'Beatgrid prüfen'}</button>
     ${i > 0 ? '<button class="it" data-a="up">Nach oben</button>' : ''}${i < m.items.length - 1 ? '<button class="it" data-a="down">Nach unten</button>' : ''}
     <button class="it bad" data-a="rm">Aus dem Mix entfernen</button><button class="it" data-a="x">Abbrechen</button></div>`;
   document.body.appendChild(bg);
@@ -1385,7 +1405,7 @@ function xEdit(k) {
     bg.querySelector('#xBody').innerHTML = `<div class="lbl">Länge</div><div class="seg">${[4, 8, 16, 32, 64].map(b => `<button data-bars="${b}" class="${tr.bars === b ? 'on' : ''}">${b}</button>`).join('')}</div>
       <div class="lbl">Vorlage</div><div class="seg">${allPresets().map(p => `<button data-pre="${p.id}" class="${tr.preset === p.id ? 'on' : ''}" style="flex:1 1 45%;font-weight:500;font-size:13.5px">${esc(p.name)}</button>`).join('')}</div>
       <div class="kv"><span class="lbl">Ausstieg Track A</span><div class="step"><button class="sb" data-out="-16">−4</button><span class="lbl" style="min-width:70px;text-align:center">Takt ${Math.floor(out / 4) + 1}${tr.out == null ? ' (auto)' : ''}</span><button class="sb" data-out="16">+4</button></div></div>
-      <div class="kv"><span class="lbl">Einstieg Track B</span><div class="step"><button class="sb" data-in="-4">−1</button><span class="lbl" style="min-width:70px;text-align:center">Takt ${Math.floor(tr.in / 4) + 1}</span><button class="sb" data-in="4">+1</button></div></div>
+      <div class="kv"><span class="lbl">Einstieg Track B</span><div class="step"><button class="sb" data-in="-4">−1</button><span class="lbl" style="min-width:70px;text-align:center">Takt ${Math.floor((tr.in) / 4) + 1}</span><button class="sb" data-in="4">+1</button></div></div>
       <button class="it" data-a="auto" style="color:#c9a6ff">Position automatisch</button>${x.warn ? `<div class="note">! ${esc(x.warn)}</div>` : ''}`; };
   draw(); const before = clone(tr);
   const save = () => { fixTrans(tr); saveMixes(); draw(); if (MP.on) { const T = mPos(); mPlay(T); } };
@@ -1496,7 +1516,7 @@ async function exportTags(m, L) { const d = tagDefaults(m), cv = await mixCover(
 // Fenster „Tags & Cover“: links das Cover, rechts die Felder
 function tagSheet(m, L, onDone) {
   const d = tagDefaults(m), bg = sheet('<div id="tBox"></div>'); bg.classList.add('full'); const box = bg.querySelector('#tBox'); let tok = 0;
-  const ST = [['band', 'Verlauf'], ['mosaic', 'Mosaik'], ['blend', 'Überlagert'], ['none', 'Kein Cover']], ch = tagChapters(m, L);
+  const ST = [['band', 'Farbverlauf'], ['mosaic', 'Mosaik'], ['blend', 'Überlagert'], ['none', 'Kein Cover']], ch = tagChapters(m, L);
   const inp = (k, lab, ph) => `<label class="tf"><span>${lab}</span><input class="tin" data-k="${k}" value="${esc(d[k])}" placeholder="${esc(ph || '')}" autocomplete="off"></label>`;
   box.innerHTML = `<div class="rhd"><b>🏷 Tags & Cover</b><small>${esc(m.name)}</small><button class="rx" data-t="x" aria-label="Schließen">✕</button></div>
     <div class="tcol"><div class="tcv"><canvas id="tCv" width="560" height="560"></canvas><span class="tcl" hidden>Kein Cover</span></div>
@@ -2298,7 +2318,7 @@ async function runQueue() {
   S.folders = await DB.all('folders'); { const u = await DB.get('kv', 'mobile'); S.pl = u && u.pl && fold(u.pl) ? u.pl : null; if (u) { if (u.set) Object.assign(SET, u.set); S.sort = u.sort || 'added'; S.mgain = u.mgain || 0; S.dj = u.dj || ''; if (u.fmt) S.fmt = u.fmt; S.pastePos = !!u.pastePos; S.saveDir = u.saveDir || null; S.saveMode = u.saveMode || 'dir'; } }
   { const r = await DB.get('kv', 'presets'); S.presets = (r && r.v) || []; } { const r = await DB.get('kv', 'vdpre'); S.vdPre = (r && r.v) || []; }
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
-  const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
+  const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start'); langAsk();
   const todo = S.tracks.filter(t => t.status === 'wartet').map(t => t.id); if (todo.length) enqueue(todo);
   window.__app = { S, queue, G, GD, OD, MP, ED, backKey, edHit: (x, y) => edHit(x, y), edrag: () => edrag, edPt: () => { const { L, G: g } = EG, x = L.X[ED.selT], pts = curMix().trans[ED.selT].lanes[ED.lane].A, X = t => (t - ED.x0) * ED.pps, d = ED.selT % 2, p = pts[1] || pts[0]; return { x: X(x.Ts) + p[0] * (X(x.Te) - X(x.Ts)), y: g.cy0[d] + (1 - p[1]) * (g.cy1[d] - g.cy0[d]) }; } }; // für Tests // für Tests
 })();

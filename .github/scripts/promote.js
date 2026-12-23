@@ -15,11 +15,13 @@ if (!betas.length) { summary('Keine Beta-Version gefunden, die neuer ist als ' +
 const target = WANT ? betas.find(r => r.tag_name === 'v' + WANT) : betas[betas.length - 1];
 if (!target) { summary(`Beta v${WANT} nicht gefunden. Verfügbar: ${betas.map(r => r.tag_name).join(', ')}`); process.exit(1); }
 
-const sec = body => { const m = /## Neu in dieser Version\s*\n([\s\S]*?)(?=\n## |\s*$)/.exec(body || ''); return m ? m[1].trim() : ''; };
+// Zweisprachig: „Neu in dieser Version“ (Deutsch) und „New in this version“ (Englisch) getrennt einsammeln
+const sec = (body, title) => { const m = new RegExp('## ' + title + '\\s*\\n([\\s\\S]*?)(?=\\n## |\\s*$)').exec(body || ''); return m ? m[1].trim() : ''; };
 const incl = betas.filter(r => cmp(r.tag_name, target.tag_name) <= 0).reverse();
-const items = incl.map(r => sec(r.body)).filter(Boolean);
+const de = incl.map(r => sec(r.body, 'Neu in dieser Version')).filter(Boolean);
+const en = incl.map(r => sec(r.body, 'New in this version')).filter(Boolean);
 const inst = /\n## Installation[\s\S]*$/.exec(target.body || '');
-const body = '## Neu in dieser Version\n\n' + items.join('\n') + '\n' + (inst ? inst[0] : '');
+const body = '## Neu in dieser Version\n\n' + de.join('\n') + '\n' + (en.length ? '\n## New in this version\n\n' + en.join('\n') + '\n' : '') + (inst ? inst[0] : '');
 fs.writeFileSync('notes.md', body);
 
 const v = target.tag_name.replace(/^v/, '');

@@ -39,7 +39,7 @@ Unter der Haube steckt derselbe Klang-Kern wie in der Desktop-Version. Ein Mix k
 - Update-Hinweis in der App, Diagnose und Fehlerbericht
 - Ganz auf Touch ausgelegt, im Vollbild, im Hoch- und Querformat
 
-> Die App ist derzeit auf Deutsch. Eine englische Oberfläche folgt.
+> Die App gibt es auf Deutsch und Englisch. Beim ersten Start wählst du die Sprache, später unter **Einstellungen → Anzeige**.
 
 ---
 
