@@ -35,6 +35,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .uprow2 { margin-top: 6px; flex: none; width: 100% }
 .sheet-bg.rel .rlist { max-height: 70vh; overflow-y: auto; font-size: 13.5px; color: #d4d4da; padding: 0 6px } .relx { padding: 10px 0; border-bottom: 1px solid var(--line) } .relx b { font: 600 15px P; color: #fff } .relx .sm { color: var(--mute); font-size: 12px }
 .ptag { font-size: 11px; padding: 1px 7px; border-radius: 8px; background: #3a2a55; color: #e6d6ff; font-weight: 600 } .ptag.ok { background: #1f4d36; color: #6ff0a6 } .ptag.nw { background: #4a2a6a; color: #fff }
+/* Abspielen: gespielter Teil hell, Rest gedimmt */
+#mDim { position: absolute; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(10,10,14,.15), rgba(10,10,14,.62) 18px, rgba(10,10,14,.62)); border-radius: 0 6px 6px 0; transition: left .12s linear, width .12s linear }
+#mOv.lit { filter: saturate(1.25) brightness(1.08) }
+#mHead.glow { width: 2px !important; box-shadow: 0 0 6px 1px #fff, 0 0 18px 4px rgba(179,92,255,.85), 0 0 36px 10px rgba(255,61,154,.35); transition: left .12s linear }
+/* Tags & Cover */
+.sheet-bg.full #tBox { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 16px; height: 100% } #tBox .rhd { grid-column: 1 / -1 }
+.tcol { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0 } .tcv { position: relative; flex: 1; min-height: 0 }
+.tcv canvas { position: absolute; inset: 0; margin: auto; border-radius: 14px; background: #1b1b20; box-shadow: 0 10px 30px -10px rgba(0,0,0,.7) } .tcl { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); font-size: 13px }
+.tg2 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 8px } .tg2 .tf { grid-column: span 2 } .tg2 .tf:first-child { grid-column: span 4 } .tg2 .tf:nth-child(2) { grid-column: span 2 }
+#tBox .tcol > .rch, #tBox .tcol > .tgl, #tBox .tcol > .lbl, #tBox .tg2 { flex: none; margin: 0 } #tBox .rch button { flex: 1; min-width: 0; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tf { display: flex; flex-direction: column; gap: 2px; min-width: 0 } .tf span { font-size: 11.5px; color: var(--mute); padding-left: 2px } .tf .tin { height: 36px; padding: 0 10px; font-size: 14px; min-width: 0; width: 100%; box-sizing: border-box }
+#tBox .tgl { flex: none; height: 36px } #tBox .tgl small { color: var(--mute); font-size: 12px; margin-left: 6px } #tBox .btn.pri { margin-top: auto }
+@media (orientation: portrait) { .sheet-bg.full #tBox { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto } .tg2 .tf:first-child, .tg2 .tf:nth-child(2) { grid-column: span 3 } }
 /* Trackauswahl-Liste */
 .whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
 .whl.in { background: rgba(6, 6, 10, .5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) } .whl .whb { opacity: 0; transform: translateY(12px); transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1) } .whl.in .whb { opacity: 1; transform: none }
@@ -340,7 +353,7 @@ const fold = id => S.folders.find(f => f.id === id);
 const plists = () => S.folders.filter(f => f.kind === 'dj');
 const curPl = () => (S.pl && fold(S.pl)) || null;
 const viewTracks = () => S.pl ? S.tracks.filter(t => inF(t, S.pl)) : S.tracks;
-const saveUi = () => DB.put('kv', { id: 'mobile', pl: S.pl, set: SET, sort: S.sort, mgain: S.mgain, fmt: S.fmt, pastePos: S.pastePos, saveDir: S.saveDir, saveMode: S.saveMode });
+const saveUi = () => DB.put('kv', { id: 'mobile', dj: S.dj, pl: S.pl, set: SET, sort: S.sort, mgain: S.mgain, fmt: S.fmt, pastePos: S.pastePos, saveDir: S.saveDir, saveMode: S.saveMode });
 function setPl(id) { mStop(); S.pl = id && fold(id) ? id : null; saveUi(); G.id = null; render(); }
 async function newPlaylist(name) { const f = { id: uid(), name: name.trim() || 'Neue Playlist', kind: 'dj' }; S.folders.push(f); await DB.put('folders', f); return f; }
 const fmtT = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -362,7 +375,9 @@ const VIEWS = [
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 $('#nav').innerHTML = VIEWS.map(v => `<button data-v="${v.k}"><i>${svg(v.ic)}</i>${v.n}</button>`).join('');
 $('#nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) go(b.dataset.v); };
+const VORD = ['start', 'tracks', 'grid', 'order', 'mix'];
 function go(v) {
+  const from = S.view;
   if (v !== 'grid') gStop(); if (v !== 'mix') mStop(); if (v !== 'tracks') SEL.clear();
   S.view = v; document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -371,6 +386,10 @@ function go(v) {
     : `<h1><span class="stp">Schritt ${V.step} von 4</span>${V.n}</h1>`;
   $('#fab').hidden = v !== 'tracks' && v !== 'order';
   $('main').classList.toggle('fit', v === 'grid'); render(); selBar(); $('main').scrollTop = 0;
+  // Weicher Seitenwechsel: neue Seite gleitet aus der Richtung des Schritts herein, Kopfzeile blendet über
+  if (from && from !== v && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const dir = VORD.indexOf(v) >= VORD.indexOf(from) ? 1 : -1, ease = 'cubic-bezier(.22,.8,.24,1)';
+    const pg = $('#v-' + v); try { pg && pg.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: ease });
+      $('#ab').animate([{ opacity: 0, transform: `translateX(${dir * 12}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease }); } catch { } }
   try { history.replaceState(null, '', '#' + v); } catch { }
   edCheck();
 }
@@ -1190,7 +1209,7 @@ async function mPlay(T, tEnd) {
     let segT = T; // Musikzeit des nächsten Stücks (springt bei der Schleife zurück an den Anfang)
     for (let tA = T; ; tA = loopR.a) { segT = tA; const tB = loopR ? loopR.b : Math.min(LL.total, tEnd || LL.total); await renderRange({ m: mm, L: LL, plan: null, tA, tB, sr, gain: 1, CH: 6, PRE: 1, N: Math.ceil((tB - tA) * sr), H: ENG,
       warp: (e, onp) => warpBuf(e, kl, onp), drop: g => dropBuf(g, kl),
-      onStat: (pos, e, p) => { if (tok !== MP.tok) throw ABORT; if (e && p != null && (next == null || next - ctx.currentTime < 3)) { MP.stat = `Bereite „${e.t.title || e.t.file}“ vor … ${Math.round(p * 100)} %`; mSync(); } },
+      onStat: (pos, e, p) => { if (tok !== MP.tok) return; /* nicht werfen: kommt aus dem Worker-Rückruf */ if (e && p != null && (next == null || next - ctx.currentTime < 3)) { MP.stat = `Bereite „${e.t.title || e.t.file}“ vor … ${Math.round(p * 100)} %`; mSync(); } },
       onProg: () => { },
       onChunk: async (l, r, s0, cnt) => {
         if (tok !== MP.tok) throw ABORT;
@@ -1267,6 +1286,12 @@ function mDrawPos() { const cv = $('#mOv'), L = MOV.L; if (!cv || !L) return; co
   const host = cv.parentElement; let pl = $('#mHead'); if (pl && pl.parentElement !== host) { pl.remove(); pl = null; }
   if (!pl) { pl = document.createElement('div'); pl.id = 'mHead'; pl.style.cssText = 'position:absolute;z-index:2;width:2px;background:#fff;pointer-events:none;border-radius:1px'; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(pl); }
   pl.style.left = (cv.offsetLeft + T / L.total * cv.offsetWidth - 1) + 'px'; pl.style.top = cv.offsetTop + 'px'; pl.style.height = cv.offsetHeight + 'px';
+  // Gespielter Teil leuchtet, der Rest liegt gedimmt dahinter; der Marker glüht
+  let dm = $('#mDim'); if (dm && dm.parentElement !== host) { dm.remove(); dm = null; }
+  if (!dm) { dm = document.createElement('div'); dm.id = 'mDim'; host.appendChild(dm); }
+  const px = T / L.total * cv.offsetWidth, on = MP.on || T > 0.05; pl.classList.toggle('glow', on); dm.hidden = !on;
+  dm.style.left = (cv.offsetLeft + px) + 'px'; dm.style.top = cv.offsetTop + 'px'; dm.style.height = cv.offsetHeight + 'px'; dm.style.width = Math.max(0, cv.offsetWidth - px) + 'px';
+  cv.style.setProperty('--px', px + 'px'); cv.classList.toggle('lit', on);
   if (MP.on) { const k = MOV.L.X.findIndex(x => T >= x.Ts && T < x.Te); document.querySelectorAll('.xcard').forEach(c => c.classList.toggle('on', +c.dataset.x === k)); } }
 $('main').addEventListener('scroll', () => { if (S.view === 'mix') mDrawPos(); }, { passive: true });
 document.addEventListener('pointerdown', e => { const cv = e.target.closest('#mOv'); if (!cv || !MOV.L) return; const r = cv.getBoundingClientRect(), T = (e.clientX - r.left) / r.width * MOV.L.total;
@@ -1360,13 +1385,16 @@ async function mExport(ui) {
   const show = () => ui && ui({ p: done / total, stat, el: (performance.now() - t0) / 1000, total, done, name });
   const tick = setInterval(show, 500); const dir = S.saveMode === 'share' ? null : S.saveDir, sink = fileSink(name, fmt === 'wav' ? 'audio/wav' : 'audio/mpeg', dir); let enc = null;
   try {
+    stat = 'Erstelle Tags und Cover …'; show(); let tag = null; try { const tg = await exportTags(m0, L); tag = id3Tag(tg); slog('Export', `Tags: ${tg.chapters.length} Kapitel, Cover ${tg.cover ? Math.round(tg.cover.length / 1024) + ' KB' : 'aus'}`); } catch (e3) { console.warn('Tags:', e3); }
+    const wavTag = tag && fmt === 'wav' ? tag : null, wavExtra = wavTag ? 8 + wavTag.length + (wavTag.length & 1) : 0;
+    if (tag && fmt !== 'wav') await sink.write(tag);
     if (fmt !== 'wav') { stat = 'Lade MP3-Encoder …'; show(); const kb = +fmt.split('-')[1]; try { enc = mp3Worker(kb); await enc.ready; } catch (e2) { if (enc) enc.end(); console.warn('Worker-Encoder:', e2); enc = await mp3Main(kb); } }
     else { const h = new DataView(new ArrayBuffer(44)), w = (o, x) => { for (let i = 0; i < 4; i++) h.setUint8(o + i, x.charCodeAt(i)); };
-      w(0, 'RIFF'); h.setUint32(4, 36 + N * 4, true); w(8, 'WAVE'); w(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 2, true); h.setUint32(24, sr, true); h.setUint32(28, sr * 4, true); h.setUint16(32, 4, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, N * 4, true); await sink.write(new Uint8Array(h.buffer)); }
+      w(0, 'RIFF'); h.setUint32(4, 36 + N * 4 + wavExtra, true); w(8, 'WAVE'); w(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 2, true); h.setUint32(24, sr, true); h.setUint32(28, sr * 4, true); h.setUint16(32, 4, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, N * 4, true); await sink.write(new Uint8Array(h.buffer)); }
     let pend = Promise.resolve();
     await renderRange({ m, L, plan: null, tA, tB, sr, gain: Math.pow(10, (S.mgain || 0) / 20), CH: 20, PRE: 1, N, H: ENG,
       warp: (e, onp) => warpBuf(e, kl, onp), drop: g => dropBuf(g, kl),
-      onStat: (pos, e, p) => { if (RJ.abort) throw ABORT; stat = e ? `Bereite „${e.t.title || e.t.file}“ vor … ${Math.round((p || 0) * 100)} %` : 'Rendere …'; },
+      onStat: (pos, e, p) => { if (RJ.abort) return; stat = e ? `Bereite „${e.t.title || e.t.file}“ vor … ${Math.round((p || 0) * 100)} %` : 'Rendere …'; },
       onProg: () => { },
       onChunk: async (l, r, s0, cnt) => {
         if (RJ.abort) throw ABORT;
@@ -1377,10 +1405,92 @@ async function mExport(ui) {
         else { const b = new Int16Array(cnt * 2); for (let j = 0; j < cnt; j++) { b[2 * j] = li[j]; b[2 * j + 1] = ri[j]; } pend = sink.write(new Uint8Array(b.buffer)); }
         done = Math.min(total, done + cnt / sr); stat = 'Rendere …'; show(); } });
     await pend; if (enc) { const f2 = await enc.flush(); if (f2.length) await sink.write(f2); }
+    if (wavTag) { const hd = new DataView(new ArrayBuffer(8)); 'id3 '.split('').forEach((ch, i) => hd.setUint8(i, ch.charCodeAt(0))); hd.setUint32(4, wavTag.length, true); await sink.write(new Uint8Array(hd.buffer)); await sink.write(wavTag); if (wavTag.length & 1) await sink.write(new Uint8Array(1)); }
     done = total; stat = 'Speichere …'; show(); await sink.close(true);
     stat = sink.where ? `Gespeichert in ${sink.where}: ${name}` : `Fertig: ${name}`; show(); const sec = (performance.now() - t0) / 1000; slog('Export', `Fertig in ${fmtT(sec)} (${(total / sec).toFixed(1)}× Echtzeit)${sink.where ? ' → ' + sink.where : ''}`); return true;
   } catch (err) { stat = err === ABORT ? 'Abgebrochen' : 'Export fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error('Export:', err); else slog('Export', 'abgebrochen bei ' + fmtT(done)); show(); return false; }
   finally { clearInterval(tick); if (enc) enc.end(); exporting = false; keepAwake(false); }
+}
+/* ---------- ID3-Tags, Kapitelmarken und Mix-Cover ---------- */
+// ID3v2.3 (läuft in den meisten Playern): Titel, Artist, Album, Genre, Jahr, Kommentar, Cover und Kapitel (CHAP/CTOC)
+function id3Tag(o) {
+  const enc = new TextEncoder(), parts = [];
+  const u16 = str => { const b = new Uint8Array(2 + str.length * 2 + 2); b[0] = 0xFF; b[1] = 0xFE; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); b[2 + 2 * i] = c & 255; b[3 + 2 * i] = c >> 8; } return b; }; // UTF-16 mit BOM, endet mit 00 00
+  const cat = arr => { const n = arr.reduce((a, x) => a + x.length, 0), out = new Uint8Array(n); let p = 0; for (const x of arr) { out.set(x, p); p += x.length; } return out; };
+  const be32 = v => new Uint8Array([v >>> 24 & 255, v >>> 16 & 255, v >>> 8 & 255, v & 255]);
+  const frame = (id, body) => cat([enc.encode(id), be32(body.length), new Uint8Array(2), body]);
+  const text = (id, v) => { v = String(v || '').trim(); if (v) parts.push(frame(id, cat([new Uint8Array([1]), u16(v).subarray(0, -2)]))); };
+  text('TIT2', o.title); text('TPE1', o.artist); text('TALB', o.album); text('TCON', o.genre); text('TYER', o.year); text('TPE2', o.artist);
+  if (o.comment) parts.push(frame('COMM', cat([new Uint8Array([1]), enc.encode('deu'), u16(''), u16(o.comment).subarray(0, -2)])));
+  if (o.cover) parts.push(frame('APIC', cat([new Uint8Array([0]), enc.encode('image/jpeg'), new Uint8Array([0, 3]), new Uint8Array([0]), o.cover])));
+  const ch = (o.chapters || []).filter(c => c.end > c.at);
+  if (ch.length) { const ids = ch.map((_, i) => enc.encode('ch' + i));
+    parts.push(frame('CTOC', cat([enc.encode('toc'), new Uint8Array([0, 3, ch.length]), ...ids.map(x => cat([x, new Uint8Array([0])])), frame('TIT2', cat([new Uint8Array([1]), u16(o.title || 'Mix').subarray(0, -2)]))])));
+    ch.forEach((c, i) => parts.push(frame('CHAP', cat([ids[i], new Uint8Array([0]), be32(Math.round(c.at * 1000)), be32(Math.round(c.end * 1000)), be32(0xFFFFFFFF), be32(0xFFFFFFFF),
+      frame('TIT2', cat([new Uint8Array([1]), u16(c.name).subarray(0, -2)])), ...(c.artist ? [frame('TPE1', cat([new Uint8Array([1]), u16(c.artist).subarray(0, -2)]))] : [])])))); }
+  const body = cat(parts), pad = 1024, size = body.length + pad, ss = [size >> 21 & 127, size >> 14 & 127, size >> 7 & 127, size & 127];
+  return cat([enc.encode('ID3'), new Uint8Array([3, 0, 0, ...ss]), body, new Uint8Array(pad)]);
+}
+const tagDefaults = m => { const t = m.id3 || {}; return { title: t.title ?? m.name, artist: t.artist ?? (S.dj || ''), album: t.album ?? '', genre: t.genre ?? '', year: t.year ?? String(new Date().getFullYear()),
+  chapters: t.chapters !== false, tl: t.tl !== false, cover: t.cover || 'band', ctext: t.ctext !== false }; };
+function tagChapters(m, L) { const T = tlEntries(m, L); return T.list.map((x, i) => ({ at: x.at, end: i + 1 < T.list.length ? T.list[i + 1].at : T.dur, name: (x.artist ? x.artist + ' - ' : '') + x.title, artist: x.artist })); }
+// Volle Cover aus den Audiodateien holen (die Vorschaubilder sind zu klein); fehlt eins, das Vorschaubild nehmen
+const FULLCOV = new Map();
+async function trackCover(t) {
+  if (FULLCOV.has(t.id)) return FULLCOV.get(t.id); let bm = null;
+  try { const rec = await DB.get('blobs', t.id); const tg = rec && await readTags(rec.data); if (tg && tg.pic && tg.pic.data && tg.pic.data.length > 100) bm = await createImageBitmap(new Blob([tg.pic.data], { type: tg.pic.mime })); } catch { }
+  if (!bm && t.art) try { const im = new Image(); im.src = t.art; await im.decode(); bm = im; } catch { }
+  FULLCOV.set(t.id, bm); return bm;
+}
+async function mixCover(m, L, style, opt) {
+  if (style === 'none') return null; const S0 = 1400, c = document.createElement('canvas'); c.width = c.height = S0; const g = c.getContext('2d');
+  const list = (await Promise.all(L.T.map(e => trackCover(e.t)))).filter(Boolean);
+  const fill = (x2, img, x, y, w, h) => { const iw0 = img.width || img.naturalWidth, ih0 = img.height || img.naturalHeight, k = Math.max(w / iw0, h / ih0), iw = iw0 * k, ih = ih0 * k; x2.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); };
+  if (!list.length) { const gr = g.createLinearGradient(0, 0, S0, S0); gr.addColorStop(0, '#ff3d9a'); gr.addColorStop(.5, '#8b5cff'); gr.addColorStop(1, '#2ea8ff'); g.fillStyle = gr; g.fillRect(0, 0, S0, S0); }
+  else if (style === 'mosaic') { const n = list.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), cw = S0 / cols, rh = S0 / rows; g.fillStyle = '#000'; g.fillRect(0, 0, S0, S0);
+    list.forEach((img, i) => { const cx = (i % cols) * cw, cy = Math.floor(i / cols) * rh, f = Math.min(cw, rh) * .28, cv = document.createElement('canvas'); cv.width = cv.height = S0; const x2 = cv.getContext('2d');
+      fill(x2, img, cx - f, cy - f, cw + 2 * f, rh + 2 * f); x2.globalCompositeOperation = 'destination-in'; const r = x2.createRadialGradient(cx + cw / 2, cy + rh / 2, Math.min(cw, rh) * .35, cx + cw / 2, cy + rh / 2, Math.max(cw, rh) * .85); r.addColorStop(0, '#000'); r.addColorStop(1, 'rgba(0,0,0,0)'); x2.fillStyle = r; x2.fillRect(0, 0, S0, S0);
+      g.globalCompositeOperation = i ? 'lighter' : 'source-over'; g.globalAlpha = i ? .85 : 1; g.drawImage(cv, 0, 0); g.globalAlpha = 1; }); g.globalCompositeOperation = 'source-over'; }
+  else if (style === 'blend') { fill(g, list[0], 0, 0, S0, S0); list.slice(1).forEach((img, i) => { g.globalCompositeOperation = ['screen', 'overlay', 'soft-light', 'lighten'][i % 4]; g.globalAlpha = .55; const off = (i % 2 ? 1 : -1) * S0 * .06 * (i + 1) / list.length; fill(g, img, off - S0 * .08, -off - S0 * .08, S0 * 1.16, S0 * 1.16); });
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; const v = g.createRadialGradient(S0 / 2, S0 / 2, S0 * .3, S0 / 2, S0 / 2, S0 * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = v; g.fillRect(0, 0, S0, S0); }
+  else { const n = list.length, Lw = S0 * 1.6, bw = Lw / n; g.save(); g.translate(S0 / 2, S0 / 2); g.rotate(-.32); // schräge Bänder, jedes Cover blendet weich ins nächste
+    for (let i = 0; i < n; i++) { const fe = bw * .55, cv = document.createElement('canvas'); cv.width = cv.height = S0 * 2; const x2 = cv.getContext('2d'), x0 = S0 - Lw / 2 + i * bw;
+      fill(x2, list[i], x0 - fe, 0, bw + fe * 2, S0 * 2); x2.globalCompositeOperation = 'destination-in'; const mg = x2.createLinearGradient(x0 - fe, 0, x0 + bw + fe, 0), q = fe / (bw + fe * 2);
+      mg.addColorStop(0, i ? 'rgba(0,0,0,0)' : '#000'); mg.addColorStop(q, '#000'); mg.addColorStop(1 - q, '#000'); mg.addColorStop(1, i < n - 1 ? 'rgba(0,0,0,0)' : '#000'); x2.fillStyle = mg; x2.fillRect(0, 0, S0 * 2, S0 * 2); g.drawImage(cv, -S0, -S0); }
+    g.restore(); }
+  if (opt && opt.text && (opt.title || opt.artist)) { const sh = g.createLinearGradient(0, S0 * .58, 0, S0); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.78)'); g.fillStyle = sh; g.fillRect(0, S0 * .58, S0, S0 * .42);
+    try { await document.fonts.load('700 120px P'); } catch { } g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 30; let fs = 120; g.font = `700 ${fs}px P, sans-serif`; while (g.measureText(opt.title || '').width > S0 - 180 && fs > 56) { fs -= 6; g.font = `700 ${fs}px P, sans-serif`; }
+    if (opt.title) g.fillText(opt.title, 90, S0 - (opt.artist ? 190 : 110)); g.shadowBlur = 0; if (opt.artist) { g.font = '600 64px P, sans-serif'; g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(opt.artist, 94, S0 - 95); } }
+  return c;
+}
+const canvasJpeg = c => new Promise(r => c.toBlob(b => b ? b.arrayBuffer().then(a => r(new Uint8Array(a))) : r(null), 'image/jpeg', .9));
+async function exportTags(m, L) { const d = tagDefaults(m), cv = await mixCover(m, L, d.cover, { text: d.ctext, title: d.title, artist: d.artist }).catch(() => null), ch = d.chapters ? tagChapters(m, L) : [];
+  return { title: d.title, artist: d.artist, album: d.album, genre: d.genre, year: d.year, comment: d.tl ? TL_PLAT.soundcloud.make(tlEntries(m, L)).trim() : '', cover: cv ? await canvasJpeg(cv) : null, chapters: ch, coverCanvas: cv }; }
+// Fenster „Tags & Cover“: links das Cover, rechts die Felder
+function tagSheet(m, L, onDone) {
+  const d = tagDefaults(m), bg = sheet('<div id="tBox"></div>'); bg.classList.add('full'); const box = bg.querySelector('#tBox'); let tok = 0;
+  const ST = [['band', 'Verlauf'], ['mosaic', 'Mosaik'], ['blend', 'Überlagert'], ['none', 'Kein Cover']], ch = tagChapters(m, L);
+  const inp = (k, lab, ph) => `<label class="tf"><span>${lab}</span><input class="tin" data-k="${k}" value="${esc(d[k])}" placeholder="${esc(ph || '')}" autocomplete="off"></label>`;
+  box.innerHTML = `<div class="rhd"><b>🏷 Tags & Cover</b><small>${esc(m.name)}</small><button class="rx" data-t="x" aria-label="Schließen">✕</button></div>
+    <div class="tcol"><div class="tcv"><canvas id="tCv" width="560" height="560"></canvas><span class="tcl" hidden>Kein Cover</span></div>
+      <div class="rch">${ST.map(([k, n]) => `<button data-cs="${k}" class="${d.cover === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <button class="tgl ${d.ctext ? 'on' : ''}" data-tg="ctext"><i></i><span>Titel aufs Cover</span></button></div>
+    <div class="tcol"><div class="tg2">${inp('title', 'Titel', m.name)}${inp('artist', 'Artist / DJ', 'z. B. dein DJ-Name')}${inp('album', 'Album', '')}${inp('genre', 'Genre', 'z. B. Hardstyle')}${inp('year', 'Jahr', '')}</div>
+      <button class="tgl ${d.chapters ? 'on' : ''}" data-tg="chapters"><i></i><span>Kapitelmarken aus den Tracktiteln <small>${ch.length} Kapitel</small></span></button>
+      <button class="tgl ${d.tl ? 'on' : ''}" data-tg="tl"><i></i><span>Tracklist als Kommentar</span></button>
+      <div class="lbl">Kapitel und Cover landen im MP3. Viele Player springen damit direkt zu jedem Track.</div>
+      <button class="btn pri" data-t="ok">Fertig</button></div>`;
+  const save = () => { m.id3 = Object.assign({}, m.id3, d); if (d.artist) S.dj = d.artist; saveMixes(); saveUi(); };
+  const prev = async () => { const my = ++tok, cv = await mixCover(m, L, d.cover, { text: d.ctext, title: d.title, artist: d.artist }); if (my !== tok || !bg.isConnected) return;
+    const t = box.querySelector('#tCv'), x = t.getContext('2d'); x.clearRect(0, 0, 560, 560); box.querySelector('.tcl').hidden = !!cv; if (cv) x.drawImage(cv, 0, 0, 560, 560); };
+  const fitCv = () => { const t = box.querySelector('.tcv'), c = box.querySelector('#tCv'); if (!t || !c) return; const z = Math.floor(Math.min(t.clientWidth, t.clientHeight)); c.style.width = c.style.height = z + 'px'; };
+  try { const ro = new ResizeObserver(fitCv); ro.observe(box.querySelector('.tcv')); } catch { } fitCv();
+  prev(); let deb = 0;
+  box.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; d[k] = e.target.value; clearTimeout(deb); deb = setTimeout(() => { save(); if (k === 'title' || k === 'artist') prev(); }, 250); });
+  bg.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t === 'x' || b.dataset.t === 'ok') { save(); bg.remove(); onDone && onDone(); return; }
+    if (b.dataset.cs) { d.cover = b.dataset.cs; box.querySelectorAll('[data-cs]').forEach(x => x.classList.toggle('on', x === b)); save(); return prev(); }
+    if (b.dataset.tg) { d[b.dataset.tg] = !d[b.dataset.tg]; b.classList.toggle('on', d[b.dataset.tg]); save(); if (b.dataset.tg === 'ctext') prev(); } };
 }
 // Render-Fenster: links Datei rendern mit Fortschritt, rechts Tracklist mit Zeitmarken
 function renderSheet() {
@@ -1393,7 +1503,8 @@ function renderSheet() {
           <div class="rrow"><span>Master</span><div class="rch">${[2, 1, 0, -1, -2, -3].map(v => `<button data-mg="${v}" class="${(S.mgain || 0) === v ? 'on' : ''}">${v > 0 ? '+' : ''}${v}</button>`).join('')}<em>dB</em></div></div>
           <div class="rrow"><span>Bereich</span><b>${rg ? `${fmtT(rg.a)} – ${fmtT(rg.b)}` : 'ganzer Mix'}</b></div>
           <div class="rch"><button data-rg="a">Anfang hier</button><button data-rg="b">Ende hier</button><button data-rg="sel">Übergang ${ED.selT + 1}</button><button data-rg="x" class="${m.rng ? '' : 'on'}">Ganzer Mix</button></div></div>
-        <div class="cd2"><div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b>${native ? `<div class="rch sv"><button data-sv="pick" class="${S.saveMode !== 'share' && S.saveDir ? 'on' : ''}">${S.saveDir ? 'Ändern' : 'Ordner'}</button><button data-sv="share" class="${S.saveMode === 'share' ? 'on' : ''}">Teilen</button></div>` : ''}</div></div>
+        <div class="cd2"><div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b>${native ? `<div class="rch sv"><button data-sv="pick" class="${S.saveMode !== 'share' && S.saveDir ? 'on' : ''}">${S.saveDir ? 'Ändern' : 'Ordner'}</button><button data-sv="share" class="${S.saveMode === 'share' ? 'on' : ''}">Teilen</button></div>` : ''}</div>
+          <div class="rrow"><span>Tags</span><b class="dir">${(() => { const t = tagDefaults(m); return esc([t.title, t.artist].filter(Boolean).join(' · ') || '–') + (t.chapters ? ` · ${tlEntries(m, L).list.length} Kapitel` : '') + (t.cover !== 'none' ? ' · Cover' : ''); })()}</b><div class="rch sv"><button data-r="tags">Bearbeiten</button></div></div></div>
         <div class="rprog" id="rProg" ${exporting ? '' : 'hidden'}><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
         <div class="row2b"><button class="btn pri" data-r="go" ${exporting ? 'hidden' : ''}>${rg ? 'Bereich rendern' : 'Mix rendern'}</button><button class="btn" data-r="stop" ${exporting ? '' : 'hidden'}>Abbrechen</button></div></div>
       <div class="rc"><div class="vdh"><b>Tracklist mit Zeitmarken</b></div>
@@ -1412,6 +1523,7 @@ function renderSheet() {
     if (d.fmt) { S.fmt = d.fmt; saveUi(); return draw(); } if (d.mg != null) { S.mgain = +d.mg; saveUi(); return draw(); }
     if (d.rg) { if (d.rg === 'x') delete m.rng; else if (d.rg === 'sel') { const x = L.X[ED.selT]; if (x) m.rng = { a: Math.max(0, L.tOfB(x.bTs - 16)), b: Math.min(L.total, L.tOfB(x.bTe + 16)) }; } else { const T = L.tOfB(Math.round(L.bOfT(clamp(MP.cur, 0, L.total)) / 4) * 4), r = m.rng || { a: 0, b: L.total }; r[d.rg] = T; m.rng = r; } saveMixes(); if (ED.on) edDraw(); return draw(); }
     if (d.tl) { ED.tl = d.tl; return draw(); }
+    if (d.r === 'tags') return tagSheet(m, L, draw);
     if (d.sv === 'share') { S.saveMode = 'share'; saveUi(); return draw(); }
     if (d.sv === 'pick') { S.saveMode = 'dir'; const r = await pickFolder(); saveUi(); if (r) toast(`Speicherort: ${r.name}`); return draw(); }
     if (d.r === 'copy') { const txt = box.dataset.txt; try { await navigator.clipboard.writeText(txt); } catch { const ta = box.querySelector('textarea'); ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', ''); } return toast('Zeitmarken kopiert'); }
@@ -2155,7 +2267,7 @@ async function runQueue() {
   S.tracks = (await DB.all('tracks')).sort((a, b) => (a.added || 0) - (b.added || 0));
   { const r = await DB.get('kv', 'mixes'); S.mixes = (r && r.v) || []; S.mixes.forEach(fixMix); }
   try { S.vdHint = localStorage.getItem('vdHint') === '1'; } catch { }
-  S.folders = await DB.all('folders'); { const u = await DB.get('kv', 'mobile'); S.pl = u && u.pl && fold(u.pl) ? u.pl : null; if (u) { if (u.set) Object.assign(SET, u.set); S.sort = u.sort || 'added'; S.mgain = u.mgain || 0; if (u.fmt) S.fmt = u.fmt; S.pastePos = !!u.pastePos; S.saveDir = u.saveDir || null; S.saveMode = u.saveMode || 'dir'; } }
+  S.folders = await DB.all('folders'); { const u = await DB.get('kv', 'mobile'); S.pl = u && u.pl && fold(u.pl) ? u.pl : null; if (u) { if (u.set) Object.assign(SET, u.set); S.sort = u.sort || 'added'; S.mgain = u.mgain || 0; S.dj = u.dj || ''; if (u.fmt) S.fmt = u.fmt; S.pastePos = !!u.pastePos; S.saveDir = u.saveDir || null; S.saveMode = u.saveMode || 'dir'; } }
   { const r = await DB.get('kv', 'presets'); S.presets = (r && r.v) || []; } { const r = await DB.get('kv', 'vdpre'); S.vdPre = (r && r.v) || []; }
   for (const t of S.tracks) if (t.status === 'läuft' || t.status === 'wartet' || (!t.bpm && t.status !== 'Fehler')) t.status = 'wartet';
   const v = (location.hash || '').slice(1); go(VIEWS.some(x => x.k === v) ? v : 'start');
