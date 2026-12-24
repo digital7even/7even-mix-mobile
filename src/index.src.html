@@ -93,8 +93,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sgv { font-size: 11.5px; color: #6f6f7a; text-align: center; padding-top: 2px }
 .sg .er .es .sb { min-width: 38px; padding: 0 } .sg .er { gap: 6px } .sg h6 span { font: 700 12px P; color: #d9c2ff }
 @media (orientation: landscape) { .sheet-bg.setg:not(.side) .sheet { width: min(1000px, 98vw); padding: 8px 12px 10px; max-height: 100vh } .sheet-bg.setg:not(.side) .grab { display: none } .sheet-bg.setg:not(.side) .shtop { position: absolute; top: 6px; right: 6px; left: auto; margin: 0; padding: 0; min-height: 0; background: none } .sheet-bg.setg:not(.side) .sheet { position: relative }
-  .sheet-bg.setg:not(.side) .sgw { display: grid; grid-template-columns: 1.1fr 1.15fr .75fr; grid-template-rows: auto 1fr; gap: 8px; align-items: stretch }
-  .sheet-bg.setg:not(.side) .sg-a { grid-row: 1 / 3 } .sheet-bg.setg:not(.side) .sg-m { grid-column: 2; grid-row: 1 } .sheet-bg.setg:not(.side) .sg-d { grid-column: 2; grid-row: 2 } .sheet-bg.setg:not(.side) .sg-h { grid-column: 3; grid-row: 1 / 3 }
+  .sheet-bg.setg:not(.side) .sgw { display: grid; grid-template-columns: 1.1fr 1.15fr .75fr; grid-template-rows: auto auto 1fr; gap: 8px; align-items: stretch }
+  .sheet-bg.setg:not(.side) .sg-a { grid-column: 1; grid-row: 1 / 3 } .sheet-bg.setg:not(.side) .sg-e { grid-column: 1; grid-row: 3 } .sheet-bg.setg:not(.side) .sg-m { grid-column: 2; grid-row: 1 } .sheet-bg.setg:not(.side) .sg-d { grid-column: 2; grid-row: 2 / 4 } .sheet-bg.setg:not(.side) .sg-h { grid-column: 3; grid-row: 1 / 4 }
   .sheet-bg.setg:not(.side) .sg-h .sg2 { grid-template-columns: 1fr } .sheet-bg.setg:not(.side) .sg { padding: 7px 9px; gap: 5px } .sheet-bg.setg:not(.side) .sgr > span { width: 48px } }
 /* Kurze Hinweise mit ⓘ */
 .lbl.hnt { display: flex; align-items: center; gap: 6px } .ib { width: 18px; height: 18px; min-height: 0; border-radius: 50%; border: 1px solid #6b5a8a; background: rgba(155,44,255,.12); color: #d9c2ff; font: italic 700 11px Georgia, serif; display: inline-grid; place-items: center; padding: 0; flex: none }
@@ -1082,7 +1082,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-hint
 // Standards für neue Übergänge und Mixe
 const defPreset = () => allPresets().find(p => p.id === SET.aPre) || BUILTIN[0];
 function settingsSheet() {
-  const P = defPreset(), sec = (ic, t, body) => `<section class="sg sg-${ic === '∿' ? 'a' : ic === '⇄' ? 'm' : ic === 'Aa' ? 'd' : 'h'}"><h6><span>${ic}</span>${t}</h6>${body}</section>`;
+  const P = defPreset(), sec = (ic, t, body) => `<section class="sg sg-${ic === '∿' ? 'a' : ic === '⇄' ? 'm' : ic === 'Aa' ? 'd' : ic === '⤓' ? 'e' : 'h'}"><h6><span>${ic}</span>${t}</h6>${body}</section>`;
   const bg = sheet(`<div class="sgh"><b>Einstellungen</b><small>Version ${APPV}${betaOn() ? ' · Beta' : ''}</small></div><div class="sgw">
     ${sec('∿', 'Analyse', `${hint('Tempo-Bereich der Erkennung', 'Halbe oder doppelte Tempi werden in diesen Bereich gelegt. Ein geänderter Bereich gilt für neu hinzugefügte Tracks – vorhandene: Track gedrückt halten → ⋯ → Neu analysieren.')}
       <div class="er"><span>Von</span><div class="es"><button class="sb" data-s="lo:-5">−5</button><b>${SET.bpmLo}</b><button class="sb" data-s="lo:5">+5</button></div><span>Bis</span><div class="es"><button class="sb" data-s="hi:-5">−5</button><b>${SET.bpmHi}</b><button class="sb" data-s="hi:5">+5</button></div></div>
@@ -1093,6 +1093,7 @@ function settingsSheet() {
       <div class="sgr"><span>Takte</span><div class="seg sm">${[8, 16, 32].map(v => `<button data-s="bars:${v}" class="${(SET.aBars || 16) === v ? 'on' : ''}">${v}</button>`).join('')}</div></div>
       <div class="sgr"><span>Vorlage</span><button class="btn sm" data-s="pre">${esc(P.name)} ▾</button></div>
       <button class="tgl ${SET.newKl !== false ? 'on' : ''}" data-s="kl"><i></i><span>Keylock in neuen Mixen</span></button>`)}
+    ${sec('⤓', 'Export', `<button class="tgl ${SET.noBrand ? 'on' : ''}" data-s="brand"><i></i><span>7evenMIX-Branding ausblenden</span></button>${hint('Kein 7evenMIX in Bildern und Dateinamen.', 'Gilt für Story-Bilder und -Videos, Snippets, Mixe und Tracklisten. Ausgeschaltet steht ein dezenter Hinweis auf 7evenMIX unten in Story-Bildern und vorn im Dateinamen.')}`)}
     ${sec('Aa', 'Anzeige', `<div class="sgr"><span>Sprache</span><div class="seg sm">${[['de', 'Deutsch'], ['en', 'English']].map(([k, n]) => `<button data-s="lang:${k}" class="${UI_LANG === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <button class="tgl ${!SET.longHints ? 'on' : ''}" data-s="hints"><i></i><span>Kurze Hinweise</span></button>${hint('Mehr Infos per Tipp auf i', 'Ausgeschaltet stehen überall die ausführlichen Erklärungen direkt unter den Einstellungen.')}`)}
     ${sec('?', 'Hilfe & Updates', `<div class="sg2"><button class="btn" data-s="diag">⚡ Diagnose</button><button class="btn" data-s="report">🩺 Fehlerbericht</button><button class="btn" data-s="upd">⟳ Updates suchen</button><button class="btn" data-s="rel">Versionen</button></div>
@@ -1105,7 +1106,7 @@ function settingsSheet() {
     if (d === 'upd') { bg.remove(); toast('Suche nach Updates …'); return checkUpd(true); } if (d === 'rel') { bg.remove(); return showReleases(); }
     if (d === 'ver') { S.verTap = (S.verTap || 0) + 1; if (S.verTap >= 7 && !S.betaVis) { S.betaVis = true; toast('Beta-Kanal sichtbar'); return re(); } return; }
     if (d === 'beta') { const on = !betaOn(); b.classList.toggle('on', on); try { localStorage.setItem('betaUpd', on ? '1' : '0'); } catch { } toast(on ? 'Beta-Versionen eingeschaltet' : 'Nur freigegebene Versionen'); updHidden = false; REL = null; checkUpd(false); return; }
-    if (d === 'kl') { SET.newKl = SET.newKl === false; return re(); } if (d === 'hints') { SET.longHints = !SET.longHints; re(); return render(); }
+    if (d === 'kl') { SET.newKl = SET.newKl === false; return re(); } if (d === 'brand') { SET.noBrand = !SET.noBrand; saveUi(); return re(); } if (d === 'hints') { SET.longHints = !SET.longHints; re(); return render(); }
     if (d === 'pre') { const l = allPresets(), ps = sheet(`<b style="font:600 17px P;padding:0 6px">Standard-Vorlage</b><div class="lbl" style="padding:0 6px">Für jeden neuen Übergang</div>${l.map(p => `<button class="it${p.id === P.id ? ' on' : ''}" data-p="${p.id}">${esc(p.name)}${p.id === P.id ? ' ✓' : ''}</button>`).join('')}`);
       if (ED.on) ps.classList.add('side'); ps.onclick = ev => { if (ev.target === ps) return ps.remove(); const x = ev.target.closest('[data-p]'); if (!x) return; SET.aPre = x.dataset.p; ps.remove(); re(); }; return; }
     const [k, a, c] = d.split(':');
@@ -1812,7 +1813,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function mExport(ui) {
   if (exporting) return; mStop(); const { m: m0 } = mixL(), m = clone(m0), L = mixLayout(m, trk); if (!L.ok) return; const rg = rngOf(m, L), tA = rg ? rg.a : 0, tB = rg ? rg.b : L.total;
   const fmt = S.fmt || 'mp3-320', sr = 44100, total = tB - tA, N = Math.ceil(total * sr), kl = m.keylock !== false, mmss = v => `${Math.floor(v / 60)}m${String(Math.floor(v % 60)).padStart(2, '0')}s`;
-  const name = (('7evenMIX - ' + m.name).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || '7evenMIX') + (rg ? ` - Ausschnitt ${mmss(tA)}-${mmss(tB)}` : '') + (fmt === 'wav' ? '.wav' : '.mp3');
+  const name = outName(m.name) + (rg ? ` - Ausschnitt ${mmss(tA)}-${mmss(tB)}` : '') + (fmt === 'wav' ? '.wav' : '.mp3');
   exporting = true; RJ.abort = false; const t0 = performance.now(); let done = 0, stat = 'Starte …'; keepAwake(true);
   slog('Export', `Start: ${name} · ${fmtT(total)} · ${m.items.length} Tracks · Keylock ${kl ? 'an' : 'aus'}`);
   const show = () => ui && ui({ p: done / total, stat, el: (performance.now() - t0) / 1000, total, done, name });
@@ -1938,7 +1939,9 @@ async function snipEncode(res, fmt, tag) {
 async function snipSave(name, parts, type) {
   const dir = S.saveMode === 'share' ? null : S.saveDir, sink = fileSink(name, type, dir); for (const u of parts) await sink.write(u); await sink.close(true); return sink.where || '';
 }
-const snipName = (m, sfx, ext) => ((('7evenMIX - ' + m.name).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || '7evenMIX') + ' - ' + sfx + '.' + ext);
+// Dateiname für Exporte: mit „7evenMIX - “ davor, außer das Branding ist ausgeblendet
+const outName = base => ((SET.noBrand ? base : '7evenMIX - ' + base).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'Mix');
+const snipName = (m, sfx, ext) => outName(m.name + ' - ' + sfx) + '.' + ext;
 
 /* ---------- Cover & Tracklist als Bild oder Video (9:16 für Story und Reel) ---------- */
 const SOC_W = 1080, SOC_H = 1920;
@@ -2000,7 +2003,7 @@ function socDraw(g, R, o, st) {
   if (st) { // Video: Fortschritt und laufender Übergang
     const by = H - 150; g.fillStyle = 'rgba(255,255,255,.18)'; rrect(g, 120, by, W - 240, 10, 5); g.fill(); g.fillStyle = grad; rrect(g, 120, by, Math.max(10, (W - 240) * st.p), 10, 5); g.fill();
     if (mode === 'cover' && cur >= 0 && R.segs && R.segs[cur]) { const sg = R.segs[cur]; g.font = '400 34px P'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(fitTxt(g, '▶ ' + tlName({ artist: sg.to.artist || '', title: sg.to.title || sg.to.file || '' }), W - 200), W / 2, by - 50); } }
-  g.font = '500 24px P'; g.fillStyle = 'rgba(255,255,255,.45)'; g.textAlign = 'center'; g.fillText('MIXED WITH 7evenMIX', W / 2, H - 70);
+  if (!SET.noBrand) { g.font = '500 24px P'; g.fillStyle = 'rgba(255,255,255,.45)'; g.textAlign = 'center'; g.fillText('MIXED WITH 7evenMIX', W / 2, H - 70); }
 }
 // Video aufnehmen: Bild 30 fps, dazu das Snippet als Ton (in Echtzeit)
 async function socVideo(m, R, o, res, ui) {
@@ -2136,7 +2139,7 @@ function renderSheet() {
     if (d.sv === 'share') { S.saveMode = 'share'; saveUi(); return draw(); }
     if (d.sv === 'pick') { S.saveMode = 'dir'; const r = await pickFolder(); saveUi(); if (r) toast(`Speicherort: ${r.name}`); return draw(); }
     if (d.r === 'copy') { const txt = box.dataset.txt; try { await navigator.clipboard.writeText(txt); } catch { const ta = box.querySelector('textarea'); ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', ''); } return toast('Zeitmarken kopiert'); }
-    if (d.r === 'share') { const nm = ('7evenMIX - ' + m.name + ' - Tracklist').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() + ((ED.tl || 'youtube') === 'cue' ? '.cue' : '.txt'); try { await saveOut(nm, [new TextEncoder().encode(box.dataset.txt)], 'text/plain'); } catch (err) { toast('Teilen fehlgeschlagen: ' + (err.message || err)); } return; }
+    if (d.r === 'share') { const nm = outName(m.name + ' - Tracklist') + ((ED.tl || 'youtube') === 'cue' ? '.cue' : '.txt'); try { await saveOut(nm, [new TextEncoder().encode(box.dataset.txt)], 'text/plain'); } catch (err) { toast('Teilen fehlgeschlagen: ' + (err.message || err)); } return; }
     if (d.r === 'stop') { RJ.abort = true; return; }
     if (d.r === 'go') { if (SF() && S.saveMode !== 'share' && !(await folderOk())) { const r = await pickFolder(); if (!r) { S.saveMode = 'share'; saveUi(); toast('Kein Ordner gewählt – die Datei geht nach dem Rendern ins Teilen-Menü'); } else toast(`Speicherort: ${r.name}`); } draw(); box.querySelector('[data-r="go"]').hidden = true; box.querySelector('[data-r="stop"]').hidden = false; box.querySelectorAll('[data-fmt],[data-mg],[data-rg]').forEach(x => x.disabled = true);
       await mExport(prog); if (bg.isConnected) { const last = box.querySelector('#rSt').textContent, tm = box.querySelector('#rTm').textContent; draw(); const pg = box.querySelector('#rProg'); pg.hidden = false; pg.querySelector('i').style.width = '100%'; box.querySelector('#rSt').textContent = last; box.querySelector('#rTm').textContent = tm; } } };
@@ -2663,8 +2666,8 @@ const TL_PLAT = {
   soundcloud: { n: 'SoundCloud', d: 'Tracklist für die Beschreibung', make(T) { const long = T.dur >= 3600, w = String(T.list.length).length; return 'Tracklist:\n' + T.list.map((x, i) => `${String(i + 1).padStart(Math.max(2, w), '0')}. [${hms(x.at, long)}] ${tlName(x)}`).join('\n') + '\n'; } },
   mixcloud: { n: 'Mixcloud', d: 'Für „Tracklist & Timestamp“', make(T) { return T.list.map(x => `${x.artist || 'Unbekannt'} - ${x.title} - ${hms(x.at, true).padStart(8, '0')}`).join('\n') + '\n'; } },
   cue: { n: 'Cue-Datei', d: 'Für Player und CD', make(T) { const q = v => String(v || '').replace(/"/g, "'"), ff = t => { const f2 = Math.round(t * 75), mi = Math.floor(f2 / 4500), se = Math.floor(f2 % 4500 / 75), fr = f2 % 75, p = n => String(n).padStart(2, '0'); return `${p(mi)}:${p(se)}:${p(fr)}`; };
-    const fn = ('7evenMIX - ' + T.name).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() + ((S.fmt || 'mp3') === 'wav' ? '.wav' : '.mp3');
-    return `PERFORMER "7evenMIX"\nTITLE "${q(T.name)}"\nFILE "${q(fn)}" ${/\.wav$/.test(fn) ? 'WAVE' : 'MP3'}\n` + T.list.map((x, i) => `  TRACK ${String(i + 1).padStart(2, '0')} AUDIO\n    TITLE "${q(x.title)}"\n${x.artist ? `    PERFORMER "${q(x.artist)}"\n` : ''}    INDEX 01 ${ff(x.at)}`).join('\n') + '\n'; } },
+    const fn = outName(T.name) + ((S.fmt || 'mp3') === 'wav' ? '.wav' : '.mp3');
+    return `PERFORMER "${q(SET.noBrand ? (S.dj || '') : '7evenMIX')}"\nTITLE "${q(T.name)}"\nFILE "${q(fn)}" ${/\.wav$/.test(fn) ? 'WAVE' : 'MP3'}\n` + T.list.map((x, i) => `  TRACK ${String(i + 1).padStart(2, '0')} AUDIO\n    TITLE "${q(x.title)}"\n${x.artist ? `    PERFORMER "${q(x.artist)}"\n` : ''}    INDEX 01 ${ff(x.at)}`).join('\n') + '\n'; } },
   text: { n: 'Allgemein', d: 'Mit BPM und Tonart', make(T) { const long = T.dur >= 3600; return `${T.name}${T.part ? ' (Ausschnitt)' : ''}\n${T.bpm.toFixed(2)} BPM · ${fmtT(T.dur)}\n\n` + T.list.map(x => `${hms(x.at, long).padStart(long ? 7 : 5, '0')}  ${tlName(x)}${x.bpm ? `  [${x.bpm.toFixed(1)} BPM, ${x.key}]` : ''}`).join('\n') + '\n'; } }
 };
 function tracklistSheet(plat) {
@@ -2676,7 +2679,7 @@ function tracklistSheet(plat) {
   bg.onclick = async e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tl) { bg.remove(); return tracklistSheet(b.dataset.tl); }
     if (b.dataset.a === 'copy') { try { await navigator.clipboard.writeText(txt); toast('Tracklist kopiert'); } catch { const ta = bg.querySelector('textarea'); ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', ''); toast('Tracklist kopiert'); } }
-    if (b.dataset.a === 'share') { const nm = ('7evenMIX - ' + m.name + ' - Tracklist').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() + (plat === 'cue' ? '.cue' : '.txt'); try { await saveOut(nm, [new TextEncoder().encode(txt)], 'text/plain'); } catch (err) { toast('Teilen fehlgeschlagen: ' + (err.message || err)); } } };
+    if (b.dataset.a === 'share') { const nm = outName(m.name + ' - Tracklist') + (plat === 'cue' ? '.cue' : '.txt'); try { await saveOut(nm, [new TextEncoder().encode(txt)], 'text/plain'); } catch (err) { toast('Teilen fehlgeschlagen: ' + (err.message || err)); } } };
 }
 
 /* ---------- Vocal-Drop ----------
