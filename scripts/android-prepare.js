@@ -70,6 +70,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SaveFolderPlugin.class);
         registerPlugin(SmartSyncPlugin.class);
+        registerPlugin(FsPlugin.class);
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -368,5 +369,118 @@ public class SmartSyncPlugin extends Plugin {
   if (!m.includes('usesCleartextTraffic')) m = m.replace(/<application\b/, '<application android:usesCleartextTraffic="true"');
   if (!m.includes('ACCESS_WIFI_STATE')) m = m.replace(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />');
   if (!m.includes('android.permission.INTERNET')) m = m.replace(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.INTERNET" />');
+  fs.writeFileSync(man, m); }
+
+// Dateibrowser: Zugriff auf alle Ordner (Android „Zugriff auf alle Dateien“), Ordner auflisten und anlegen, Dateien direkt schreiben
+fs.writeFileSync(path.join(path.dirname(MA), 'FsPlugin.java'), `package de.digital7even.mix;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.Settings;
+import android.util.Base64;
+import androidx.core.app.ActivityCompat;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.UUID;
+
+@CapacitorPlugin(name = "Fs")
+public class FsPlugin extends Plugin {
+    private final HashMap<String, FileOutputStream> outs = new HashMap<>();
+    private final HashMap<String, File> files = new HashMap<>();
+
+    private boolean all() {
+        if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+        return getContext().checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        JSObject r = new JSObject(); r.put("all", all()); r.put("api", Build.VERSION.SDK_INT);
+        JSArray roots = new JSArray(); String main = Environment.getExternalStorageDirectory().getAbsolutePath();
+        try { for (File f : getContext().getExternalFilesDirs(null)) { if (f == null) continue; String p = f.getAbsolutePath(); int i = p.indexOf("/Android/data/");
+            if (i > 0) { JSObject o = new JSObject(); String root = p.substring(0, i); o.put("path", root); o.put("primary", root.equals(main)); roots.put(o); } } } catch (Exception e) { }
+        if (roots.length() == 0) { JSObject o = new JSObject(); o.put("path", main); o.put("primary", true); roots.put(o); }
+        r.put("roots", roots); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void grant(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                try { getActivity().startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getContext().getPackageName()))); }
+                catch (Exception e) { getActivity().startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)); }
+            } else ActivityCompat.requestPermissions(getActivity(), new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE }, 7707);
+            call.resolve();
+        } catch (Exception e) { call.reject("Einstellungen nicht erreichbar"); }
+    }
+
+    @PluginMethod
+    public void list(PluginCall call) {
+        File d = new File(call.getString("path", "")); File[] l = d.listFiles();
+        if (l == null) { call.reject("Kein Zugriff auf diesen Ordner"); return; }
+        Arrays.sort(l, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+        JSArray dirs = new JSArray(), fl = new JSArray();
+        for (File f : l) { JSObject o = new JSObject(); o.put("name", f.getName());
+            if (f.isDirectory()) { String[] k = f.list(); o.put("n", k == null ? 0 : k.length); dirs.put(o); } else { o.put("size", f.length()); fl.put(o); } }
+        JSObject r = new JSObject(); r.put("path", d.getAbsolutePath()); r.put("dirs", dirs); r.put("files", fl); r.put("canWrite", d.canWrite()); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void mkdir(PluginCall call) {
+        String n = call.getString("name", "").replaceAll("[\\\\\\\\/:*?\\"<>|]", "_").trim();
+        if (n.isEmpty() || n.startsWith(".")) { call.reject("Ungültiger Name"); return; }
+        File d = new File(call.getString("path", ""), n);
+        if (d.isDirectory() || d.mkdirs()) { JSObject r = new JSObject(); r.put("path", d.getAbsolutePath()); call.resolve(r); } else call.reject("Ordner konnte nicht angelegt werden");
+    }
+
+    @PluginMethod
+    public void check(PluginCall call) {
+        File d = new File(call.getString("path", "")); JSObject r = new JSObject(); r.put("ok", all() && d.isDirectory() && d.canWrite()); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void open(PluginCall call) {
+        try {
+            File d = new File(call.getString("path", "")); if (!d.isDirectory()) d.mkdirs();
+            String name = call.getString("name", "Datei").replaceAll("[\\\\\\\\/:*?\\"<>|]", "_"); int dot = name.lastIndexOf('.');
+            String stem = dot > 0 ? name.substring(0, dot) : name, ext = dot > 0 ? name.substring(dot) : "";
+            File f = new File(d, name); for (int k = 2; f.exists(); k++) f = new File(d, stem + " (" + k + ")" + ext);
+            String id = UUID.randomUUID().toString(); outs.put(id, new FileOutputStream(f)); files.put(id, f);
+            JSObject r = new JSObject(); r.put("id", id); r.put("name", f.getName()); call.resolve(r);
+        } catch (Exception e) { call.reject("Datei konnte nicht angelegt werden: " + e.getMessage()); }
+    }
+
+    @PluginMethod
+    public void write(PluginCall call) {
+        FileOutputStream o = outs.get(call.getString("id", "")); if (o == null) { call.reject("Datei nicht offen"); return; }
+        try { o.write(Base64.decode(call.getString("data", ""), Base64.NO_WRAP)); call.resolve(); } catch (Exception e) { call.reject("Schreiben fehlgeschlagen: " + e.getMessage()); }
+    }
+
+    @PluginMethod
+    public void close(PluginCall call) {
+        String id = call.getString("id", ""); FileOutputStream o = outs.remove(id); File f = files.remove(id);
+        try { if (o != null) o.close(); } catch (Exception e) { }
+        if (f != null) MediaScannerConnection.scanFile(getContext(), new String[] { f.getAbsolutePath() }, null, null); // sofort in Musik-, Galerie- und Datei-Apps sichtbar
+        JSObject r = new JSObject(); r.put("path", f != null ? f.getAbsolutePath() : ""); call.resolve(r);
+    }
+}
+`);
+{ const man = path.join(R, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'); let m = fs.readFileSync(man, 'utf8');
+  if (!m.includes('MANAGE_EXTERNAL_STORAGE')) m = m.replace(/(<manifest[^>]*>)/, '$1\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />');
+  if (!m.includes('requestLegacyExternalStorage')) m = m.replace(/<application\b/, '<application android:requestLegacyExternalStorage="true"');
   fs.writeFileSync(man, m); }
 console.log(`Android angepasst: Vollbild, Icons, ${n} Startbilder, Version ${versionName || '-'} (${versionCode || '-'}), ${signed ? 'fester Schlüssel' : 'Test-Schlüssel'}`);
