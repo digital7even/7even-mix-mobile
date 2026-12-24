@@ -17,9 +17,11 @@
   --grad: linear-gradient(90deg, #ff2e93, #8b5cff, #2ea8ff); --logo: linear-gradient(100deg, #ff9f2e 0%, #fe5f6a 22%, #e0349f 42%, #a634e7 60%, #4a86ef 80%, #00d6c4 100%); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px) }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 html, body { height: 100%; background: var(--bg); color: #f2f2f2; font: 15px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif; overscroll-behavior: none }
-body { display: flex; flex-direction: column; padding-top: var(--st); user-select: none }
+body { display: flex; flex-direction: column; user-select: none }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
-.ab { height: 58px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px }
+.ab { position: fixed; top: 0; left: 0; right: 0; z-index: 8; height: calc(58px + var(--st)); padding: var(--st) 16px 0; display: flex; align-items: center; gap: 10px }
+/* Glas: dunkel, leicht durchscheinend – der Inhalt schimmert beim Scrollen verschwommen durch */
+.ab, nav { background: rgba(14, 14, 16, .5); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%) } .ab { border-bottom: 1px solid rgba(255, 255, 255, .06) }
 .ab h1 { font: 700 22px P; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .ab .stp { display: block; font: 600 10.5px P; letter-spacing: .08em; text-transform: uppercase; background: linear-gradient(90deg, #ff8a3d, #ff2e93, #8b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: -3px }
 .ab .lg { height: 28px }
@@ -132,7 +134,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .wv { display: block; width: 100%; border-radius: 10px; background: #0b0b0b; touch-action: none }
 .zwrap { position: relative; flex: 1; min-height: 110px }
 .zwrap #gZm { position: absolute; inset: 0; height: 100% }
-main.fit { display: flex; flex-direction: column; padding-bottom: 12px } main.fit .foot { display: none }
+main.fit { display: flex; flex-direction: column; padding-bottom: calc(12px + 66px + var(--sb)) } main.fit .foot { display: none }
 main.fit #v-grid.on { flex: 1; min-height: 520px; gap: 10px }
 .zwrap .hold { position: absolute; top: 8px; right: 8px; padding: 5px 9px; border-radius: 9px; background: #ff2e93; font: 600 12px P; pointer-events: none }
 .zwrap .tip { position: absolute; left: 8px; bottom: 8px; padding: 5px 9px; border-radius: 9px; background: rgba(18, 18, 18, .9); border: 1px solid #333; font-size: 11.5px; color: #ccc; pointer-events: none; transition: opacity .4s }
@@ -150,9 +152,9 @@ main.fit #v-grid.on { flex: 1; min-height: 520px; gap: 10px }
 .ab .mob { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid #555; border-radius: 5px; font: 500 9.5px/1.2 P; letter-spacing: .12em; color: #bbb; position: relative; top: -2px }
 /* Wortmarke wie am Desktop: „7even“ mit Farbverlauf, „MIX“ leicht */
 .ab .wm { font: 300 22px/1 P; letter-spacing: .01em } .ab .wm b { font-weight: 500; letter-spacing: 0; background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent }
-main { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 96px; -webkit-overflow-scrolling: touch }
+main { flex: 1; min-height: 0; overflow-y: auto; padding: calc(62px + var(--st)) 16px calc(96px + 66px + var(--sb)); -webkit-overflow-scrolling: touch; scroll-padding-top: calc(62px + var(--st)) }
 .view { display: none; flex-direction: column; gap: 14px } .view.on { display: flex }
-nav { flex: none; display: flex; background: #121212; border-top: 1px solid var(--line); padding-bottom: var(--sb) }
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; border-top: 1px solid rgba(255, 255, 255, .07); padding-bottom: var(--sb) }
 nav button { flex: 1; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--mute) }
 nav button i { width: 54px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-style: normal }
 nav button svg { width: 21px; height: 21px }
@@ -1500,7 +1502,7 @@ document.addEventListener('pointerdown', e => { const h = e.target.closest('#oLi
   Object.assign(OD, { i: +row.dataset.oi, to: +row.dataset.oi, y0: e.clientY, row, rows, hgt, id: e.pointerId, sc: $('main').scrollTop }); row.classList.add('lift'); h.setPointerCapture(e.pointerId);
   if (navigator.vibrate) try { navigator.vibrate(10); } catch { } });
 document.addEventListener('pointermove', e => { if (OD.i == null || e.pointerId !== OD.id) return;
-  const mn = $('main'), r = mn.getBoundingClientRect(); if (e.clientY > r.bottom - 50) mn.scrollTop += 8; else if (e.clientY < r.top + 50) mn.scrollTop -= 8;
+  const mn = $('main'), top = $('#ab').getBoundingClientRect().bottom, bot = $('#nav').getBoundingClientRect().top; if (e.clientY > bot - 50) mn.scrollTop += 8; else if (e.clientY < top + 50) mn.scrollTop -= 8; // Kopf- und Navigationsleiste liegen über dem Inhalt
   const dy = e.clientY - OD.y0 + (mn.scrollTop - OD.sc), n = OD.rows.length; OD.to = Math.max(0, Math.min(n - 1, OD.i + Math.round(dy / OD.hgt)));
   OD.row.style.transform = `translateY(${dy}px)`;
   OD.rows.forEach((x, k) => { if (k === OD.i) return; const sh = OD.to > OD.i && k > OD.i && k <= OD.to ? -OD.hgt : OD.to < OD.i && k < OD.i && k >= OD.to ? OD.hgt : 0; x.style.transform = sh ? `translateY(${sh}px)` : ''; }); });
