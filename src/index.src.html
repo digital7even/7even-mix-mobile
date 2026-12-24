@@ -1986,6 +1986,24 @@ async function snipEncode(res, fmt, tag) {
   try { const parts = tag ? [tag] : []; for (let j = 0; j < n; j += sr * 10) { const e = Math.min(n, j + sr * 10); parts.push(await enc.enc(li.slice(j, e), ri.slice(j, e))); /* Kopie: der Worker übernimmt den Speicher */ } const f = await enc.flush(); if (f.length) parts.push(f); return parts; }
   finally { enc.end(); }
 }
+// Bild oder Video fertig: fragen, ob es in die Galerie soll oder geteilt wird
+function mediaAsk(kind, name) {
+  return new Promise(done => { const bg = sheet(`<div class="ssh"><span class="ssi">${kind === 'vid' ? '🎬' : '🖼'}</span><span><b>${kind === 'vid' ? 'Video fertig' : 'Bild fertig'}</b><small>${esc(name)}</small></span></div>
+    <button class="ssv on" data-v="gal"><b>In Galerie speichern</b><small>${kind === 'vid' ? 'Unter Filme' : 'Unter Bilder'} im Album „${esc(galAlbum())}“ – direkt für Instagram, TikTok & Co. bereit</small></button>
+    <button class="ssv" data-v="share"><b>Teilen</b><small>An eine App senden, z. B. Instagram, WhatsApp oder Drive</small></button>`); bg.classList.add('ssw'); let fin = false;
+    const watch = setInterval(() => { if (!bg.isConnected && !fin) { fin = true; clearInterval(watch); done(null); } }, 400);
+    bg.onclick = e => { if (e.target === bg) { fin = true; clearInterval(watch); bg.remove(); return done(null); } const b = e.target.closest('[data-v]'); if (!b) return; fin = true; clearInterval(watch); bg.remove(); done(b.dataset.v); }; });
+}
+const galAlbum = () => SET.noBrand ? 'Mixe' : '7evenMIX';
+async function mediaOut(name, blob, type, kind) {
+  const F = FSP(); if (!F && !window.Capacitor) { await snipSave(name, [new Uint8Array(await blob.arrayBuffer())], type); return fmtS('Fertig: {0}', name); } // Browser: herunterladen
+  const to = await mediaAsk(kind, name); if (!to) return 'Nicht gespeichert';
+  const u8 = new Uint8Array(await blob.arrayBuffer());
+  if (to === 'gal' && F) { const b64 = x => { let s2 = ''; for (let i = 0; i < x.length; i += 0x8000) s2 += String.fromCharCode.apply(null, x.subarray(i, i + 0x8000)); return btoa(s2); };
+    const { id } = await F.galOpen({ name, mime: type, album: galAlbum() }); for (let o = 0; o < u8.length; o += 2 << 20) await F.write({ id, data: b64(u8.subarray(o, o + (2 << 20))) }); await F.close({ id });
+    return fmtS('In der Galerie gespeichert: {0}', name); }
+  const sink = fileSink(name, type, null); await sink.write(u8); await sink.close(true); return fmtS('Geteilt: {0}', name);
+}
 // Speichern wie beim Mix: gewählter Ordner oder Teilen-Menü
 async function snipSave(name, parts, type) {
   const dir = S.saveMode === 'share' ? null : S.saveDir, sink = fileSink(name, type, dir); for (const u of parts) await sink.write(u); await sink.close(true); return sink.where || '';
@@ -2131,17 +2149,17 @@ async function rTabClick(b, box, m, L, redraw) {
     catch (err) { if (err !== ABORT) toast('Snippet: ' + (err.message || err)); } finally { exporting = false; if (!SSY.busy) keepAwake(false); }
     return redraw(), true; }
   if (d.s === 'go' || d.s === 'vid' || d.s === 'img') {
-    if ((SF() || FSP()) && S.saveMode !== 'share' && !(await folderOk())) { const r = await pickFolder(); if (!r) { S.saveMode = 'share'; saveUi(); } }
+    if (d.s === 'go' && (SF() || FSP()) && S.saveMode !== 'share' && !(await folderOk())) { const r = await pickFolder(); if (!r) { S.saveMode = 'share'; saveUi(); } }
     const t0 = performance.now(); rBusy(box, true); RJ.abort = false; exporting = true; keepAwake(true); let msg = '';
     try {
       if (d.s === 'img') { o.img = o.bg === 'own' ? await socBgImg(m) : null; const R = await socPrep(m, L, o), cv = CVMK(SOC_W, SOC_H); socDraw(cv.getContext('2d'), R, o, null);
         const bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', .93)), nm = snipName(m, o.mode === 'cover' ? 'Cover' : o.mode === 'list' ? 'Tracklist' : 'Cover und Tracklist', 'jpg');
-        const wh = await snipSave(nm, [new Uint8Array(await bl.arrayBuffer())], 'image/jpeg'); msg = wh ? fmtS('Gespeichert in {0}: {1}', wh, nm) : fmtS('Fertig: {0}', nm); }
+        msg = await mediaOut(nm, bl, 'image/jpeg', 'img'); }
       else { const res = await snipRender(m, o.bars, p => rProgUi(box, d.s === 'vid' ? p * .35 : p * .9, 'Erstelle Snippet …', t0));
         if (d.s === 'go') { const fmt = S.fmt || 'mp3-320', tg = tagDefaults(m); let tag = null; if (fmt !== 'wav') try { const cv = await mixArt(m, L, true); tag = id3Tag({ title: (tg.title || m.name) + ' (Snippet)', artist: tg.artist, album: tg.album, genre: tg.genre, year: tg.year, cover: cv ? await canvasJpeg(cv instanceof HTMLCanvasElement ? cv : (() => { const c = CVMK(1400, 1400); c.getContext('2d').drawImage(cv, 0, 0, 1400, 1400); return c; })()) : null, chapters: [] }); } catch { }
           rProgUi(box, .92, 'Speichere …', t0); const nm = snipName(m, 'Snippet', fmt === 'wav' ? 'wav' : 'mp3'), wh = await snipSave(nm, await snipEncode(res, fmt, tag), fmt === 'wav' ? 'audio/wav' : 'audio/mpeg'); msg = wh ? fmtS('Gespeichert in {0}: {1}', wh, nm) : fmtS('Fertig: {0}', nm); }
         else { o.img = o.bg === 'own' ? await socBgImg(m) : null; const R = await socPrep(m, L, o); const v = await socVideo(m, R, o, res, p => rProgUi(box, .35 + p * .63, 'Nehme Video auf …', t0));
-          rProgUi(box, .99, 'Speichere …', t0); const nm = snipName(m, 'Snippet-Video', v.ext), wh = await snipSave(nm, [new Uint8Array(await v.blob.arrayBuffer())], v.blob.type); msg = wh ? fmtS('Gespeichert in {0}: {1}', wh, nm) : fmtS('Fertig: {0}', nm); } }
+          rProgUi(box, .99, 'Video fertig', t0); msg = await mediaOut(snipName(m, 'Snippet-Video', v.ext), v.blob, v.blob.type, 'vid'); } }
       slog('Snippet', msg); rProgUi(box, 1, msg, t0);
     } catch (err) { msg = err === ABORT ? 'Abgebrochen' : 'Fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error('Snippet:', err); rProgUi(box, 0, msg, t0); }
     finally { exporting = false; if (!SSY.busy) keepAwake(false); rBusy(box, false); }

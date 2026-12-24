@@ -375,12 +375,14 @@ public class SmartSyncPlugin extends Plugin {
 fs.writeFileSync(path.join(path.dirname(MA), 'FsPlugin.java'), `package de.digital7even.mix;
 
 import android.Manifest;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
 import androidx.core.app.ActivityCompat;
@@ -392,6 +394,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -399,8 +402,9 @@ import java.util.UUID;
 
 @CapacitorPlugin(name = "Fs")
 public class FsPlugin extends Plugin {
-    private final HashMap<String, FileOutputStream> outs = new HashMap<>();
+    private final HashMap<String, OutputStream> outs = new HashMap<>();
     private final HashMap<String, File> files = new HashMap<>();
+    private final HashMap<String, Uri> pend = new HashMap<>();
 
     private boolean all() {
         if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
@@ -464,16 +468,39 @@ public class FsPlugin extends Plugin {
         } catch (Exception e) { call.reject("Datei konnte nicht angelegt werden: " + e.getMessage()); }
     }
 
+    // In die Galerie: Bilder nach Bilder/<Album>, Videos nach Filme/<Album> (ab Android 10 über MediaStore, davor als Datei)
+    @PluginMethod
+    public void galOpen(PluginCall call) {
+        try {
+            String name = call.getString("name", "Datei").replaceAll("[\\\\\\\\/:*?\\"<>|]", "_"), mime = call.getString("mime", "image/jpeg"), album = call.getString("album", "7evenMIX").replaceAll("[\\\\\\\\/:*?\\"<>|]", "_");
+            boolean video = mime.startsWith("video"); String id = UUID.randomUUID().toString();
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, (video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES) + "/" + album); v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                Uri coll = video ? MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+                Uri u = getContext().getContentResolver().insert(coll, v); if (u == null) { call.reject("Galerie nicht verfügbar"); return; }
+                outs.put(id, getContext().getContentResolver().openOutputStream(u)); pend.put(id, u);
+            } else {
+                File d = new File(Environment.getExternalStoragePublicDirectory(video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES), album); d.mkdirs();
+                int dot = name.lastIndexOf('.'); String stem = dot > 0 ? name.substring(0, dot) : name, ext = dot > 0 ? name.substring(dot) : "";
+                File f = new File(d, name); for (int k = 2; f.exists(); k++) f = new File(d, stem + " (" + k + ")" + ext);
+                outs.put(id, new FileOutputStream(f)); files.put(id, f);
+            }
+            JSObject r = new JSObject(); r.put("id", id); call.resolve(r);
+        } catch (Exception e) { call.reject("Speichern in der Galerie fehlgeschlagen: " + e.getMessage()); }
+    }
+
     @PluginMethod
     public void write(PluginCall call) {
-        FileOutputStream o = outs.get(call.getString("id", "")); if (o == null) { call.reject("Datei nicht offen"); return; }
+        OutputStream o = outs.get(call.getString("id", "")); if (o == null) { call.reject("Datei nicht offen"); return; }
         try { o.write(Base64.decode(call.getString("data", ""), Base64.NO_WRAP)); call.resolve(); } catch (Exception e) { call.reject("Schreiben fehlgeschlagen: " + e.getMessage()); }
     }
 
     @PluginMethod
     public void close(PluginCall call) {
-        String id = call.getString("id", ""); FileOutputStream o = outs.remove(id); File f = files.remove(id);
+        String id = call.getString("id", ""); OutputStream o = outs.remove(id); File f = files.remove(id); Uri u = pend.remove(id);
         try { if (o != null) o.close(); } catch (Exception e) { }
+        if (u != null) { try { ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.IS_PENDING, 0); getContext().getContentResolver().update(u, v, null, null); } catch (Exception e) { } }
         if (f != null) MediaScannerConnection.scanFile(getContext(), new String[] { f.getAbsolutePath() }, null, null); // sofort in Musik-, Galerie- und Datei-Apps sichtbar
         JSObject r = new JSObject(); r.put("path", f != null ? f.getAbsolutePath() : ""); call.resolve(r);
     }

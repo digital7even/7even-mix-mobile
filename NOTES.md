@@ -1,12 +1,12 @@
 ## Neu in dieser Version
 
-- Snippet überarbeitet: Je Übergang kommen jetzt 2 Takte davor und dann die ersten 4 Takte des Übergangs (wählbar 4, 8 oder 16). Eingeblendet wird in 1 Sekunde, bevor der Übergang beginnt – so ist sein erster Takt voll zu hören. Das Ausblenden ist etwas sanfter.
-- Im Video springt die Markierung in der Tracklist genau dann weiter, wenn der Übergang beginnt.
+- **Galerie oder Teilen:** Nach dem Export eines Bildes oder Videos (Cover & Tracklist) fragt die App, ob es in die Galerie gespeichert oder geteilt werden soll.
+- Bilder landen unter Bilder, Videos unter Filme, jeweils im Album „7evenMIX“ (mit ausgeblendetem Branding: „Mixe“).
 
 ## New in this version
 
-- Snippet reworked: each transition now gets 2 bars before it, then the first 4 bars of the transition (choose 4, 8 or 16). It fades in over 1 second before the transition starts, so its first bar is fully audible. The fade-out is a little smoother.
-- In the video, the tracklist highlight moves on exactly when the transition begins.
+- **Gallery or share:** After exporting an image or video (Cover & tracklist), the app asks whether to save it to the gallery or share it.
+- Images go to Pictures, videos to Movies, each in the album "7evenMIX" (with branding hidden: "Mixes").
 
 ## Installation
 
