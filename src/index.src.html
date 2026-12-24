@@ -1945,17 +1945,18 @@ function tagSheet(m, L, onDone) {
     if (b.dataset.tg) { d[b.dataset.tg] = !d[b.dataset.tg]; b.classList.toggle('on', d[b.dataset.tg]); save(); if (b.dataset.tg === 'ctext') prev(); } };
 }
 /* ---------- Snippet: kurzer Teaser des ganzen Mixes ----------
-   Von jedem Übergang die ersten 8 (oder 16) Takte, jeweils 2 Sekunden weich in den nächsten übergeblendet. */
-const SN_FADE = 2, SNIP = { key: '', res: null };
-const socOf = m => Object.assign({ bars: 8, mode: 'both', bg: 'mix', bgT: 0, blur: .6 }, m.soc);
+   Je Übergang: 2 Takte davor (darin wird 1 Sekunde weich eingeblendet), dann die ersten 4 (8, 16) Takte des Übergangs,
+   am Ende 1 Sekunde ausgeblendet, während der nächste Abschnitt schon einblendet. So beginnt jeder Übergang voll hörbar. */
+const SN_FADE = 1, SN_LEAD = 2, SNIP = { key: '', res: null };
+const socOf = m => { const o = Object.assign({ bars: 4, mode: 'both', bg: 'mix', bgT: 0, blur: .6 }, m.soc); if (!m.soc || m.soc.v !== 2) o.bars = 4; o.v = 2; return o; }; // v2: neuer Standard 4 Takte
 function snipPlan(m, L, bars) {
-  const out = []; L.X.forEach((x, i) => { const a = x.Ts, b = Math.min(L.total, L.tOfB(x.bTs + bars * 4)); if (b - a > 1 && L.T[i + 1]) out.push({ i, a, b, from: L.T[i].t, to: L.T[i + 1].t }); }); return out;
+  const out = []; L.X.forEach((x, i) => { const a = Math.max(0, L.tOfB(x.bTs - SN_LEAD * 4)), b = Math.min(L.total, L.tOfB(x.bTs + bars * 4)); if (b - x.Ts > 1 && L.T[i + 1]) out.push({ i, a, b, t0: x.Ts, from: L.T[i].t, to: L.T[i + 1].t }); }); return out;
 }
 const snipLen = P => P.reduce((s, p) => s + (p.b - p.a), 0) + (P.length ? SN_FADE : 0);
 // Alle Abschnitte rendern und überblenden → { l, r, sr, segs: [{ at, dur, from, to }], dur }
 async function snipRender(m0, bars, ui) {
   const m = clone(m0), L = mixLayout(m, trk), P = snipPlan(m, L, bars), sr = 44100, kl = m.keylock !== false;
-  const key = JSON.stringify([m0.id, bars, m.items, m.trans, m.skip, S.mgain || 0, kl]); if (SNIP.key === key && SNIP.res) return SNIP.res;
+  const key = JSON.stringify([m0.id, bars, SN_LEAD, SN_FADE, m.items, m.trans, m.skip, S.mgain || 0, kl]); if (SNIP.key === key && SNIP.res) return SNIP.res;
   if (!P.length) throw new Error('Der Mix braucht mindestens einen Übergang');
   const dur = snipLen(P), N = Math.ceil(dur * sr) + 1, l = new Float32Array(N), r = new Float32Array(N), segs = []; let at = 0;
   for (let k = 0; k < P.length; k++) {
@@ -1970,7 +1971,7 @@ async function snipRender(m0, bars, ui) {
           let g = 1; if (w < fIn) g *= Math.sin(w / fIn * Math.PI / 2); if (w >= outAt) g *= Math.cos(Math.min(1, (w - outAt) / fOut) * Math.PI / 2);
           l[o] += cl[c0 + q] * g; r[o] += cr[c0 + q] * g; }
         ui && ui((k + w / n) / P.length, k, P.length); await yieldUi(); } });
-    segs.push({ at, dur: len, from: p.from, to: p.to }); at += len;
+    segs.push({ at: at + (p.t0 - p.a), dur: len, from: p.from, to: p.to }); at += len; // at: Beginn des Übergangs im Snippet (dann wechselt im Video die Markierung)
   }
   const res = { l, r, sr, segs, dur }; SNIP.key = key; SNIP.res = res; return res;
 }
@@ -2078,8 +2079,8 @@ async function imgSquare(file, size) { const b = await createImageBitmap(file), 
 function rTabs() { const t = ED.rtab || 'mix'; return `<div class="rtabs rch">${[['mix', 'Mix'], ['snip', 'Snippet'], ['soc', 'Cover & Tracklist']].map(([k, n]) => `<button data-rt="${k}" class="${t === k ? 'on' : ''}">${n}</button>`).join('')}</div>`; }
 function snipUi(box, m, L, head) {
   const o = socOf(m), P = snipPlan(m, L, o.bars), native = !!(SF() || FSP()), dirTxt = S.saveMode === 'share' || !native ? (native ? 'Teilen-Menü nach dem Rendern' : 'Download') : S.saveDir ? S.saveDir.name : 'beim ersten Rendern wählen';
-  box.innerHTML = head + `<div class="rc"><div class="cd2"><div class="lbl" style="padding:0">Von jedem Übergang die ersten Takte, jeweils ${SN_FADE} Sekunden weich in den nächsten übergeblendet – ein kurzer Teaser des ganzen Mixes.</div>
-      <div class="rrow"><span>Takte</span><div class="rch">${[8, 16].map(v => `<button data-sb="${v}" class="${o.bars === v ? 'on' : ''}">${fmtS('{0} Takte', v)}</button>`).join('')}</div></div>
+  box.innerHTML = head + `<div class="rc"><div class="cd2"><div class="lbl" style="padding:0">Je Übergang 2 Takte davor und die ersten Takte des Übergangs, jeweils 1 Sekunde weich übergeblendet – ein kurzer Teaser des ganzen Mixes.</div>
+      <div class="rrow"><span>Takte</span><div class="rch">${[4, 8, 16].map(v => `<button data-sb="${v}" class="${o.bars === v ? 'on' : ''}">${fmtS('{0} Takte', v)}</button>`).join('')}</div></div>
       <div class="rrow"><span>Format</span><div class="rch">${[['mp3-320', 'MP3 320'], ['mp3-256', '256'], ['mp3-192', '192'], ['wav', 'WAV']].map(([k, n]) => `<button data-fmt="${k}" class="${(S.fmt || 'mp3-320') === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div class="rrow"><span>Länge</span><b>${P.length ? fmtS('{0} Übergänge · ca. {1}', P.length, fmtT(snipLen(P))) : 'Mindestens zwei Tracks nötig'}</b></div>
       <div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b></div></div>
