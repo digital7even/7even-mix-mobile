@@ -152,7 +152,7 @@ main.fit #v-grid.on { flex: 1; min-height: 520px; gap: 10px }
 .ab .mob { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 6px 1px; border: 1px solid #555; border-radius: 5px; font: 500 9.5px/1.2 P; letter-spacing: .12em; color: #bbb; position: relative; top: -2px }
 /* Wortmarke wie am Desktop: „7even“ mit Farbverlauf, „MIX“ leicht */
 .ab .wm { font: 300 22px/1 P; letter-spacing: .01em } .ab .wm b { font-weight: 500; letter-spacing: 0; background: var(--logo); -webkit-background-clip: text; background-clip: text; color: transparent }
-main { flex: 1; min-height: 0; overflow-y: auto; padding: calc(62px + var(--st)) 16px calc(96px + 66px + var(--sb)); -webkit-overflow-scrolling: touch; scroll-padding-top: calc(62px + var(--st)) }
+main { flex: 1; min-height: 0; overflow-y: auto; padding: calc(62px + var(--st)) 16px calc(96px + 66px + var(--sb)); -webkit-overflow-scrolling: touch; scroll-padding-top: calc(62px + var(--st)); overscroll-behavior: none } /* kein Federn/Dehnen am Anfang und Ende */
 .view { display: none; flex-direction: column; gap: 14px } .view.on { display: flex }
 nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; border-top: 1px solid rgba(255, 255, 255, .07); padding-bottom: var(--sb) }
 nav button { flex: 1; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--mute) }

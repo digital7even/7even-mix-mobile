@@ -77,6 +77,8 @@ public class MainActivity extends BridgeActivity {
             getWindow().setAttributes(lp);
         }
         fullscreen();
+        // Kein Dehnen/Federn der ganzen Ansicht am Anfang und Ende einer Liste (Android 12+): Kopf- und Navigationsleiste bleiben ruhig
+        try { getBridge().getWebView().setOverScrollMode(android.view.View.OVER_SCROLL_NEVER); } catch (Exception e) { }
     }
 
     @Override
