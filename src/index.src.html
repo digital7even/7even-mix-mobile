@@ -111,7 +111,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #v-order .chips { overflow: visible; margin: 0; padding: 0 } #v-order .chips .chip { flex: 1 1 0; min-width: 0; padding: 0 6px; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 #dBox .dgr b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
 @media (orientation: portrait) { #dBox .rhd { flex-wrap: wrap } #dBox .rhd .dsum { order: 3; flex-basis: 100%; white-space: normal } }
-#tBox .rch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } @media (orientation: portrait) { #tBox .rch { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+#tBox .rch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } @media (orientation: portrait) { #tBox .rch { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 #med .chs.wr button { flex: 1 1 auto }
 /* Trackauswahl-Liste */
 .whl { position: fixed; inset: 0; z-index: 40; background: rgba(6, 6, 10, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); display: grid; place-items: center; transition: background .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease }
@@ -278,10 +278,15 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 #med .er.two input[type=range] { min-width: 0 } #med .er.two span { font-size: 11.5px } #med .er.two .v { min-width: 32px; font-size: 11px }
 #med .hd .sb.sm { min-width: 30px; height: 30px }
 .sheet-bg.secs-sh .secs { display: flex; flex-wrap: wrap; gap: 6px } .sheet-bg.secs-sh .secs button { height: 36px; padding: 0 12px; border-radius: 10px; background: var(--p2); font-size: 13px } .sheet-bg.secs-sh .secs button.on { background: rgba(155, 44, 255, .35) }
-.sheet-bg.full #rBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 16px; height: 100% }
+.sheet-bg.full #rBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px 16px; height: 100% }
 .rhd { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px } .rhd b { font: 600 16px P } .rhd small { color: var(--mute); font-size: 12.5px } .rhd .rx { margin-left: auto; width: 36px; height: 32px; border-radius: 10px; font-size: 17px; color: #ccc; align-self: center }
 .cd2 .dir { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; text-align: left; margin-left: 0 !important } .rch.sv { flex: none } .rch.sv button { padding: 0 10px } .rc { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0 }
 [hidden] { display: none !important }
+.rtabs { grid-column: 1 / -1; flex: none } .rtabs button { height: 34px; font-size: 13px }
+.snl { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0 } .snl div { display: flex; align-items: center; gap: 10px; background: var(--p2); border-radius: 11px; padding: 6px 10px } .snl i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: rgba(155,44,255,.3); display: grid; place-items: center; font-size: 11.5px; flex: none }
+.snl span { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .snl small { display: block; color: var(--mute); font-size: 12px; overflow: hidden; text-overflow: ellipsis } .snl em { font-style: normal; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums }
+.socpv { align-items: center; justify-content: center; min-height: 0 } .socpv canvas { max-height: 100%; max-width: 100%; height: 100%; aspect-ratio: 9 / 16; width: auto; border-radius: 14px; box-shadow: 0 14px 40px -12px rgba(0,0,0,.7); background: #111 }
+.socc .rrow > span { width: 84px } .srng { flex: 1; min-width: 0; accent-color: #b35cff } @media (orientation: portrait) { .socpv canvas { height: auto; width: 62%; } }
 .rrow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; min-height: 30px } .rrow > span { color: var(--mute); width: 56px; flex: none } .rrow b { margin-left: auto; font-size: 13px }
 .rch { display: flex; gap: 4px; flex: 1; align-items: center } .rc > .rch { flex: none } .rch button { flex: 1; height: 30px; border-radius: 9px; background: #2a2a2a; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 4px; min-width: 0 } .rch button.on { background: rgba(155, 44, 255, .42); color: #fff } .rch em { font-style: normal; font-size: 11px; color: var(--mute) }
 .cd2 { background: var(--p2); border-radius: 13px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px } .cd2 .er { min-height: 22px; font-size: 12.5px } .cd2 .er b { font-size: 13px }
@@ -1853,19 +1858,21 @@ async function trackCover(t) {
   FULLCOV.set(t.id, bm); return bm;
 }
 async function mixCover(m, L, style, opt) {
-  if (style === 'none') return null; return coverCanvas((await Promise.all(L.T.map(e => trackCover(e.t)))).filter(Boolean), style, 1400, CVOPT(opt));
+  if (style === 'none') return null;
+  if (style === 'own') { const b = await mixArtOwn(m); if (b) { const c = CVMK(1400, 1400); c.getContext('2d').drawImage(b, 0, 0, 1400, 1400); return c; } style = 'band'; } /* eigenes Bild, sonst wie Standard */
+  return coverCanvas((await Promise.all(L.T.map(e => trackCover(e.t)))).filter(Boolean), style, 1400, CVOPT(opt));
 }
 async function exportTags(m, L) { const d = tagDefaults(m), cv = await mixCover(m, L, d.cover, { text: d.ctext, title: d.title, artist: d.artist }).catch(() => null), ch = d.chapters ? tagChapters(m, L) : [];
   return { title: d.title, artist: d.artist, album: d.album, genre: d.genre, year: d.year, comment: d.tl ? TL_PLAT.soundcloud.make(tlEntries(m, L)).trim() : '', cover: cv ? await canvasJpeg(cv) : null, chapters: ch, coverCanvas: cv }; }
 // Fenster „Tags & Cover“: links das Cover, rechts die Felder
 function tagSheet(m, L, onDone) {
   const d = tagDefaults(m), bg = sheet('<div id="tBox"></div>'); bg.classList.add('full'); const box = bg.querySelector('#tBox'); let tok = 0;
-  const ST = [['band', 'Farbverlauf'], ['mosaic', 'Mosaik'], ['blend', 'Überlagert'], ['none', 'Kein Cover']], ch = tagChapters(m, L);
+  const ST = [['band', 'Farbverlauf'], ['mosaic', 'Mosaik'], ['blend', 'Überlagert'], ['own', 'Eigenes Bild'], ['none', 'Kein Cover']], ch = tagChapters(m, L);
   const inp = (k, lab, ph) => `<label class="tf"><span>${lab}</span><input class="tin" data-k="${k}" value="${esc(d[k])}" placeholder="${esc(ph || '')}" autocomplete="off"></label>`;
   box.innerHTML = `<div class="rhd"><b>🏷 Tags & Cover</b><small>${esc(m.name)}</small><button class="rx" data-t="x" aria-label="Schließen">✕</button></div>
     <div class="tcol"><div class="tcv"><canvas id="tCv" width="560" height="560"></canvas><span class="tcl" hidden>Kein Cover</span></div>
       <div class="rch">${ST.map(([k, n]) => `<button data-cs="${k}" class="${d.cover === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <button class="tgl ${d.ctext ? 'on' : ''}" data-tg="ctext"><i></i><span>Titel aufs Cover</span></button></div>
+      <button class="tgl ${d.ctext ? 'on' : ''}" data-tg="ctext" ${d.cover === 'own' ? 'hidden' : ''}><i></i><span>Titel aufs Cover</span></button>${d.cover === 'own' ? '<button class="btn sm" data-t="own">Anderes Bild wählen</button>' : ''}</div>
     <div class="tcol"><div class="tg2">${inp('title', 'Titel', m.name)}${inp('artist', 'Artist / DJ', 'z. B. dein DJ-Name')}${inp('album', 'Album', '')}${inp('genre', 'Genre', 'z. B. Hardstyle')}${inp('year', 'Jahr', '')}</div>
       <button class="tgl ${d.chapters ? 'on' : ''}" data-tg="chapters"><i></i><span>Kapitelmarken aus den Tracktiteln <small>${ch.length} Kapitel</small></span></button>
       <button class="tgl ${d.tl ? 'on' : ''}" data-tg="tl"><i></i><span>Tracklist als Kommentar</span></button>
@@ -1878,18 +1885,212 @@ function tagSheet(m, L, onDone) {
   try { const ro = new ResizeObserver(fitCv); ro.observe(box.querySelector('.tcv')); } catch { } fitCv();
   prev(); let deb = 0;
   box.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; d[k] = e.target.value; clearTimeout(deb); deb = setTimeout(() => { save(); if (k === 'title' || k === 'artist') prev(); }, 250); });
-  bg.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  bg.onclick = async e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.t === 'x' || b.dataset.t === 'ok') { save(); bg.remove(); onDone && onDone(); return; }
-    if (b.dataset.cs) { d.cover = b.dataset.cs; box.querySelectorAll('[data-cs]').forEach(x => x.classList.toggle('on', x === b)); save(); return prev(); }
+    if (b.dataset.cs === 'own' || b.dataset.t === 'own') { // eigenes Artwork vom Handy (quadratisch zugeschnitten)
+      if (b.dataset.t === 'own' || !m.artOwn) { const f = await pickImg(); if (!f) return; await DB.put('blobs', { id: 'mixart:' + m.id, data: await imgSquare(f, 1400) }); m.artOwn = Date.now(); FULLCOV.delete('mix:' + m.id); }
+      d.cover = 'own'; save(); bg.remove(); return tagSheet(m, L, onDone); }
+    if (b.dataset.cs) { const was = d.cover; d.cover = b.dataset.cs; save(); if (was === 'own') { bg.remove(); return tagSheet(m, L, onDone); } box.querySelectorAll('[data-cs]').forEach(x => x.classList.toggle('on', x === b)); return prev(); }
     if (b.dataset.tg) { d[b.dataset.tg] = !d[b.dataset.tg]; b.classList.toggle('on', d[b.dataset.tg]); save(); if (b.dataset.tg === 'ctext') prev(); } };
 }
+/* ---------- Snippet: kurzer Teaser des ganzen Mixes ----------
+   Von jedem Übergang die ersten 8 (oder 16) Takte, jeweils 2 Sekunden weich in den nächsten übergeblendet. */
+const SN_FADE = 2, SNIP = { key: '', res: null };
+const socOf = m => Object.assign({ bars: 8, mode: 'both', bg: 'mix', bgT: 0, blur: .6 }, m.soc);
+function snipPlan(m, L, bars) {
+  const out = []; L.X.forEach((x, i) => { const a = x.Ts, b = Math.min(L.total, L.tOfB(x.bTs + bars * 4)); if (b - a > 1 && L.T[i + 1]) out.push({ i, a, b, from: L.T[i].t, to: L.T[i + 1].t }); }); return out;
+}
+const snipLen = P => P.reduce((s, p) => s + (p.b - p.a), 0) + (P.length ? SN_FADE : 0);
+// Alle Abschnitte rendern und überblenden → { l, r, sr, segs: [{ at, dur, from, to }], dur }
+async function snipRender(m0, bars, ui) {
+  const m = clone(m0), L = mixLayout(m, trk), P = snipPlan(m, L, bars), sr = 44100, kl = m.keylock !== false;
+  const key = JSON.stringify([m0.id, bars, m.items, m.trans, m.skip, S.mgain || 0, kl]); if (SNIP.key === key && SNIP.res) return SNIP.res;
+  if (!P.length) throw new Error('Der Mix braucht mindestens einen Übergang');
+  const dur = snipLen(P), N = Math.ceil(dur * sr) + 1, l = new Float32Array(N), r = new Float32Array(N), segs = []; let at = 0;
+  for (let k = 0; k < P.length; k++) {
+    const p = P[k], len = p.b - p.a, tB = Math.min(L.total, p.b + SN_FADE), n = Math.ceil((tB - p.a) * sr), base = Math.round(at * sr), fIn = k ? SN_FADE * sr : .25 * sr, fOut = SN_FADE * sr, outAt = Math.round(len * sr);
+    let w = 0;
+    await renderRange({ m, L, plan: null, tA: p.a, tB, sr, gain: Math.pow(10, (S.mgain || 0) / 20), CH: 20, PRE: 1, N: n, H: ENG,
+      warp: (e, onp) => warpBuf(e, kl, onp), drop: g => dropBuf(g, kl),
+      onStat: () => { if (RJ.abort) throw ABORT; }, onProg: () => { },
+      onChunk: async (cl, cr, c0, cnt) => { if (RJ.abort) throw ABORT;
+        for (let q = 0; q < cnt; q++, w++) { const o = base + w; if (o >= N) break;
+          // gleich laute Überblendung: Sinus hinein, Kosinus hinaus
+          let g = 1; if (w < fIn) g *= Math.sin(w / fIn * Math.PI / 2); if (w >= outAt) g *= Math.cos(Math.min(1, (w - outAt) / fOut) * Math.PI / 2);
+          l[o] += cl[c0 + q] * g; r[o] += cr[c0 + q] * g; }
+        ui && ui((k + w / n) / P.length, k, P.length); await yieldUi(); } });
+    segs.push({ at, dur: len, from: p.from, to: p.to }); at += len;
+  }
+  const res = { l, r, sr, segs, dur }; SNIP.key = key; SNIP.res = res; return res;
+}
+// Audio in MP3 oder WAV umwandeln (Teile zum Speichern)
+async function snipEncode(res, fmt, tag) {
+  const { l, r, sr } = res, n = l.length, li = new Int16Array(n), ri = new Int16Array(n);
+  for (let q = 0; q < n; q++) { li[q] = softClip(l[q]) * 32767; ri[q] = softClip(r[q]) * 32767; }
+  if (fmt === 'wav') { const h = new DataView(new ArrayBuffer(44)), w = (o, x) => { for (let i = 0; i < 4; i++) h.setUint8(o + i, x.charCodeAt(i)); };
+    w(0, 'RIFF'); h.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 2, true); h.setUint32(24, sr, true); h.setUint32(28, sr * 4, true); h.setUint16(32, 4, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, n * 4, true);
+    const b = new Int16Array(n * 2); for (let j = 0; j < n; j++) { b[2 * j] = li[j]; b[2 * j + 1] = ri[j]; } return [new Uint8Array(h.buffer), new Uint8Array(b.buffer)]; }
+  const kb = +fmt.split('-')[1] || 320; let enc; try { enc = mp3Worker(kb); await enc.ready; } catch { if (enc) enc.end(); enc = await mp3Main(kb); }
+  try { const parts = tag ? [tag] : []; for (let j = 0; j < n; j += sr * 10) { const e = Math.min(n, j + sr * 10); parts.push(await enc.enc(li.subarray(j, e), ri.subarray(j, e))); } const f = await enc.flush(); if (f.length) parts.push(f); return parts; }
+  finally { enc.end(); }
+}
+// Speichern wie beim Mix: gewählter Ordner oder Teilen-Menü
+async function snipSave(name, parts, type) {
+  const dir = S.saveMode === 'share' ? null : S.saveDir, sink = fileSink(name, type, dir); for (const u of parts) await sink.write(u); await sink.close(true); return sink.where || '';
+}
+const snipName = (m, sfx, ext) => ((('7evenMIX - ' + m.name).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || '7evenMIX') + ' - ' + sfx + '.' + ext);
+
+/* ---------- Cover & Tracklist als Bild oder Video (9:16 für Story und Reel) ---------- */
+const SOC_W = 1080, SOC_H = 1920;
+// Eigenes Mix-Artwork (Bild vom Handy), liegt in der Datenbank beim Mix
+async function mixArtOwn(m) { if (!m.artOwn) return null; try { const r = await DB.get('blobs', 'mixart:' + m.id); if (r) return await createImageBitmap(r.data); } catch { } return null; }
+// Mix-Artwork wie beim Export: eigenes Bild, sonst das erzeugte Cover (Standard)
+async function mixArt(m, L, withText) {
+  const d = tagDefaults(m); if (d.cover === 'own') { const b = await mixArtOwn(m); if (b) return b; }
+  return mixCover(m, L, d.cover === 'none' || d.cover === 'own' ? 'band' : d.cover, { text: withText && d.ctext, title: d.title, artist: d.artist });
+}
+// Bausteine einmal vorbereiten: Hintergrund (verschwommen), Cover mit Schatten, Liste
+async function socPrep(m, L, o) {
+  const d = tagDefaults(m), T = tlEntries(Object.assign({}, m, { rng: null }), L).list, art = await mixArt(m, L, false);
+  let src = art; if (o.bg === 'track') src = await trackCover(L.T[clamp(o.bgT, 0, L.T.length - 1)].t) || art; else if (o.bg === 'own' && o.img) src = o.img; else if (o.bg === 'grad') src = null;
+  await document.fonts.load('700 64px P'); await document.fonts.load('400 36px P');
+  const bg = CVMK(SOC_W, SOC_H), g = bg.getContext('2d');
+  if (src) { const s = Math.max(SOC_W / src.width, SOC_H / src.height) * (1 + o.blur * .15), w = src.width * s, h = src.height * s, px = Math.round(o.blur * 90);
+    g.fillStyle = '#0b0b0f'; g.fillRect(0, 0, SOC_W, SOC_H); if (px) g.filter = `blur(${px}px)`; g.drawImage(src, (SOC_W - w) / 2, (SOC_H - h) / 2, w, h); g.filter = 'none'; }
+  else { const gr = g.createLinearGradient(0, 0, SOC_W, SOC_H); gr.addColorStop(0, '#2a0f3d'); gr.addColorStop(.5, '#14102a'); gr.addColorStop(1, '#071f33'); g.fillStyle = gr; g.fillRect(0, 0, SOC_W, SOC_H); }
+  // abdunkeln, damit die Schrift immer lesbar bleibt
+  const sh = g.createLinearGradient(0, 0, 0, SOC_H); sh.addColorStop(0, 'rgba(6,6,10,.35)'); sh.addColorStop(.5, 'rgba(6,6,10,.5)'); sh.addColorStop(1, 'rgba(6,6,10,.75)'); g.fillStyle = sh; g.fillRect(0, 0, SOC_W, SOC_H);
+  return { bg, art, title: d.title || m.name, artist: d.artist || '', list: T.map(x => tlName(x)), segs: null };
+}
+const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+function fitTxt(g, s, maxW) { if (g.measureText(s).width <= maxW) return s; let a = 0, b = s.length; while (a < b) { const c = (a + b + 1) >> 1; if (g.measureText(s.slice(0, c) + '…').width <= maxW) a = c; else b = c - 1; } return s.slice(0, a) + '…'; }
+// Ein Bild zeichnen. st: { cur: aktueller Abschnitt (-1 = Standbild), p: Fortschritt 0…1 }
+function socDraw(g, R, o, st) {
+  const W = SOC_W, H = SOC_H, cur = st ? st.cur : -1; g.drawImage(R.bg, 0, 0);
+  const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#ff2e93'); grad.addColorStop(.5, '#8b5cff'); grad.addColorStop(1, '#2ea8ff');
+  const mode = o.mode, n = R.list.length, top = 120, bottom = H - (st ? 220 : 150), cs = mode === 'cover' ? 860 : mode === 'both' ? 560 : 0;
+  // erst die Höhe des Inhalts bestimmen, dann senkrecht mittig setzen
+  const hdr = (cs ? cs + 70 : 0) + (mode === 'cover' ? 70 : 60) + (R.artist ? 50 : 0) + (mode !== 'cover' ? 70 : 0), lh = mode === 'cover' ? 0 : Math.max(30, Math.min(74, (bottom - top - hdr) / Math.max(1, n)));
+  let y = top + Math.max(0, (bottom - top - hdr - lh * n) / 2);
+  if (cs) { const cx = (W - cs) / 2;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 60; g.shadowOffsetY = 24; rrect(g, cx, y, cs, cs, 28); g.fillStyle = '#111'; g.fill(); g.restore();
+    g.save(); rrect(g, cx, y, cs, cs, 28); g.clip(); if (R.art) g.drawImage(R.art, cx, y, cs, cs); g.restore(); y += cs + 70; }
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `700 ${mode === 'cover' ? 72 : 62}px P`; g.fillText(fitTxt(g, R.title, W - 140), W / 2, y + (mode === 'cover' ? 50 : 44)); y += mode === 'cover' ? 70 : 60;
+  if (R.artist) { g.font = `400 ${mode === 'cover' ? 42 : 38}px P`; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(fitTxt(g, R.artist, W - 160), W / 2, y + 36); y += 50; }
+  if (mode !== 'cover') { y += 40; g.font = '600 26px P'; g.fillStyle = grad; g.letterSpacing = '6px'; g.fillText('TRACKLIST', W / 2, y + 10); g.letterSpacing = '0px'; y += 30;
+    const fs = Math.max(22, Math.min(36, lh * .52)), x0 = 120, x1 = W - 120;
+    for (let i = 0; i < n; i++) { const ry = y + i * lh, on = cur >= 0 && (i === cur + 1), was = cur >= 0 && i === cur;
+      if (on || was) { g.save(); rrect(g, x0 - 28, ry + lh * .1, x1 - x0 + 56, lh * .8, lh * .4); g.globalAlpha = on ? .95 : .35; g.fillStyle = grad; g.fill(); g.restore(); }
+      g.textAlign = 'left'; g.font = `600 ${fs}px P`; g.fillStyle = on ? '#fff' : 'rgba(255,255,255,.55)'; g.fillText(String(i + 1).padStart(2, '0'), x0, ry + lh * .5 + fs * .36);
+      g.font = `${on ? 600 : 400} ${fs}px P`; g.fillStyle = on ? '#fff' : (cur >= 0 ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.9)'); g.fillText(fitTxt(g, R.list[i], x1 - x0 - fs * 2.2), x0 + fs * 2.1, ry + lh * .5 + fs * .36); }
+    g.textAlign = 'center'; }
+  if (st) { // Video: Fortschritt und laufender Übergang
+    const by = H - 150; g.fillStyle = 'rgba(255,255,255,.18)'; rrect(g, 120, by, W - 240, 10, 5); g.fill(); g.fillStyle = grad; rrect(g, 120, by, Math.max(10, (W - 240) * st.p), 10, 5); g.fill();
+    if (mode === 'cover' && cur >= 0 && R.segs && R.segs[cur]) { const sg = R.segs[cur]; g.font = '400 34px P'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(fitTxt(g, '▶ ' + tlName({ artist: sg.to.artist || '', title: sg.to.title || sg.to.file || '' }), W - 200), W / 2, by - 50); } }
+  g.font = '500 24px P'; g.fillStyle = 'rgba(255,255,255,.45)'; g.textAlign = 'center'; g.fillText('MIXED WITH 7evenMIX', W / 2, H - 70);
+}
+// Video aufnehmen: Bild 30 fps, dazu das Snippet als Ton (in Echtzeit)
+async function socVideo(m, R, o, res, ui) {
+  const cv = CVMK(SOC_W, SOC_H), g = cv.getContext('2d'), ac = new AudioContext(), dst = ac.createMediaStreamDestination(), buf = ac.createBuffer(2, res.l.length, res.sr);
+  buf.copyToChannel(res.l, 0); buf.copyToChannel(res.r, 1); const src = ac.createBufferSource(); src.buffer = buf; src.connect(dst);
+  R.segs = res.segs; socDraw(g, R, o, { cur: 0, p: 0 });
+  const vt = cv.captureStream(30).getVideoTracks(), stream = new MediaStream([...vt, ...dst.stream.getAudioTracks()]);
+  const mime = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8e6, audioBitsPerSecond: 256e3 }), chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => rec.onstop = r);
+  rec.start(1000); await ac.resume(); const t0 = ac.currentTime + .15; src.start(t0); let raf = 0, ended = false;
+  const frame = () => { if (ended) return; const t = Math.max(0, ac.currentTime - t0); let cur = 0; for (let k = 0; k < res.segs.length; k++) if (t >= res.segs[k].at) cur = k;
+    socDraw(g, R, o, { cur, p: Math.min(1, t / res.dur) }); ui && ui(Math.min(1, t / res.dur)); if (RJ.abort) { ended = true; try { src.stop(); } catch { } } raf = requestAnimationFrame(frame); };
+  frame(); await new Promise(r => { src.onended = r; }); ended = true; cancelAnimationFrame(raf); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped; ac.close();
+  if (RJ.abort) throw ABORT; const type = (mime || 'video/webm').split(';')[0]; return { blob: new Blob(chunks, { type }), ext: type === 'video/mp4' ? 'mp4' : 'webm' };
+}
+// Bild vom Handy wählen und quadratisch zuschneiden (für das eigene Mix-Artwork)
+const pickImg = () => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => res(i.files && i.files[0] || null); i.click(); });
+async function imgSquare(file, size) { const b = await createImageBitmap(file), s = Math.min(b.width, b.height), c = CVMK(size, size); c.getContext('2d').drawImage(b, (b.width - s) / 2, (b.height - s) / 2, s, s, 0, 0, size, size); return new Promise(r => c.toBlob(r, 'image/jpeg', .92)); }
+// Reiter „Snippet“ und „Cover & Tracklist“ im Render-Fenster
+function rTabs() { const t = ED.rtab || 'mix'; return `<div class="rtabs rch">${[['mix', 'Mix'], ['snip', 'Snippet'], ['soc', 'Cover & Tracklist']].map(([k, n]) => `<button data-rt="${k}" class="${t === k ? 'on' : ''}">${n}</button>`).join('')}</div>`; }
+function snipUi(box, m, L, head) {
+  const o = socOf(m), P = snipPlan(m, L, o.bars), native = !!SF(), dirTxt = S.saveMode === 'share' || !native ? (native ? 'Teilen-Menü nach dem Rendern' : 'Download') : S.saveDir ? S.saveDir.name : 'beim ersten Rendern wählen';
+  box.innerHTML = head + `<div class="rc"><div class="cd2"><div class="lbl" style="padding:0">Von jedem Übergang die ersten Takte, jeweils ${SN_FADE} Sekunden weich in den nächsten übergeblendet – ein kurzer Teaser des ganzen Mixes.</div>
+      <div class="rrow"><span>Takte</span><div class="rch">${[8, 16].map(v => `<button data-sb="${v}" class="${o.bars === v ? 'on' : ''}">${fmtS('{0} Takte', v)}</button>`).join('')}</div></div>
+      <div class="rrow"><span>Format</span><div class="rch">${[['mp3-320', 'MP3 320'], ['mp3-256', '256'], ['mp3-192', '192'], ['wav', 'WAV']].map(([k, n]) => `<button data-fmt="${k}" class="${(S.fmt || 'mp3-320') === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="rrow"><span>Länge</span><b>${P.length ? fmtS('{0} Übergänge · ca. {1}', P.length, fmtT(snipLen(P))) : 'Mindestens zwei Tracks nötig'}</b></div>
+      <div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b></div></div>
+    <div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
+    <div class="row2b"><button class="btn" data-s="play" ${P.length ? '' : 'disabled'}>${SNIP.play ? '■ Stopp' : '▶ Anhören'}</button><button class="btn pri" data-s="go" ${P.length && !exporting ? '' : 'disabled'}>Snippet exportieren</button></div>
+    <button class="btn" data-s="stop" hidden>Abbrechen</button></div>
+    <div class="rc"><div class="vdh"><b>Ablauf</b></div><div class="snl">${P.map((p, k) => `<div><i>${k + 1}</i><span>${esc(tlName({ artist: p.from.artist, title: p.from.title || p.from.file }))}<small>→ ${esc(tlName({ artist: p.to.artist, title: p.to.title || p.to.file }))}</small></span><em>${fmtT(P.slice(0, k).reduce((s, q) => s + q.b - q.a, 0))}</em></div>`).join('')}</div></div>`;
+}
+function socUi(box, m, L, head) {
+  const o = socOf(m), P = snipPlan(m, L, o.bars);
+  box.innerHTML = head + `<div class="rc socpv"><canvas id="socCv" width="${SOC_W / 2}" height="${SOC_H / 2}"></canvas></div>
+    <div class="rc socc"><div class="cd2">
+      <div class="rrow"><span>Inhalt</span><div class="rch">${[['cover', 'Cover'], ['list', 'Tracklist'], ['both', 'Beides']].map(([k, n]) => `<button data-sm="${k}" class="${o.mode === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="rrow"><span>Hintergrund</span><div class="rch">${[['mix', 'Mix-Cover'], ['track', 'Track'], ['own', 'Eigenes'], ['grad', 'Verlauf']].map(([k, n]) => `<button data-sbg="${k}" class="${o.bg === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      ${o.bg === 'track' ? `<div class="rrow"><span></span><div class="rch"><button data-st="-1">‹</button><b class="dir" style="text-align:center">${esc(fmtS('Track {0} von {1}', clamp(o.bgT, 0, L.T.length - 1) + 1, L.T.length))}</b><button data-st="1">›</button></div></div>` : ''}
+      ${o.bg === 'own' ? `<div class="rrow"><span></span><div class="rch"><button data-s="bgimg">${SOCBG.has(m.id) ? 'Anderes Bild wählen' : 'Bild wählen'}</button></div></div>` : ''}
+      <div class="rrow"><span>Unschärfe</span><input type="range" class="srng" min="0" max="100" value="${Math.round(o.blur * 100)}" data-sblur aria-label="Unschärfe"><b class="bv">${Math.round(o.blur * 100)} %</b></div>
+      <div class="rrow"><span>Video-Ton</span><b>${P.length ? fmtS('Snippet · {0} Takte · ca. {1}', o.bars, fmtT(snipLen(P))) : '–'}</b></div></div>
+    <div class="lbl" style="padding:0 4px">Format 9:16 für Story und Reel · Cover-Stil und Titel unter „Tags & Cover“.</div>
+    <div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
+    <div class="row2b"><button class="btn" data-s="img">Als Bild speichern</button><button class="btn pri" data-s="vid" ${P.length && !exporting ? '' : 'disabled'}>Als Video speichern</button></div>
+    <button class="btn" data-s="stop" hidden>Abbrechen</button></div>`;
+  socPreview(box, m, L);
+}
+const SOCBG = new Map(); // eigener Hintergrund je Mix (Bild), im Speicher; dauerhaft in der Datenbank
+async function socBgImg(m) { if (SOCBG.has(m.id)) return SOCBG.get(m.id); try { const r = await DB.get('blobs', 'socbg:' + m.id); if (r) { const b = await createImageBitmap(r.data); SOCBG.set(m.id, b); return b; } } catch { } return null; }
+let SOCTOK = 0;
+async function socPreview(box, m, L) {
+  const my = ++SOCTOK, o = socOf(m); o.img = o.bg === 'own' ? await socBgImg(m) : null; const R = await socPrep(m, L, o); if (my !== SOCTOK) return;
+  const cv = box.querySelector('#socCv'); if (!cv) return; const full = CVMK(SOC_W, SOC_H); socDraw(full.getContext('2d'), R, o, null); cv.getContext('2d').drawImage(full, 0, 0, cv.width, cv.height);
+}
+function rProgUi(box, p, stat, t0) { const pg = box.querySelector('#rProg'); if (!pg) return; pg.hidden = false; pg.querySelector('i').style.width = (Math.min(1, p) * 100).toFixed(1) + '%'; box.querySelector('#rSt').textContent = stat;
+  const el = (performance.now() - t0) / 1000, rest = p > .03 ? el / p - el : null; box.querySelector('#rTm').textContent = `${Math.round(p * 100)} %${rest != null && p < 1 ? ' · noch ca. ' + fmtT(rest) : ''}`; }
+function rBusy(box, on) { box.querySelectorAll('[data-s="go"],[data-s="vid"],[data-s="img"],[data-s="play"]').forEach(b => b.hidden = on); const s = box.querySelector('[data-s="stop"]'); if (s) s.hidden = !on; }
+// Klicks in den neuen Reitern; true = erledigt
+async function rTabClick(b, box, m, L, redraw) {
+  const d = b.dataset, o = socOf(m), set = p => { m.soc = Object.assign(socOf(m), p); saveMixes(); };
+  if (d.sb) { set({ bars: +d.sb }); return redraw(), true; }
+  if (d.sm) { set({ mode: d.sm }); return redraw(), true; }
+  if (d.sbg) { set({ bg: d.sbg }); if (d.sbg === 'own' && !(await socBgImg(m))) { const f = await pickImg(); if (f) { const bl = await imgSquare(f, 1600); await DB.put('blobs', { id: 'socbg:' + m.id, data: bl }); SOCBG.set(m.id, await createImageBitmap(bl)); } } return redraw(), true; }
+  if (d.st) { set({ bgT: (clamp(o.bgT, 0, L.T.length - 1) + +d.st + L.T.length) % L.T.length }); return redraw(), true; }
+  if (d.s === 'bgimg') { const f = await pickImg(); if (f) { const bl = await imgSquare(f, 1600); await DB.put('blobs', { id: 'socbg:' + m.id, data: bl }); SOCBG.set(m.id, await createImageBitmap(bl)); } return redraw(), true; }
+  if (d.s === 'stop') { RJ.abort = true; return true; }
+  if (d.s === 'play') { if (SNIP.play) { try { SNIP.play.stop(); } catch { } SNIP.play = null; return redraw(), true; }
+    const t0 = performance.now(); rBusy(box, true); RJ.abort = false; exporting = true; keepAwake(true);
+    try { const res = await snipRender(m, o.bars, p => rProgUi(box, p, 'Erstelle Snippet …', t0)); const ac = new AudioContext(), bf = ac.createBuffer(2, res.l.length, res.sr); bf.copyToChannel(res.l, 0); bf.copyToChannel(res.r, 1);
+      const s = ac.createBufferSource(); s.buffer = bf; s.connect(ac.destination); s.onended = () => { if (SNIP.play === s) { SNIP.play = null; ac.close(); if (box.isConnected) redraw(); } }; s.start(); SNIP.play = s; }
+    catch (err) { if (err !== ABORT) toast('Snippet: ' + (err.message || err)); } finally { exporting = false; if (!SSY.busy) keepAwake(false); }
+    return redraw(), true; }
+  if (d.s === 'go' || d.s === 'vid' || d.s === 'img') {
+    if (d.s !== 'img' && SF() && S.saveMode !== 'share' && !(await folderOk())) { const r = await pickFolder(); if (!r) { S.saveMode = 'share'; saveUi(); } }
+    const t0 = performance.now(); rBusy(box, true); RJ.abort = false; exporting = true; keepAwake(true); let msg = '';
+    try {
+      if (d.s === 'img') { o.img = o.bg === 'own' ? await socBgImg(m) : null; const R = await socPrep(m, L, o), cv = CVMK(SOC_W, SOC_H); socDraw(cv.getContext('2d'), R, o, null);
+        const bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', .93)), nm = snipName(m, o.mode === 'cover' ? 'Cover' : o.mode === 'list' ? 'Tracklist' : 'Cover und Tracklist', 'jpg');
+        const wh = await snipSave(nm, [new Uint8Array(await bl.arrayBuffer())], 'image/jpeg'); msg = wh ? fmtS('Gespeichert in {0}: {1}', wh, nm) : fmtS('Fertig: {0}', nm); }
+      else { const res = await snipRender(m, o.bars, p => rProgUi(box, d.s === 'vid' ? p * .35 : p * .9, 'Erstelle Snippet …', t0));
+        if (d.s === 'go') { const fmt = S.fmt || 'mp3-320', tg = tagDefaults(m); let tag = null; if (fmt !== 'wav') try { const cv = await mixArt(m, L, true); tag = id3Tag({ title: (tg.title || m.name) + ' (Snippet)', artist: tg.artist, album: tg.album, genre: tg.genre, year: tg.year, cover: cv ? await canvasJpeg(cv instanceof HTMLCanvasElement ? cv : (() => { const c = CVMK(1400, 1400); c.getContext('2d').drawImage(cv, 0, 0, 1400, 1400); return c; })()) : null, chapters: [] }); } catch { }
+          rProgUi(box, .92, 'Speichere …', t0); const nm = snipName(m, 'Snippet', fmt === 'wav' ? 'wav' : 'mp3'), wh = await snipSave(nm, await snipEncode(res, fmt, tag), fmt === 'wav' ? 'audio/wav' : 'audio/mpeg'); msg = wh ? fmtS('Gespeichert in {0}: {1}', wh, nm) : fmtS('Fertig: {0}', nm); }
+        else { o.img = o.bg === 'own' ? await socBgImg(m) : null; const R = await socPrep(m, L, o); const v = await socVideo(m, R, o, res, p => rProgUi(box, .35 + p * .63, 'Nehme Video auf …', t0));
+          rProgUi(box, .99, 'Speichere …', t0); const nm = snipName(m, 'Snippet-Video', v.ext), wh = await snipSave(nm, [new Uint8Array(await v.blob.arrayBuffer())], v.blob.type); msg = wh ? fmtS('Gespeichert in {0}: {1}', wh, nm) : fmtS('Fertig: {0}', nm); } }
+      slog('Snippet', msg); rProgUi(box, 1, msg, t0);
+    } catch (err) { msg = err === ABORT ? 'Abgebrochen' : 'Fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error('Snippet:', err); rProgUi(box, 0, msg, t0); }
+    finally { exporting = false; if (!SSY.busy) keepAwake(false); rBusy(box, false); }
+    return true; }
+  return false;
+}
+
 // Render-Fenster: links Datei rendern mit Fortschritt, rechts Tracklist mit Zeitmarken
 function renderSheet() {
   mStop(); const m = curMix(), L = mixLayout(m, trk); if (!L.ok) return; const plat = ED.tl || 'youtube';
   const bg = sheet('<div id="rBox"></div>'); bg.classList.add('full'); const box = bg.querySelector('#rBox');
-  const draw = () => { const rg = rngOf(m, L), warns = [], txt = TL_PLAT[ED.tl || 'youtube'].make(tlEntries(m, L), w => warns.push(w));
+  const draw = () => { const tab = ED.rtab || 'mix';
+    if (tab !== 'mix') { const head = `<div class="rhd"><b>⤓ Rendern</b><small>${esc(m.name)}</small><button class="rx" data-r="x" aria-label="Schließen">✕</button></div>${rTabs()}`; return tab === 'snip' ? snipUi(box, m, L, head) : socUi(box, m, L, head); }
+    const rg = rngOf(m, L), warns = [], txt = TL_PLAT[ED.tl || 'youtube'].make(tlEntries(m, L), w => warns.push(w));
     const native = !!SF(), dirTxt = S.saveMode === 'share' || !native ? (native ? 'Teilen-Menü nach dem Rendern' : 'Download') : S.saveDir ? S.saveDir.name : 'beim ersten Rendern wählen';
-    box.innerHTML = `<div class="rhd"><b>⤓ Mix rendern</b><small>${esc(m.name)} · ${fmtT(rg ? rg.b - rg.a : L.total)}</small><button class="rx" data-r="x" aria-label="Schließen">✕</button></div><div class="rc">
+    box.innerHTML = `<div class="rhd"><b>⤓ Mix rendern</b><small>${esc(m.name)} · ${fmtT(rg ? rg.b - rg.a : L.total)}</small><button class="rx" data-r="x" aria-label="Schließen">✕</button></div>${rTabs()}<div class="rc">
         <div class="cd2"><div class="rrow"><span>Format</span><div class="rch">${[['mp3-320', 'MP3 320'], ['mp3-256', '256'], ['mp3-192', '192'], ['wav', 'WAV']].map(([k, n]) => `<button data-fmt="${k}" class="${(S.fmt || 'mp3-320') === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
           <div class="rrow"><span>Master</span><div class="rch">${[2, 1, 0, -1, -2, -3].map(v => `<button data-mg="${v}" class="${(S.mgain || 0) === v ? 'on' : ''}">${v > 0 ? '+' : ''}${v}</button>`).join('')}<em>dB</em></div></div>
           <div class="rrow"><span>Bereich</span><b>${rg ? `${fmtT(rg.a)} – ${fmtT(rg.b)}` : 'ganzer Mix'}</b></div>
@@ -1907,9 +2108,13 @@ function renderSheet() {
   const prog = u => { const pg = box.querySelector('#rProg'); if (!pg) return; pg.hidden = false; pg.querySelector('i').style.width = (Math.min(1, u.p) * 100).toFixed(1) + '%';
     const rest = u.p > 0.03 ? u.el / u.p - u.el : null; box.querySelector('#rSt').textContent = u.stat + (u.stat === 'Rendere …' ? ` ${fmtT(u.done)} / ${fmtT(u.total)}` : '');
     box.querySelector('#rTm').textContent = `${Math.round(u.p * 100)} % · ${fmtT(u.el)} vergangen${rest != null && u.p < 1 ? ' · noch ca. ' + fmtT(rest) : ''}`; };
-  draw();
+  draw(); let bdeb = 0;
+  box.addEventListener('input', e => { if (!('sblur' in e.target.dataset)) return; const v = +e.target.value; m.soc = Object.assign(socOf(m), { blur: v / 100 }); const bv = e.target.parentElement.querySelector('.bv'); if (bv) bv.textContent = v + ' %';
+    clearTimeout(bdeb); bdeb = setTimeout(() => { saveMixes(); socPreview(box, m, L); }, 120); });
   bg.onclick = async e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-    if (d.r === 'x') { if (exporting) RJ.abort = true; bg.remove(); return; }
+    if (d.r === 'x') { if (exporting) RJ.abort = true; if (SNIP.play) { try { SNIP.play.stop(); } catch { } SNIP.play = null; } bg.remove(); return; }
+    if (d.rt) { if (exporting) return; ED.rtab = d.rt; return draw(); }
+    if ((ED.rtab || 'mix') !== 'mix' && !d.r && !d.fmt && await rTabClick(b, box, m, L, draw)) return;
     if (exporting && !d.r) return;
     if (d.fmt) { S.fmt = d.fmt; saveUi(); return draw(); } if (d.mg != null) { S.mgain = +d.mg; saveUi(); return draw(); }
     if (d.rg) { if (d.rg === 'x') delete m.rng; else if (d.rg === 'sel') { const x = L.X[ED.selT]; if (x) m.rng = { a: Math.max(0, L.tOfB(x.bTs - 16)), b: Math.min(L.total, L.tOfB(x.bTe + 16)) }; } else { const T = L.tOfB(Math.round(L.bOfT(clamp(MP.cur, 0, L.total)) / 4) * 4), r = m.rng || { a: 0, b: L.total }; r[d.rg] = T; m.rng = r; } saveMixes(); if (ED.on) edDraw(); return draw(); }
