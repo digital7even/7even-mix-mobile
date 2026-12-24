@@ -1846,12 +1846,12 @@ function fileSink(name, type, dir) {
     return { write(u8) { q = q.then(async () => { if (!id) id = (await F.open({ path: dir.path, name })).id; for (let o = 0; o < u8.length; o += 3 << 20) await F.write({ id, data: b64(u8.subarray(o, o + (3 << 20))) }); }); return q; },
       async close() { await q; if (id) await F.close({ id }); }, where: dir.name }; }
   if (dir && SF()) { const P = SF(), b64 = u8 => { let s2 = ''; for (let i = 0; i < u8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s2); }; let id = null, q = Promise.resolve();
-    return { write(u8) { q = q.then(async () => { if (!id) id = (await P.open({ tree: dir.uri, name, mime: type })).id; await P.write({ id, data: b64(u8) }); }); return q; },
+    return { write(u8) { q = q.then(async () => { if (!id) id = (await P.open({ tree: dir.uri, name, mime: type })).id; for (let o = 0; o < u8.length; o += 2 << 20) await P.write({ id, data: b64(u8.subarray(o, o + (2 << 20))) }); }); return q; }, /* in Stücken: große Videos sprengen sonst den Speicher von Android */
       async close() { await q; if (id) await P.close({ id }); }, where: dir.name }; }
   const C = window.Capacitor, FS = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Filesystem, SH = C && C.Plugins && C.Plugins.Share, parts = []; let first = true, q = Promise.resolve();
   const b64 = u8 => { let s2 = ''; for (let i = 0; i < u8.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s2); };
-  return { write(u8) { if (!FS) { parts.push(u8); return Promise.resolve(); } q = q.then(async () => { const a = { path: name, data: b64(u8), directory: 'CACHE' }; if (first) { await FS.writeFile(a); first = false; } else await FS.appendFile(a); }); return q; },
-    async close(share) { await q; if (FS) { if (share) { const { uri } = await FS.getUri({ path: name, directory: 'CACHE' }); await SH.share({ title: name, files: [uri] }); } return; }
+  return { write(u8) { if (!FS) { parts.push(u8); return Promise.resolve(); } q = q.then(async () => { for (let o = 0; o < u8.length || first; o += 2 << 20) { const a = { path: name, data: b64(u8.subarray(o, o + (2 << 20))), directory: 'CACHE' }; if (first) { await FS.writeFile(a); first = false; } else await FS.appendFile(a); } }); return q; }, /* in Stücken à 2 MB */
+    async close(share) { await q; if (FS) { if (share) { const { uri } = await FS.getUri({ path: name, directory: 'CACHE' }); try { await SH.share({ title: name, files: [uri] }); } catch (e) { if (!/cancel/i.test(String(e && e.message || e))) throw e; } } return; } /* Teilen abgebrochen ist kein Fehler */
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
 }
 const yieldUi = () => new Promise(r => setTimeout(r, 0));
@@ -2202,7 +2202,7 @@ async function saveOut(name, parts, type) {
     let first = true, buf = [], n = 0; const flush = async () => { if (!n) return; const u = new Uint8Array(n); let o = 0; for (const p of buf) { u.set(p, o); o += p.length; } buf = []; n = 0;
       const arg = { path: name, data: b64(u), directory: 'CACHE' }; if (first) { await FS.writeFile(arg); first = false; } else await FS.appendFile(arg); };
     for (const p of parts) { buf.push(p); n += p.length; if (n >= 3 << 20) await flush(); } await flush();
-    const { uri } = await FS.getUri({ path: name, directory: 'CACHE' }); await SH.share({ title: name, files: [uri] }); return;
+    const { uri } = await FS.getUri({ path: name, directory: 'CACHE' }); try { await SH.share({ title: name, files: [uri] }); } catch (e) { if (!/cancel/i.test(String(e && e.message || e))) throw e; } return;
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
