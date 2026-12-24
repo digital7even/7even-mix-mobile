@@ -1,12 +1,12 @@
 ## Neu in dieser Version
 
-- Behoben: Große Videos und Snippets ließen sich über das Teilen-Menü nicht speichern (Speicherfehler). Exporte werden jetzt in kleinen Stücken geschrieben.
-- Das Teilen-Menü einfach zu schließen gilt nicht mehr als Fehler.
+- Snippet überarbeitet: Je Übergang kommen jetzt 2 Takte davor und dann die ersten 4 Takte des Übergangs (wählbar 4, 8 oder 16). Eingeblendet wird in 1 Sekunde, bevor der Übergang beginnt – so ist sein erster Takt voll zu hören. Das Ausblenden ist etwas sanfter.
+- Im Video springt die Markierung in der Tracklist genau dann weiter, wenn der Übergang beginnt.
 
 ## New in this version
 
-- Fixed: large videos and snippets could not be saved via the share menu (out of memory). Exports are now written in small pieces.
-- Simply closing the share menu no longer counts as an error.
+- Snippet reworked: each transition now gets 2 bars before it, then the first 4 bars of the transition (choose 4, 8 or 16). It fades in over 1 second before the transition starts, so its first bar is fully audible. The fade-out is a little smoother.
+- In the video, the tracklist highlight moves on exactly when the transition begins.
 
 ## Installation
 
