@@ -70,6 +70,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sstr { background: #1f1f25; border-radius: 14px; padding: 10px 12px } .sstr .r { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #a8a8b4; margin-bottom: 6px } .sstr b { display: block; font: 600 14px P; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .sstr small { color: #a8a8b4; font-size: 12.5px }
 .sstr .bar { height: 6px; border-radius: 3px; background: #2a2a30; overflow: hidden; margin-top: 8px } .sstr .bar i { display: block; height: 100%; background: var(--grad) }
 .ssi svg { display: block }
+.sscard:not(.run):not(.fin) .ssi { background: var(--p2); border: 1px solid var(--line) } .sscard:not(.run):not(.fin) .ssi svg { stroke: #9a9aa3 } .sscard:not(.run):not(.fin) .ssi svg circle { fill: #9a9aa3 } /* Ruhezustand: grau wie am PC */
 .ssspin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(201,166,255,.3); border-top-color: #c9a6ff; animation: ssr .8s linear infinite; flex: none } @keyframes ssr { to { transform: rotate(360deg) } }
 .sheet-bg.ssw .sheet { gap: 8px } #ssBox { display: flex; flex-direction: column; gap: 8px } .ssh { display: flex; align-items: center; gap: 10px; padding: 0 4px }
 .ssl { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 46vh } .ssr { display: flex; align-items: center; gap: 10px; background: #1b1b20; border: 1px solid #26262c; border-radius: 14px; padding: 8px 10px; text-align: left; width: 100% }
