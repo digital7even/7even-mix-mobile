@@ -90,7 +90,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sg .tgl { flex: none; height: 36px; background: var(--p2); white-space: nowrap; overflow: hidden } .sg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .sg2 .btn { height: 38px; font-size: 13px; padding: 0 8px }
 .sgv { font-size: 11.5px; color: #6f6f7a; text-align: center; padding-top: 2px }
 .sg .er .es .sb { min-width: 38px; padding: 0 } .sg .er { gap: 6px } .sg h6 span { font: 700 12px P; color: #d9c2ff }
-@media (orientation: landscape) { .sheet-bg.setg:not(.side) .sheet { width: min(1000px, 98vw); padding: 8px 12px 10px; max-height: 100vh } .sheet-bg.setg:not(.side) .grab { display: none }
+@media (orientation: landscape) { .sheet-bg.setg:not(.side) .sheet { width: min(1000px, 98vw); padding: 8px 12px 10px; max-height: 100vh } .sheet-bg.setg:not(.side) .grab { display: none } .sheet-bg.setg:not(.side) .shtop { position: absolute; top: 6px; right: 6px; left: auto; margin: 0; padding: 0; min-height: 0; background: none } .sheet-bg.setg:not(.side) .sheet { position: relative }
   .sheet-bg.setg:not(.side) .sgw { display: grid; grid-template-columns: 1.1fr 1.15fr .75fr; grid-template-rows: auto 1fr; gap: 8px; align-items: stretch }
   .sheet-bg.setg:not(.side) .sg-a { grid-row: 1 / 3 } .sheet-bg.setg:not(.side) .sg-m { grid-column: 2; grid-row: 1 } .sheet-bg.setg:not(.side) .sg-d { grid-column: 2; grid-row: 2 } .sheet-bg.setg:not(.side) .sg-h { grid-column: 3; grid-row: 1 / 3 }
   .sheet-bg.setg:not(.side) .sg-h .sg2 { grid-template-columns: 1fr } .sheet-bg.setg:not(.side) .sg { padding: 7px 9px; gap: 5px } .sheet-bg.setg:not(.side) .sgr > span { width: 48px } }
@@ -338,7 +338,7 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 #med .hint { font-size: 11.5px; line-height: 1.45; margin-top: 6px }
 .sheet-bg.side { align-items: stretch; justify-content: flex-end } .sheet-bg.side .sheet { width: min(420px, 60vw); border-radius: 22px 0 0 22px; overflow-y: auto; padding-top: 14px } .sheet-bg.side .grab { display: none }
 .pscroll { display: flex; flex-direction: column; gap: 4px }
-@media (orientation: landscape) and (max-height: 600px) { .sheet { max-height: 100vh; overflow-y: auto } }
+@media (orientation: landscape) and (max-height: 600px) { .sheet { max-height: 94vh; overflow-y: auto } }
 .toast { z-index: 40 !important; pointer-events: none } .toast button { pointer-events: auto }
 .mrow { gap: 10px } .mrow .nr { width: 20px; text-align: center; color: var(--mute); font-size: 12.5px } .mrow .x { width: 40px; height: 40px; border-radius: 12px; color: #aaa; font-size: 15px; flex: none }
 .sheet-bg.side.wide .sheet { width: min(640px, 82vw) }
@@ -369,8 +369,13 @@ body.ed .ab, body.ed main, body.ed nav, body.ed .fab { display: none !important 
 .toast button { margin-left: 12px; color: #c9a6ff; font-weight: 600 }
 .toast { position: fixed; left: 50%; bottom: calc(150px + var(--sb)); transform: translateX(-50%); background: #262626; border: 1px solid #3a3a3a; padding: 10px 16px; border-radius: 14px; font-size: 14px; max-width: 90vw; z-index: 20; box-shadow: 0 10px 30px rgba(0, 0, 0, .6) }
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 30; display: flex; align-items: flex-end }
-.sheet { width: 100%; background: #171717; border-radius: 22px 22px 0 0; padding: 8px 16px calc(16px + var(--sb)); display: flex; flex-direction: column; gap: 6px }
+.sheet { width: 100%; background: #171717; border-radius: 22px 22px 0 0; padding: 8px 16px calc(16px + var(--sb)); display: flex; flex-direction: column; gap: 6px; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; transition: transform .34s cubic-bezier(.22,.8,.24,1) }
+.sheet-bg { transition: background-color .3s } .sheet-bg.enter, .sheet-bg.closing { background-color: rgba(0,0,0,0) } .sheet-bg.closing { pointer-events: none }
+.sheet-bg.enter .sheet, .sheet-bg.closing .sheet { transform: translateY(105%) } .sheet-bg.side.enter .sheet, .sheet-bg.side.closing .sheet { transform: translateX(105%) } .sheet-bg.closing .sheet { transition-duration: .26s; transition-timing-function: cubic-bezier(.4,0,.8,.4) }
+.shtop { position: sticky; top: -8px; z-index: 5; margin: -8px -16px -2px; padding: 8px 16px 2px; background: #171717; display: flex; justify-content: center; align-items: center; min-height: 26px; touch-action: none; cursor: grab; flex: none }
+.shx { position: absolute; right: 8px; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #262629; color: #ccc; font-size: 16px; display: grid; place-items: center }
 .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: #444; margin: 4px auto 8px }
+.sheet-bg.full .shtop { display: none } .sheet-bg.side .shtop { min-height: 34px; cursor: default } @media (prefers-reduced-motion: reduce) { .sheet, .sheet-bg { transition: none } }
 .sheet button.it { text-align: left; padding: 14px 6px; border-radius: 12px; font-size: 15.5px } .sheet button.it.bad { color: #ff7b7b }
 </style>
 </head>
@@ -465,7 +470,7 @@ const PREV = { tracks: 'start', grid: 'tracks', order: 'grid', mix: 'order' };
 function backKey() {
   const wh = $('.whl'); if (wh) { wh._close(); return; }
   if (VD) { vdClose(false); return; }
-  const sh = [...document.querySelectorAll('.sheet-bg')].pop(); if (sh) { sh.remove(); if (ED.on) edRender(); return; }
+  const sh = [...document.querySelectorAll('.sheet-bg:not(.closing)')].pop(); if (sh) { sh.remove(); if (ED.on) edRender(); return; }
   if (SEL.size) { selEnd(); return; }
   const p = PREV[S.view]; if (p) { if (S.view === 'mix') { mStop(); edLand(false); } go(p); return; }
   const C = window.Capacitor, A = C && C.Plugins && C.Plugins.App; if (A && A.minimizeApp) A.minimizeApp();
@@ -1505,7 +1510,27 @@ document.addEventListener('pointerup', odEnd); document.addEventListener('pointe
 
 /* ---------- Playlists ---------- */
 const IMP = { pl: null }; // Ziel-Playlist des laufenden Imports
-function sheet(html) { const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.innerHTML = `<div class="sheet"><div class="grab"></div>${html}</div>`; document.body.appendChild(bg); return bg; }
+/* Fenster von unten: gleiten sanft herein, schließen per ✕, Tippen daneben, Zurück-Taste oder nach unten ziehen am oberen Rand.
+   Wird ein Fenster im selben Moment geschlossen und neu geöffnet (z. B. Einstellungen nach einer Änderung neu zeichnen), erscheint es ohne Animation. */
+let shRm = 0;
+function sheet(html) {
+  const quick = performance.now() - shRm < 60; if (quick) document.querySelectorAll('.sheet-bg.closing').forEach(x => x.__rm());
+  const bg = document.createElement('div'); bg.className = 'sheet-bg' + (quick ? '' : ' enter');
+  bg.innerHTML = `<div class="sheet"><div class="shtop"><div class="grab"></div><button class="shx" aria-label="Schließen">✕</button></div>${html}</div>`;
+  document.body.appendChild(bg); const sh = bg.querySelector('.sheet'), rm = Element.prototype.remove.bind(bg); bg.__rm = rm;
+  bg.remove = () => { if (!bg.isConnected || bg.classList.contains('closing')) return; shRm = performance.now();
+    sh.style.transition = ''; sh.style.transform = ''; bg.classList.add('closing'); setTimeout(rm, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 280); };
+  if (!quick) requestAnimationFrame(() => requestAnimationFrame(() => bg.classList.remove('enter')));
+  bg.querySelector('.shx').onclick = e => { e.stopPropagation(); bg.remove(); if (ED.on) edRender(); };
+  // Am oberen Rand nach unten ziehen: Fenster folgt dem Finger, ab einem Stück (oder mit Schwung) schließt es
+  const top = bg.querySelector('.shtop'); let y0 = null, t0 = 0, dy = 0;
+  top.addEventListener('pointerdown', e => { if (e.target.closest('.shx') || bg.classList.contains('side')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; sh.style.transition = 'none'; top.setPointerCapture(e.pointerId); });
+  top.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = dy ? `translateY(${dy}px)` : ''; });
+  const end = () => { if (y0 == null) return; const v = dy / Math.max(1, performance.now() - t0); y0 = null;
+    if (dy > Math.min(120, sh.offsetHeight * .25) || (dy > 30 && v > .6)) { bg.remove(); if (ED.on) edRender(); } else { sh.style.transition = ''; sh.style.transform = ''; } };
+  top.addEventListener('pointerup', end); top.addEventListener('pointercancel', end);
+  return bg;
+}
 // „＋ Tracks“: zuerst die Playlist wählen, dann die Dateien
 function importSheet() {
   let sel = S.pl; const lib = S.pl ? S.tracks.filter(t => !inF(t, S.pl)).length : 0;
