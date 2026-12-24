@@ -1953,7 +1953,7 @@ async function mixArt(m, L, withText) {
 async function socPrep(m, L, o) {
   const d = tagDefaults(m), T = tlEntries(Object.assign({}, m, { rng: null }), L).list, art = await mixArt(m, L, false);
   let src = art; if (o.bg === 'track') src = await trackCover(L.T[clamp(o.bgT, 0, L.T.length - 1)].t) || art; else if (o.bg === 'own' && o.img) src = o.img; else if (o.bg === 'grad') src = null;
-  await document.fonts.load('700 64px P'); await document.fonts.load('400 36px P');
+  for (const f of ['700 64px P', '600 30px P', '500 24px P', '400 36px P']) await document.fonts.load(f);
   const bg = CVMK(SOC_W, SOC_H), g = bg.getContext('2d');
   if (src) { const s = Math.max(SOC_W / src.width, SOC_H / src.height) * (1 + o.blur * .15), w = src.width * s, h = src.height * s, px = Math.round(o.blur * 90);
     g.fillStyle = '#0b0b0f'; g.fillRect(0, 0, SOC_W, SOC_H); if (px) g.filter = `blur(${px}px)`; g.drawImage(src, (SOC_W - w) / 2, (SOC_H - h) / 2, w, h); g.filter = 'none'; }
@@ -1968,21 +1968,34 @@ function fitTxt(g, s, maxW) { if (g.measureText(s).width <= maxW) return s; let 
 function socDraw(g, R, o, st) {
   const W = SOC_W, H = SOC_H, cur = st ? st.cur : -1; g.drawImage(R.bg, 0, 0);
   const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#ff2e93'); grad.addColorStop(.5, '#8b5cff'); grad.addColorStop(1, '#2ea8ff');
-  const mode = o.mode, n = R.list.length, top = 120, bottom = H - (st ? 220 : 150), cs = mode === 'cover' ? 860 : mode === 'both' ? 560 : 0;
+  const mode = o.mode, n = R.list.length, top = 120, bottom = H - (st ? 220 : 150), base = (R.artist ? 50 : 0) + 60 + 70;
+  // bei „Beides“ wird das Cover für lange Listen kleiner (bis 380 px), damit die Tracks gut lesbar bleiben
+  const cs = mode === 'cover' ? 860 : mode === 'both' ? clamp(bottom - top - base - 70 - n * 54, 380, 560) : 0;
   // erst die Höhe des Inhalts bestimmen, dann senkrecht mittig setzen
-  const hdr = (cs ? cs + 70 : 0) + (mode === 'cover' ? 70 : 60) + (R.artist ? 50 : 0) + (mode !== 'cover' ? 70 : 0), lh = mode === 'cover' ? 0 : Math.max(30, Math.min(74, (bottom - top - hdr) / Math.max(1, n)));
-  let y = top + Math.max(0, (bottom - top - hdr - lh * n) / 2);
+  const hdr = (cs ? cs + 70 : 0) + (mode === 'cover' ? 70 : 60) + (R.artist ? 50 : 0) + (mode !== 'cover' ? 70 : 0), avail = bottom - top - hdr;
+  // Zeilenhöhe: passt die ganze Liste, wird sie kleiner gesetzt – aber nie unlesbar. Im Video scrollt eine lange Liste mit, im Bild steht „+ N weitere“.
+  let lh = 0, vis = n, more = 0;
+  if (mode !== 'cover') { lh = clamp(avail / Math.max(1, n), st ? 54 : 40, 74); vis = Math.max(1, Math.floor(avail / lh)); if (n > vis && !st) { vis = Math.max(1, vis - 1); more = n - vis; } }
+  let y = top + Math.max(0, (avail - lh * Math.min(n, vis + (more ? 1 : 0))) / 2);
   if (cs) { const cx = (W - cs) / 2;
     g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 60; g.shadowOffsetY = 24; rrect(g, cx, y, cs, cs, 28); g.fillStyle = '#111'; g.fill(); g.restore();
     g.save(); rrect(g, cx, y, cs, cs, 28); g.clip(); if (R.art) g.drawImage(R.art, cx, y, cs, cs); g.restore(); y += cs + 70; }
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `700 ${mode === 'cover' ? 72 : 62}px P`; g.fillText(fitTxt(g, R.title, W - 140), W / 2, y + (mode === 'cover' ? 50 : 44)); y += mode === 'cover' ? 70 : 60;
   if (R.artist) { g.font = `400 ${mode === 'cover' ? 42 : 38}px P`; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(fitTxt(g, R.artist, W - 160), W / 2, y + 36); y += 50; }
-  if (mode !== 'cover') { y += 40; g.font = '600 26px P'; g.fillStyle = grad; g.letterSpacing = '6px'; g.fillText('TRACKLIST', W / 2, y + 10); g.letterSpacing = '0px'; y += 30;
-    const fs = Math.max(22, Math.min(36, lh * .52)), x0 = 120, x1 = W - 120;
-    for (let i = 0; i < n; i++) { const ry = y + i * lh, on = cur >= 0 && (i === cur + 1), was = cur >= 0 && i === cur;
-      if (on || was) { g.save(); rrect(g, x0 - 28, ry + lh * .1, x1 - x0 + 56, lh * .8, lh * .4); g.globalAlpha = on ? .95 : .35; g.fillStyle = grad; g.fill(); g.restore(); }
-      g.textAlign = 'left'; g.font = `600 ${fs}px P`; g.fillStyle = on ? '#fff' : 'rgba(255,255,255,.55)'; g.fillText(String(i + 1).padStart(2, '0'), x0, ry + lh * .5 + fs * .36);
-      g.font = `${on ? 600 : 400} ${fs}px P`; g.fillStyle = on ? '#fff' : (cur >= 0 ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.9)'); g.fillText(fitTxt(g, R.list[i], x1 - x0 - fs * 2.2), x0 + fs * 2.1, ry + lh * .5 + fs * .36); }
+  if (mode !== 'cover') { y += 40; g.font = '600 26px P'; g.fillStyle = grad; g.letterSpacing = '6px'; g.fillText(n > vis && st ? fmtS('TRACKLIST · {0} TRACKS', n) : 'TRACKLIST', W / 2, y + 10); g.letterSpacing = '0px'; y += 30;
+    const fs = Math.max(22, Math.min(36, lh * .52)), x0 = 120, x1 = W - 120, boxH = lh * vis;
+    // lange Liste im Video: weich mitscrollen, damit der laufende Track etwa in der Mitte steht
+    let off = 0; if (st && n > vis) { const want = clamp(cur + 1 - Math.floor(vis / 2), 0, n - vis), now = performance.now(); if (R.scroll == null) R.scroll = want; R.scroll += (want - R.scroll) * Math.min(1, (now - (R.sAt || now)) / 450); R.sAt = now; off = R.scroll; }
+    const lc = CVMK(W, Math.ceil(boxH) + 2), lg = lc.getContext('2d'); lg.textBaseline = 'alphabetic';
+    for (let i = Math.max(0, Math.floor(off)); i < Math.min(n, Math.ceil(off + vis) + 1); i++) { const ry = (i - off) * lh, on = cur >= 0 && (i === cur + 1), was = cur >= 0 && i === cur;
+      if (on || was) { lg.save(); rrect(lg, x0 - 28, ry + lh * .1, x1 - x0 + 56, lh * .8, lh * .4); lg.globalAlpha = on ? .95 : .35; lg.fillStyle = grad; lg.fill(); lg.restore(); }
+      lg.textAlign = 'left'; lg.font = `600 ${fs}px P`; lg.fillStyle = on ? '#fff' : 'rgba(255,255,255,.55)'; lg.fillText(String(i + 1).padStart(2, '0'), x0, ry + lh * .5 + fs * .36);
+      lg.font = `${on ? 600 : 400} ${fs}px P`; lg.fillStyle = on ? '#fff' : (cur >= 0 ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.9)'); lg.fillText(fitTxt(lg, R.list[i], x1 - x0 - fs * 2.2), x0 + fs * 2.1, ry + lh * .5 + fs * .36); }
+    if (st && n > vis) { // oben und unten weich ausblenden, wo die Liste weitergeht
+      lg.globalCompositeOperation = 'destination-in'; const mk = lg.createLinearGradient(0, 0, 0, boxH), e = Math.min(.18, lh * 1.2 / boxH);
+      mk.addColorStop(0, off > .05 ? 'rgba(0,0,0,0)' : '#000'); mk.addColorStop(e, '#000'); mk.addColorStop(1 - e, '#000'); mk.addColorStop(1, off < n - vis - .05 ? 'rgba(0,0,0,0)' : '#000'); lg.fillStyle = mk; lg.fillRect(0, 0, W, boxH + 2); }
+    g.drawImage(lc, 0, y); y += boxH;
+    if (more) { g.textAlign = 'center'; g.font = `500 ${fs}px P`; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText(fmtS('+ {0} weitere Tracks', more), W / 2, y + lh * .5 + fs * .36); }
     g.textAlign = 'center'; }
   if (st) { // Video: Fortschritt und laufender Übergang
     const by = H - 150; g.fillStyle = 'rgba(255,255,255,.18)'; rrect(g, 120, by, W - 240, 10, 5); g.fill(); g.fillStyle = grad; rrect(g, 120, by, Math.max(10, (W - 240) * st.p), 10, 5); g.fill();
