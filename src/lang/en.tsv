@@ -2015,3 +2015,23 @@ von Hand	manual
 · Fehler:	· error:
 Tracks ohne Audio	tracks without audio
 Audio übersprungen:	Audio skipped:
+● Fertig · gerade eben abgeglichen	● Done · synced just now
+Abgebrochen – geht beim nächsten Mal weiter	Stopped – continues next time
+Audio vom PC · Track {0} von {1}	Audio from PC · track {0} of {1}
+Audio zum PC · Track {0} von {1}	Audio to PC · track {0} of {1}
+Wellenformen berechnen	Calculating waveforms
+Fertig	Done
+Abgebrochen	Stopped
+Gerade übertragen	Transferring now
+{0} MB/s	{0} MB/s
+Gesamt: {0} von {1} MB	Total: {0} of {1} MB
+noch ca. {0} Sek.	approx. {0} sec left
+noch ca. {0} Min.	approx. {0} min left
+Der Bildschirm bleibt an, bis der Abgleich fertig ist.	The screen stays on until syncing is done.
+Stand vom PC geholt	Fetched from the PC
+1 Änderung vom PC übernommen	1 change from the PC applied
+{0} Änderungen vom PC übernommen	{0} changes from the PC applied
+1 Änderung an den PC geschickt	1 change sent to the PC
+{0} Änderungen an den PC geschickt	{0} changes sent to the PC
+Audio vom PC: „{0}“	Audio from PC: “{0}”
+Audio zum PC: „{0}“	Audio to PC: “{0}”
