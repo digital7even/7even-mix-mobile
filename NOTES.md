@@ -1,22 +1,21 @@
 ## Neu in dieser Version
 
-- Englische Oberfläche: Beim ersten Start fragt die App nach der Sprache, später umstellbar unter Einstellungen → Anzeige
-- Startseite: Playlists als Karten mit Cover und Fortschritt (Tracks → Grid → Ordnen → Mix) und dem nächsten Schritt
-- Einstellungen in Gruppen, Standards für neue Übergänge und Mixe (Länge, Vorlage, Keylock), kurze Hinweise mit i zum Antippen
-- Tags & Cover beim Export: Titel, Artist, Album, Genre und Jahr eingeben, Kapitelmarken aus den Tracktiteln und ein Mix-Cover aus allen Track-Covern (Farbverlauf, Mosaik oder Überlagert)
-- Weiche Übergänge beim Wechsel zwischen den Seiten
-- Wellenform beim Abspielen: der noch kommende Teil ist gedimmt
+- SmartSync: Ausgewählte Playlists mit ihrem Mix direkt mit 7evenMIX auf dem PC abgleichen, ohne Cloud, sobald beide im selben WLAN sind. Koppeln über die SmartSync-Karte auf der Startseite per QR-Code oder Code, die Verbindung ist verschlüsselt.
+- Audio inklusive: Tracks vom PC kommen aufs Handy (nur Mix-Tracks, alle oder keine), neue Tracks vom Handy gehen an den PC. Abgebrochene Übertragungen setzen fort, der Bildschirm bleibt beim Abgleich an.
+- Automatisch oder von Hand, nie während der Wiedergabe oder beim Rendern. Wurde derselbe Mix auf beiden Seiten geändert, fragt die App nach. Podcasts bleiben am PC.
+- Nimmst du eine Playlist aus der Auswahl, fragt die App, ob sie auf dem Handy bleibt oder entfernt wird.
+- DJ-Name, Vocal-Drop-Vorlagen und Mix-Standards sind jetzt auf Handy und PC gleich; bisherige Einstellungen werden übernommen.
 
 ## New in this version
 
-- English interface: the app asks for your language on first start, and you can change it later under Settings → Display
-- Start page: playlists as cards with cover and progress (Tracks → Grid → Order → Mix) and the next step
-- Settings in groups, defaults for new transitions and mixes (length, preset, keylock), short hints with a tappable i
-- Tags & cover on export: enter title, artist, album, genre and year, chapter markers from the track titles and a mix cover made from all track covers (gradient, mosaic or overlay)
-- Smooth transitions when switching pages
-- Waveform during playback: the part still to come is dimmed
+- SmartSync: sync chosen playlists and their mix directly with 7evenMIX on your PC, without any cloud, whenever both are on the same Wi-Fi. Pair from the SmartSync card on the start page by QR code or code; the connection is encrypted.
+- Audio included: tracks from the PC come to the phone (mix tracks only, all or none), new tracks from the phone go to the PC. Interrupted transfers continue, and the screen stays on while syncing.
+- Automatic or manual, never during playback or rendering. If the same mix was changed on both sides, the app asks. Podcasts stay on the PC.
+- If you take a playlist out of the selection, the app asks whether to keep it on the phone or remove it.
+- DJ name, vocal drop presets and mix defaults are now the same on phone and PC; your previous settings are kept.
 
 ## Installation
+
 
 APK herunterladen und öffnen. Beim ersten Mal fragt Android, ob Apps aus dieser Quelle installiert werden dürfen. Bibliothek, Mixe und Presets bleiben bei jedem Update erhalten.
 

@@ -142,9 +142,18 @@ Tippe oben auf **Exportieren**. Links wählst du Format, Master-Pegel und Bereic
 
 ---
 
+## SmartSync mit dem PC
+
+Mit **SmartSync** gleichst du ausgewählte Playlists samt Mix direkt mit 7evenMIX auf deinem PC ab, ohne Cloud, sobald beide im selben WLAN sind.
+
+- **Koppeln:** Am PC Einstellungen → SmartSync → *Handy koppeln*. Am Handy auf der Startseite *SmartSync* antippen und den QR-Code scannen oder den Code eingeben.
+- **Auswahl:** Du wählst die Playlists, die Auswahl gilt auf beiden Geräten. Neue Tracks kommen mit, auch die Audio-Dateien (nur Mix-Tracks, alle oder kein Audio). Abgebrochene Übertragungen setzen fort, der Bildschirm bleibt beim Abgleich an.
+- **Automatisch oder von Hand,** nie während der Wiedergabe oder beim Rendern. Wurde derselbe Mix auf beiden Seiten geändert, fragt die App nach. Podcasts bleiben am PC.
+- Nimmst du eine Playlist aus der Auswahl, fragt die App, ob sie auf dem Handy bleibt oder entfernt wird, um Platz zu sparen.
+
 ## Datenschutz
 
-7evenMIX läuft komplett auf deinem Handy. Deine Musik wird nirgendwohin hochgeladen, es gibt kein Konto und keine Werbung. Die App verbindet sich nur mit GitHub, um nach Updates zu suchen.
+7evenMIX läuft komplett auf deinem Handy. Deine Musik wird nirgendwohin hochgeladen (SmartSync überträgt sie nur direkt im WLAN an deinen eigenen PC), es gibt kein Konto und keine Werbung. Die App verbindet sich nur mit GitHub, um nach Updates zu suchen.
 
 ## Probleme?
 

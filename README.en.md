@@ -142,9 +142,18 @@ Tap **Export** at the top. On the left you choose format, master level and range
 
 ---
 
+## SmartSync with your PC
+
+With **SmartSync** you sync chosen playlists and their mix directly with 7evenMIX on your PC, without any cloud, whenever both are on the same Wi-Fi.
+
+- **Pairing:** on the PC, Settings → SmartSync → *Pair phone*. On the phone, tap *SmartSync* on the start page and scan the QR code or enter the code.
+- **Choice:** you pick the playlists, and the choice applies to both devices. New tracks come along, including the audio files (mix tracks only, all or no audio). Interrupted transfers continue, and the screen stays on while syncing.
+- **Automatic or manual,** never during playback or rendering. If the same mix was changed on both sides, the app asks. Podcasts stay on the PC.
+- If you take a playlist out of the selection, the app asks whether to keep it on the phone or remove it to free up space.
+
 ## Privacy
 
-7evenMIX runs entirely on your phone. Your music is never uploaded anywhere, there's no account and no ads. The app only contacts GitHub to check for updates.
+7evenMIX runs entirely on your phone. Your music is never uploaded anywhere (SmartSync only sends it directly over Wi-Fi to your own PC), there's no account and no ads. The app only contacts GitHub to check for updates.
 
 ## Problems?
 

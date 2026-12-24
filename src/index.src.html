@@ -62,6 +62,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .sscard > span:nth-child(2), .ssh > span:nth-child(2), .ssr .sst { flex: 1; min-width: 0 } .sscard b { display: block; font: 600 14.5px P; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ssh b { display: block; font: 600 15px P; text-wrap: balance }
 .sscard small, .ssh small { display: block; color: var(--mute); font-size: 12.5px; text-wrap: pretty } .sscard small.ok, .ssh small.ok, .ssr small.ok { color: #6ff0a6 } .sscard small.go { color: #c9a6ff } .sscard em { font-style: normal; color: var(--mute); font-size: 20px } .sscard .btn.sm { height: 34px; padding: 0 12px; font-size: 13px; flex: none }
 .ssi { width: 38px; height: 38px; border-radius: 12px; background: rgba(155,44,255,.22); display: grid; place-items: center; font-size: 17px; flex: none }
+.sspb { display: block; height: 4px; border-radius: 2px; background: #2a2a30; overflow: hidden; margin-top: 5px } .sspb i { display: block; height: 100%; background: var(--grad) }
 .ssspin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(201,166,255,.3); border-top-color: #c9a6ff; animation: ssr .8s linear infinite; flex: none } @keyframes ssr { to { transform: rotate(360deg) } }
 .sheet-bg.ssw .sheet { gap: 8px } #ssBox { display: flex; flex-direction: column; gap: 8px } .ssh { display: flex; align-items: center; gap: 10px; padding: 0 4px }
 .ssl { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 46vh } .ssr { display: flex; align-items: center; gap: 10px; background: #1b1b20; border: 1px solid #26262c; border-radius: 14px; padding: 8px 10px; text-align: left; width: 100% }
@@ -1039,7 +1040,7 @@ async function reportText() {
   return [`7evenMIX Mobile /*VERSION*/ · Kern /*CORECOMMIT*/`, `Zeit: ${new Date().toISOString()}`, ...(dv ? [dv] : []), `Gerät: ${nav.userAgent}`, `Speicher: ${mem} · Bildschirm ${screen.width}×${screen.height} @${devicePixelRatio}`,
     `Bibliothek: ${S.tracks.length} Tracks (${S.tracks.filter(t => t.bpm).length} analysiert, ${S.tracks.filter(t => t.status === 'Fehler').length} Fehler) · Playlists ${plists().length}`, `Mixe: ${mix || '–'}`,
     `Einstellungen: BPM ${SET.bpmLo}–${SET.bpmHi}, Ziel ${SET.lufs} LUFS, Format ${S.fmt || 'mp3-320'}, Master ${S.mgain || 0} dB, Speicherort ${S.saveMode === 'share' ? 'Teilen' : S.saveDir ? S.saveDir.name : '–'}`,
-    `Puffer: ${wCache.size} Tracks, ${wsrc.length} Quellen`, ...(DG.at ? ['', '--- Diagnose ---', dgText()] : []), '', '--- Protokoll ---', ...LOG].join('\n');
+    `Puffer: ${wCache.size} Tracks, ${wsrc.length} Quellen`, `SmartSync: ${SSY.cfg.pc ? `gekoppelt · ${SSY.on ? 'verbunden' : 'nicht verbunden'} · ${SSY.cfg.sel.length} Playlists · Audio ${SSY.cfg.audio} · ${SSY.cfg.auto === false ? 'von Hand' : 'automatisch'} · zuletzt ${SSY.cfg.last ? new Date(SSY.cfg.last).toISOString() : '–'}${SSY.err ? ' · Fehler: ' + SSY.err : ''} · ${S.tracks.filter(t => t.ssLocal && t.ssLocal.needAudio).length} Tracks ohne Audio` : 'nicht gekoppelt'}`, ...(DG.at ? ['', '--- Diagnose ---', dgText()] : []), '', '--- Protokoll ---', ...LOG].join('\n');
 }
 async function reportSheet() {
   const txt = await reportText();
@@ -1165,14 +1166,19 @@ async function ssRun(manual) {
   SSY.busy = true; SSY.step = 'Verbinde …'; ssCard();
   try {
     const info = SSY.info = await ssCall('info', {}, 6000); SSY.on = true; SSY.fail = 0; SSY.err = '';
-    if ((info.selMt || 0) > (c.selMt || 0)) { c.sel = info.sel; c.selMt = info.selMt; if (info.auto != null) c.auto = info.auto; if (info.audio) c.audio = info.audio; await ssSaveCfg(); }
+    if ((info.selMt || 0) > (c.selMt || 0)) { const gone = c.sel.filter(id => !info.sel.includes(id) && (c.baseSel || []).includes(id) && fold(id)); c.sel = info.sel; c.selMt = info.selMt; if (info.auto != null) c.auto = info.auto; if (info.audio) c.audio = info.audio; await ssSaveCfg();
+      for (const id of gone) await ssDropAsk(id); }
     else if ((c.selMt || 0) > (info.selMt || 0)) await ssCall('sel', { sel: c.sel, selMt: c.selMt, auto: c.auto, audio: c.audio });
-    const go = manual || info.want || (c.auto !== false && (info.pend || ssPendHere()));
+    const aud = await ssAudioTodo(), up = (info.need || []).filter(id => aud.have.has(id));
+    const go = manual || info.want || (c.auto !== false && (info.pend || ssPendHere() || aud.down.length || up.length));
     if (!go || !c.sel.length) return;
+    keepAwake(true); SSY.wake = true; // Bildschirm bleibt an, solange abgeglichen wird – sonst hält Android die App an und der Abgleich bricht ab
     if (info.busy) { SSY.err = 'Der PC spielt gerade ab oder rendert'; if (manual) toast('SmartSync: ' + SSY.err); return; }
     SSY.step = 'Hole Stand vom PC …'; ssCard();
     const { list } = await ssCall('pull', { sel: c.sel }, 60000), V = ssView(), sel = c.sel;
     const { L, R, plan, adopted } = ssPrepare(V, list, c.base, sel);
+    // Neu ausgewählte Playlist: was der PC hat und hier fehlt, kommt aufs Handy (statt es am PC zu löschen)
+    if (c.base && sel.some(id => !(c.baseSel || []).includes(id))) { plan.take.push(...plan.delRemote); plan.delRemote = []; }
     for (const [old, nw] of adopted) { const b = await DB.get('blobs', old); if (b) { await DB.put('blobs', { id: nw, data: b.data }); await DB.del('blobs', old); } await DB.del('tracks', old); const t = trk(nw); if (t) await DB.put('tracks', t, true); }
     const put = plan.send.map(k => [k, L.get(k).rec]), del = plan.delRemote.slice(), took = plan.take.slice(), tdel = plan.delLocal.slice();
     if (plan.conflicts.length) { SSY.step = 'Rückfrage …'; ssCard(); const pick = await ssConflicts(plan.conflicts, R); for (const k of plan.conflicts) { if (pick[k] === 'pc') took.push(k); else put.push([k, L.get(k).rec]); } }
@@ -1186,14 +1192,63 @@ async function ssRun(manual) {
     saveUi();
     if (put.length || del.length) { SSY.step = 'Sende an den PC …'; ssCard(); const r = await ssCall('push', { sel, put, del }, 60000); if (r && r.error === 'busy') throw new Error('Der PC spielt gerade ab oder rendert'); }
     const base = ssBase(ssRecords(V, sel)); await ssCall('done', { base, sel });
-    c.base = base; c.last = Date.now(); await ssSaveCfg();
+    c.base = base; c.baseSel = sel.slice(); c.last = Date.now(); await ssSaveCfg();
+    await ssAudio();
     const n = took.length + tdel.length, m = put.length + del.length;
     if (n || m) { MINIC.clear(); render(); toast(n && m ? fmtS('SmartSync: {0} vom PC übernommen, {1} an den PC', n, m) : n ? fmtS('SmartSync: {0} Änderungen vom PC übernommen', n) : fmtS('SmartSync: {0} Änderungen an den PC geschickt', m)); }
     else if (manual) toast('SmartSync: Alles ist auf dem gleichen Stand');
   } catch (e) {
     if (e.code === 410) { await ssUnpair(false); toast('SmartSync: Der PC hat die Kopplung aufgehoben'); }
     else { SSY.on = false; SSY.fail++; SSY.err = e.code === 0 || e.message === 'offline' ? 'PC nicht erreichbar' : (e.message || String(e)); if (manual) toast('SmartSync: ' + SSY.err); }
-  } finally { SSY.busy = false; SSY.step = ''; ssCard(); }
+  } finally { SSY.busy = false; SSY.step = ''; SSY.prog = null; if (SSY.wake && !exporting) keepAwake(false); SSY.wake = false; ssCard(); }
+}
+// Welche Tracks brauchen noch Audio? down: vom PC holen, have: Tracks mit Audio hier (für den Weg zum PC)
+async function ssAudioTodo() {
+  const c = SSY.cfg, sel = new Set(c.sel), want = new Set(), have = new Set(), down = [];
+  if (c.audio !== 'none') for (const t of S.tracks) { const inSel = (t.folders || []).some(f => sel.has(f)), inMix = S.mixes.some(m => m.pl && sel.has(m.pl) && m.items.some(i => i.tid === t.id)); if (inMix || (c.audio === 'all' && inSel)) want.add(t.id); }
+  for (const t of S.tracks) { const b = t.ssLocal && t.ssLocal.needAudio ? null : await DB.get('blobs', t.id); if (b) have.add(t.id); else if (want.has(t.id)) down.push(t.id); }
+  return { down, have };
+}
+const SS_CHUNK = 1 << 20;
+// Audio übertragen: fehlende Tracks vom PC holen, neue Tracks vom Handy zum PC schicken. Fortsetzbar: bereits übertragene Stücke bleiben erhalten.
+async function ssAudio() {
+  const info = await ssCall('info', {}, 6000), aud = await ssAudioTodo(), up = (info.need || []).filter(id => aud.have.has(id)).map(trk).filter(Boolean), down = aud.down.map(trk).filter(Boolean);
+  if (!up.length && !down.length) return;
+  const all = down.length + up.length, P = SSY.prog = { n: 0, all, mb: 0, mbAll: Math.round([...down, ...up].reduce((a, t) => a + (t.size || 0), 0) / 1048576) }; let got = 0;
+  const show = (t, dir) => { SSY.step = `${dir === 'down' ? 'Audio vom PC' : 'Audio zum PC'} ${P.n + 1}/${all} · ${fmtS('{0} von {1} MB', Math.round(P.mb), P.mbAll)}`; ssCard(); };
+  const pause = () => { if (ssBusyHere()) throw new Error('Pausiert – geht nach der Wiedergabe weiter'); };
+  for (const t of down) { pause(); show(t, 'down');
+    // vorhandene Stücke weiterverwenden
+    let n = 0, off = 0, total = (t.ssLocal && t.ssLocal.total) || 0; const parts = [];
+    while (true) { const b = await DB.get('blobs', `ssp:${t.id}:${n}`); if (!b) break; parts.push(b.data); off += b.data.size; n++; }
+    let r0 = null; try { r0 = await ssCall('audio', { id: t.id, off, len: SS_CHUNK }, 60000); } catch (e) { if (e.code != null) throw e; slog('SmartSync', 'Audio übersprungen: ' + (t.title || t.file) + ' – ' + e.message); P.n++; P.mb += (t.size || 0) / 1048576; continue; } // am PC fehlt die Datei: diesen Track auslassen
+    while (!total || off < total) { pause(); const r = r0 || await ssCall('audio', { id: t.id, off, len: SS_CHUNK }, 60000); r0 = null; if (total && r.total !== total) { for (let i = 0; i < n; i++) await DB.del('blobs', `ssp:${t.id}:${i}`); parts.length = 0; n = 0; off = 0; }
+      total = r.total; if (!t.ssLocal || t.ssLocal.total !== total) { t.ssLocal = Object.assign({}, t.ssLocal, { total }); await DB.put('tracks', t, true); }
+      const u = b64u8(r.data); if (!u.length) break; const bl = new Blob([u]); await DB.put('blobs', { id: `ssp:${t.id}:${n}`, data: bl }); parts.push(bl); n++; off += u.length; P.mb += u.length / 1048576; show(t, 'down'); }
+    const blob = new Blob(parts, { type: t.mime || '' }); if (blob.size !== total) throw new Error('Audio unvollständig – nächster Versuch setzt fort');
+    await DB.put('blobs', { id: t.id, data: blob }); for (let i = 0; i < n; i++) await DB.del('blobs', `ssp:${t.id}:${i}`);
+    delete t.ssLocal; await DB.put('tracks', t, true); got++; P.n++; if (t.bpm && !t.wave) { WAVEONLY.add(t.id); enqueue([t.id]); } }
+  for (const t of up) { pause(); show(t, 'up');
+    const rec = await DB.get('blobs', t.id); if (!rec) { P.n++; continue; } const total = rec.data.size; let { off } = await ssCall('upState', { id: t.id }, 20000); P.mb += off / 1048576;
+    while (off < total) { pause(); const u = new Uint8Array(await rec.data.slice(off, off + SS_CHUNK).arrayBuffer()); const r = await ssCall('up', { id: t.id, name: t.file || (t.title || 'Track') + '.mp3', total, off, data: u8b64(u) }, 60000); P.mb += (r.off - off) / 1048576; off = r.off; show(t, 'up'); }
+    P.n++; }
+  slog('SmartSync', `Audio: ${got} vom PC, ${up.length} zum PC`); if (got) render();
+  toast(fmtS('SmartSync: Audio für {0} Tracks übertragen', all));
+}
+// Playlist nicht mehr abgleichen: fragen, ob sie auf dem Handy bleibt (Audio behalten) oder entfernt wird, um Platz zu sparen
+function ssDropAsk(id) {
+  const f = fold(id); if (!f) return Promise.resolve(false);
+  const own = S.tracks.filter(t => inF(t, id) && !(t.folders || []).some(x => x !== id && fold(x)) && !S.mixes.some(m => m.pl !== id && m.items.some(i => i.tid === t.id)));
+  const mb = Math.round(own.reduce((a, t) => a + (t.size || 0), 0) / 1048576);
+  return new Promise(done => { const bg = sheet(`<div class="ssh"><span class="ssi">⇄</span><span><b>${esc(fmtS('„{0}“ nicht mehr abgleichen', f.name))}</b><small>Am PC bleibt alles, wie es ist.</small></span></div>
+    <button class="ssv on" data-v="keep"><b>Auf dem Handy behalten</b><small>Playlist, Mix und Audio bleiben hier, werden aber nicht mehr abgeglichen</small></button>
+    <button class="ssv" data-v="drop"><b>Vom Handy entfernen</b><small>${own.length ? fmtS('{0} Tracks · spart ca. {1} MB', own.length, mb) : 'Playlist und Mix'} – Tracks in anderen Playlists bleiben</small></button>`); bg.classList.add('ssw');
+    bg.onclick = async e => { if (e.target === bg) { bg.remove(); return done(null); } const b = e.target.closest('[data-v]'); if (!b) return; bg.remove();
+      if (b.dataset.v === 'drop') { const keys = new Set(ssRecords(ssView(), [id]).keys()), keep = new Set(ssRecords(ssView(), SSY.cfg.sel.filter(x => x !== id)).keys());
+        if (SSY.cfg.base) for (const k of keys) if (!keep.has(k) && k !== 's:shared') delete SSY.cfg.base[k];
+        for (const t of own) await delTrack(t.id); for (const t of S.tracks) if (inF(t, id)) { t.folders = t.folders.filter(x => x !== id); await DB.put('tracks', t, true); }
+        S.mixes = S.mixes.filter(m => m.pl !== id); await DB.put('kv', { id: 'mixes', v: S.mixes }); S.folders = S.folders.filter(x => x.id !== id); await DB.del('folders', id); if (S.pl === id) S.pl = null; saveUi(); MINIC.clear(); render(); toast(fmtS('„{0}“ vom Handy entfernt', f.name)); }
+      done(b.dataset.v); }; });
 }
 // Beide Seiten haben denselben Mix geändert: nachfragen, welche Fassung gilt
 function ssConflicts(keys, R) {
@@ -1210,7 +1265,8 @@ function ssCard() {
   const el = $('#ssCard'); if (!el) return; const c = SSY.cfg;
   if (!c.pc) { el.innerHTML = `<span class="ssi">⇄</span><span><b>SmartSync</b><small>Playlists und Mixe mit dem PC abgleichen</small></span><em>›</em>`; return; }
   const st = SSY.busy ? `<small class="go">${esc(SSY.step || 'Gleiche ab …')}</small>` : SSY.on ? `<small class="ok">● Verbunden${c.last ? ' · ' + fmtS('abgeglichen {0}', agoTxt(c.last)) : ''}</small>` : `<small>${esc(SSY.err || 'Nicht verbunden')}${c.last ? ' · ' + fmtS('zuletzt {0}', agoTxt(c.last)) : ''}</small>`;
-  el.innerHTML = `<span class="ssi">🖥</span><span><b>${esc(fmtS('SmartSync mit {0}', c.pc.name))}</b>${st}</span>${SSY.busy ? '<i class="ssspin"></i>' : `<button class="btn sm" data-ss="run">${c.sel.length ? 'Abgleichen' : 'Auswählen'}</button>`}`;
+  const pb = SSY.busy && SSY.prog && SSY.prog.mbAll ? `<span class="sspb"><i style="width:${Math.min(100, SSY.prog.mb / SSY.prog.mbAll * 100).toFixed(1)}%"></i></span>` : '';
+  el.innerHTML = `<span class="ssi">🖥</span><span><b>${esc(fmtS('SmartSync mit {0}', c.pc.name))}</b>${st}${pb}</span>${SSY.busy ? '<i class="ssspin"></i>' : `<button class="btn sm" data-ss="run">${c.sel.length ? 'Abgleichen' : 'Auswählen'}</button>`}`;
 }
 const agoTxt = t => { const d = (Date.now() - t) / 6e4; return d < 2 ? 'gerade eben' : d < 60 ? fmtS('vor {0} Min.', Math.round(d)) : d < 1440 ? fmtS('vor {0} Std.', Math.round(d / 60)) : d < 2880 ? 'gestern' : fmtS('vor {0} Tagen', Math.round(d / 1440)); };
 // Fenster „SmartSync“: koppeln oder Playlists auswählen
@@ -1234,7 +1290,9 @@ async function ssSheet() {
   draw();
   const changed = async () => { c.selMt = Date.now(); await ssSaveCfg(); draw(); if (SSY.on) ssCall('sel', { sel: c.sel, selMt: c.selMt, auto: c.auto, audio: c.audio }).catch(() => { }); };
   bg.onclick = async e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button'); if (!b || b.disabled) return;
-    if (b.dataset.p) { const s = new Set(c.sel); s.has(b.dataset.p) ? s.delete(b.dataset.p) : s.add(b.dataset.p); c.sel = [...s]; return changed(); }
+    if (b.dataset.p) { const id = b.dataset.p, s = new Set(c.sel);
+      if (s.has(id)) { s.delete(id); c.sel = [...s]; await changed(); if (fold(id) && (c.baseSel || []).includes(id)) { bg.style.visibility = 'hidden'; await ssDropAsk(id); bg.style.visibility = ''; draw(); } return; }
+      s.add(id); c.sel = [...s]; return changed(); }
     if (b.dataset.a) { c.audio = b.dataset.a; return changed(); }
     if (b.dataset.x === 'auto') { c.auto = c.auto === false; return changed(); }
     if (b.dataset.x === 'unpair') { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Wirklich entkoppeln?'; return; } bg.remove(); await ssUnpair(true); toast('SmartSync: entkoppelt'); return; }
@@ -1712,7 +1770,7 @@ async function mExport(ui) {
     done = total; stat = 'Speichere …'; show(); await sink.close(true);
     m0.exportedAt = Date.now(); saveMixes(); stat = sink.where ? `Gespeichert in ${sink.where}: ${name}` : `Fertig: ${name}`; show(); const sec = (performance.now() - t0) / 1000; slog('Export', `Fertig in ${fmtT(sec)} (${(total / sec).toFixed(1)}× Echtzeit)${sink.where ? ' → ' + sink.where : ''}`); return true;
   } catch (err) { stat = err === ABORT ? 'Abgebrochen' : 'Export fehlgeschlagen: ' + (err.message || err); if (err !== ABORT) console.error('Export:', err); else slog('Export', 'abgebrochen bei ' + fmtT(done)); show(); return false; }
-  finally { clearInterval(tick); if (enc) enc.end(); exporting = false; keepAwake(false); }
+  finally { clearInterval(tick); if (enc) enc.end(); exporting = false; if (!SSY.busy) keepAwake(false); }
 }
 /* ---------- ID3-Tags, Kapitelmarken und Mix-Cover ---------- */
 const tagDefaults = m => { const t = m.id3 || {}; return { title: t.title ?? m.name, artist: t.artist ?? (S.dj || ''), album: t.album ?? '', genre: t.genre ?? '', year: t.year ?? String(new Date().getFullYear()),
@@ -2507,7 +2565,7 @@ function getWorker() {
   return worker;
 }
 let dctx = null; const decodeCtx = () => dctx || (dctx = new OfflineAudioContext(2, 1, 44100));
-const queue = []; let qRun = false;
+const queue = []; let qRun = false; const WAVEONLY = new Set(); // Tracks per SmartSync: nur die Wellenform berechnen, Analyse kommt vom PC
 function enqueue(ids) { for (const id of ids) if (!queue.includes(id)) { queue.push(id); const t = trk(id); if (t) t.status = 'wartet'; } render(); runQueue(); }
 async function runQueue() {
   if (qRun) return; qRun = true;
@@ -2518,13 +2576,13 @@ async function runQueue() {
       const rec = await DB.get('blobs', id); if (!rec) throw new Error('Audiodatei fehlt');
       const buf = await decodeCtx().decodeAudioData(await rec.data.arrayBuffer());
       const chs = []; for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c).slice());
-      const jid = uid();
+      const jid = uid(), wo = WAVEONLY.has(id) && t.bpm;
       const r = await new Promise((res, rej) => { wjobs.set(jid, { res, rej, p: p => { S.prog[id] = p; const a = document.querySelector(`[data-st="${id}"]`); if (a) a.textContent = `Analyse ${Math.round(p * 100)} %`; const b = $('#qbar'); if (b) b.style.width = Math.round(p * 100) + '%'; } });
-        getWorker().postMessage({ id: jid, chs, sr: buf.sampleRate, opt: analysisOpts(SET, t, false) }, chs.map(c => c.buffer)); });
-      applyAnalysis(t, r, 'full', buf.sampleRate, buf.numberOfChannels);
+        getWorker().postMessage({ id: jid, chs, sr: buf.sampleRate, opt: analysisOpts(SET, t, wo) }, chs.map(c => c.buffer)); });
+      if (wo) { applyAnalysis(t, r, 'wave'); t.status = 'fertig'; } else applyAnalysis(t, r, 'full', buf.sampleRate, buf.numberOfChannels);
       if (S.tracks.includes(t)) await DB.put('tracks', t);
     } catch (e) { console.error('Analyse fehlgeschlagen:', t.file, e && e.message || e); t.status = 'Fehler'; t.err = String(e.message || e); if (S.tracks.includes(t)) await DB.put('tracks', t); }
-    queue.shift(); delete S.prog[id]; render();
+    queue.shift(); WAVEONLY.delete(id); delete S.prog[id]; render();
   }
   qRun = false; render();
 }
