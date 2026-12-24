@@ -1,12 +1,12 @@
 ## Neu in dieser Version
 
-- Eigener Dateibrowser für den Speicherort: jeden Ordner auf dem Handy oder der SD-Karte direkt in 7evenMIX wählen, neue Ordner anlegen. Mixe, Snippets, Bilder und Videos landen dort und sind sofort in anderen Apps sichtbar. Beim ersten Mal fragt Android nach dem Zugriff auf alle Dateien.
-- Behoben: Snippet-Export als MP3 brach mit einem Fehler ab.
+- Behoben: Große Videos und Snippets ließen sich über das Teilen-Menü nicht speichern (Speicherfehler). Exporte werden jetzt in kleinen Stücken geschrieben.
+- Das Teilen-Menü einfach zu schließen gilt nicht mehr als Fehler.
 
 ## New in this version
 
-- Built-in file browser for the save location: pick any folder on your phone or SD card right inside 7evenMIX and create new folders. Mixes, snippets, images and videos are saved there and show up in other apps right away. The first time, Android asks for access to all files.
-- Fixed: exporting a snippet as MP3 stopped with an error.
+- Fixed: large videos and snippets could not be saved via the share menu (out of memory). Exports are now written in small pieces.
+- Simply closing the share menu no longer counts as an error.
 
 ## Installation
 
