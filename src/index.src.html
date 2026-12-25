@@ -301,7 +301,7 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .rch { display: flex; gap: 4px; flex: 1; align-items: center } .rc > .rch { flex: none } .rch button { flex: 1; height: 30px; border-radius: 9px; background: #2a2a2a; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 4px; min-width: 0 } .rch button.on { background: rgba(155, 44, 255, .42); color: #fff } .rch em { font-style: normal; font-size: 11px; color: var(--mute) }
 .cd2 { background: var(--p2); border-radius: 13px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px } .cd2 .er { min-height: 22px; font-size: 12.5px } .cd2 .er b { font-size: 13px }
 .rc .tla { flex: 1; min-height: 60px; max-height: none } .rc .row2b { display: flex; gap: 8px } .rc .row2b .btn { flex: 1; height: 42px } .rc .vdh { display: flex; align-items: baseline; gap: 10px } .rc .vdh b { font: 600 16px P }
-.rprog { display: flex; flex-direction: column; gap: 5px } .rprog .bar { height: 8px; border-radius: 4px } .rst { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #ccc; font-variant-numeric: tabular-nums } .rst span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.busy .rdesc { display: none } .rprog { display: flex; flex-direction: column; gap: 5px } .rprog .bar { height: 8px; border-radius: 4px } .rst { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #ccc; font-variant-numeric: tabular-nums } .rst span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 #med .ei.exb { min-width: 0; padding: 0 14px; border-radius: 19px; background: var(--grad); font-size: 13px; font-weight: 600; color: #fff; margin-left: 8px }
 @media (orientation: portrait) { .sheet-bg.full #rBox { grid-template-columns: 1fr; grid-template-rows: none; overflow-y: auto } .rc .tla { min-height: 160px } }
 .sheet-bg.full #dBox { display: flex; flex-direction: column; gap: 8px; height: 100% } #dBox .rhd { align-items: center } .dsum { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .dsum.bad { color: #ff7a8a !important } .dsum.warn { color: #ffc36b !important }
@@ -1834,7 +1834,7 @@ function fsBrowse() {
           ${ls && ls.path === cur ? ls.dirs.filter(d => !d.name.startsWith('.')).map(d => `<button class="fsr" data-p="${esc(cur + '/' + d.name)}"><i>📁</i><span>${esc(d.name)}</span><small>${d.n === 1 ? '1 Eintrag' : fmtS('{0} Einträge', d.n)}</small></button>`).join('') || '<div class="lbl" style="padding:8px 4px">Keine Unterordner</div>' : ''}
           ${ls && ls.path === cur && ls.files.length ? `<div class="lbl" style="padding:4px">${ls.files.length === 1 ? '1 Datei' : fmtS('{0} Dateien', ls.files.length)} in diesem Ordner</div>` : ''}</div>
         ${newDir ? `<div class="fsn"><input class="tin" id="fsName" placeholder="Name des neuen Ordners" autocomplete="off"><button class="btn sm" data-f="mk">Anlegen</button></div>` : ''}
-        <div class="row2b"><button class="btn" data-f="new">+ Neuer Ordner</button><button class="btn pri" data-f="ok" ${ls && ls.canWrite === false ? 'disabled' : ''}>Hier speichern</button></div>`;
+        <div class="row2b"><button class="btn" data-f="new">+ Neuer Ordner</button><button class="btn pri" data-f="ok" ${ls && ls.canWrite === false ? 'disabled' : ''}>${esc(fmtS('„{0}“ wählen', crumbs[crumbs.length - 1]))}</button></div>`;
       if (newDir) { const i = box.querySelector('#fsName'); i.focus(); i.onkeydown = e => { if (e.key === 'Enter') box.querySelector('[data-f="mk"]').click(); }; } };
     const start = async () => { try { st = await P.status(); } catch { st = { all: false, roots: [] }; }
       if (st.all) { const sd = S.saveDir && S.saveDir.fs ? S.saveDir.path : null, r = st.roots.find(x => x.primary) || st.roots[0]; await load(sd || r.path + '/Music'); if (err) await load(r.path); } else draw(); };
@@ -2180,14 +2180,13 @@ async function imgSquare(file, size) { const b = await createImageBitmap(file), 
 function rTabs() { const t = ED.rtab || 'mix'; return `<div class="rtabs rch">${[['mix', 'Mix'], ['snip', 'Snippet'], ['soc', 'Cover & Tracklist']].map(([k, n]) => `<button data-rt="${k}" class="${t === k ? 'on' : ''}">${n}</button>`).join('')}</div>`; }
 function snipUi(box, m, L, head) {
   const o = socOf(m), P = snipPlan(m, L, o.bars), native = !!(SF() || FSP()), dirTxt = S.saveMode === 'share' || !native ? (native ? 'Teilen-Menü nach dem Rendern' : 'Download') : S.saveDir ? S.saveDir.name : 'beim ersten Rendern wählen';
-  box.innerHTML = head + `<div class="rc"><div class="cd2"><div class="lbl" style="padding:0">Je Übergang 2 Takte davor und die ersten Takte des Übergangs, jeweils 1 Sekunde weich übergeblendet – ein kurzer Teaser des ganzen Mixes.</div>
+  box.innerHTML = head + `<div class="rc"><div class="cd2"><div class="lbl rdesc" style="padding:0">Je Übergang 2 Takte davor und die ersten Takte des Übergangs, jeweils 1 Sekunde weich übergeblendet – ein kurzer Teaser des ganzen Mixes.</div>
       <div class="rrow"><span>Takte</span><div class="rch">${[4, 8, 16].map(v => `<button data-sb="${v}" class="${o.bars === v ? 'on' : ''}">${fmtS('{0} Takte', v)}</button>`).join('')}</div></div>
       <div class="rrow"><span>Format</span><div class="rch">${[['mp3-320', 'MP3 320'], ['mp3-256', '256'], ['mp3-192', '192'], ['wav', 'WAV']].map(([k, n]) => `<button data-fmt="${k}" class="${(S.fmt || 'mp3-320') === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div class="rrow"><span>Länge</span><b>${P.length ? fmtS('{0} Übergänge · ca. {1}', P.length, fmtT(snipLen(P))) : 'Mindestens zwei Tracks nötig'}</b></div>
-      <div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b></div></div>
+      <div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b>${native ? `<div class="rch sv"><button data-sv="pick" class="${S.saveMode !== 'share' && S.saveDir ? 'on' : ''}">${S.saveDir ? 'Ändern' : 'Ordner'}</button><button data-sv="share" class="${S.saveMode === 'share' ? 'on' : ''}">Teilen</button></div>` : ''}</div></div>
     <div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
-    <div class="row2b"><button class="btn" data-s="play" ${P.length ? '' : 'disabled'}>${SNIP.play ? '■ Stopp' : '▶ Anhören'}</button><button class="btn pri" data-s="go" ${P.length && !exporting ? '' : 'disabled'}>Snippet exportieren</button></div>
-    <button class="btn" data-s="stop" hidden>Abbrechen</button></div>
+    <div class="row2b"><button class="btn" data-s="play" ${P.length ? '' : 'disabled'}>${SNIP.play ? '■ Stopp' : '▶ Anhören'}</button><button class="btn pri" data-s="go" ${P.length && !exporting ? '' : 'disabled'}>Snippet exportieren</button><button class="btn" data-s="stop" hidden>Abbrechen</button></div></div>
     <div class="rc"><div class="vdh"><b>Ablauf</b></div><div class="snl">${P.map((p, k) => `<div><i>${k + 1}</i><span>${esc(tlName({ artist: p.from.artist, title: p.from.title || p.from.file }))}<small>→ ${esc(tlName({ artist: p.to.artist, title: p.to.title || p.to.file }))}</small></span><em>${fmtT(P.slice(0, k).reduce((s, q) => s + q.b - q.a, 0))}</em></div>`).join('')}</div></div>`;
 }
 function socUi(box, m, L, head) {
@@ -2202,8 +2201,7 @@ function socUi(box, m, L, head) {
       <div class="rrow"><span>Video-Ton</span><b>${P.length ? fmtS('Snippet · {0} Takte · ca. {1}', o.bars, fmtT(snipLen(P))) : '–'}</b></div></div>
     <div class="lbl" style="padding:0 4px">Format 9:16 für Story und Reel · Cover-Stil und Titel unter „Tags & Cover“.</div>
     <div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
-    <div class="row2b"><button class="btn" data-s="img">Als Bild speichern</button><button class="btn pri" data-s="vid" ${P.length && !exporting ? '' : 'disabled'}>Als Video speichern</button></div>
-    <button class="btn" data-s="stop" hidden>Abbrechen</button></div>`;
+    <div class="row2b"><button class="btn" data-s="img">Als Bild speichern</button><button class="btn pri" data-s="vid" ${P.length && !exporting ? '' : 'disabled'}>Als Video speichern</button><button class="btn" data-s="stop" hidden>Abbrechen</button></div></div>`;
   socPreview(box, m, L);
 }
 const SOCBG = new Map(); // eigener Hintergrund je Mix (Bild), im Speicher; dauerhaft in der Datenbank
@@ -2215,7 +2213,8 @@ async function socPreview(box, m, L) {
 }
 function rProgUi(box, p, stat, t0) { const pg = box.querySelector('#rProg'); if (!pg) return; pg.hidden = false; pg.querySelector('i').style.width = (Math.min(1, p) * 100).toFixed(1) + '%'; box.querySelector('#rSt').textContent = stat;
   const el = (performance.now() - t0) / 1000, rest = p > .03 ? el / p - el : null; box.querySelector('#rTm').textContent = `${Math.round(p * 100)} %${rest != null && p < 1 ? ' · noch ca. ' + fmtT(rest) : ''}`; }
-function rBusy(box, on) { box.querySelectorAll('[data-s="go"],[data-s="vid"],[data-s="img"],[data-s="play"]').forEach(b => b.hidden = on); const s = box.querySelector('[data-s="stop"]'); if (s) s.hidden = !on; }
+// beim Rendern: Beschreibung ausblenden, Fortschritt sofort zeigen – so bleibt alles im Fenster
+function rBusy(box, on) { box.classList.toggle('busy', on); const pg = box.querySelector('#rProg'); if (on && pg && pg.hidden) { pg.hidden = false; pg.querySelector('i').style.width = '0%'; box.querySelector('#rSt').textContent = 'Bereite vor …'; box.querySelector('#rTm').textContent = ''; } box.querySelectorAll('[data-s="go"],[data-s="vid"],[data-s="img"],[data-s="play"]').forEach(b => b.hidden = on); const s = box.querySelector('[data-s="stop"]'); if (s) s.hidden = !on; }
 // Klicks in den neuen Reitern; true = erledigt
 async function rTabClick(b, box, m, L, redraw) {
   const d = b.dataset, o = socOf(m), set = p => { m.soc = Object.assign(socOf(m), p); saveMixes(); };

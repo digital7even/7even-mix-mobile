@@ -1,12 +1,12 @@
 ## Neu in dieser Version
 
-- **Kompakte Wiedergabe-Anzeige:** Auf der Mixseite zeigt nur noch ein kleines Symbol, dass das Abspielen vorbereitet wird. Antippen zeigt, was gerade vorbereitet wird.
-- **Tracklist im Video synchron:** Die Markierung folgt dem, was hörbar ist. Der laufende Track bleibt hinterlegt, bis der nächste wirklich übernimmt, dann wechselt sie sanft.
+- **Snippet in einen Ordner speichern:** Beim Snippet kannst du jetzt wie beim Mix einen Ordner wählen oder das Teilen-Menü nutzen. Im Dateimanager wählst du den angezeigten Ordner mit einem Tipp.
+- **Render-Fenster:** Beim Rendern rutscht nichts mehr aus dem Fenster. Abbrechen ersetzt die Knöpfe an derselben Stelle.
 
 ## New in this version
 
-- **Compact playback indicator:** On the mix page, a small icon shows that playback is being prepared. Tap it to see what is being prepared.
-- **Tracklist in the video in sync:** The highlight follows what you hear. The current track stays highlighted until the next one really takes over, then it switches smoothly.
+- **Save the snippet to a folder:** Like the mix, the snippet can now be saved to a chosen folder or sent via the share menu. In the file manager, one tap picks the folder you are viewing.
+- **Render window:** Nothing slides out of the window while rendering anymore. Cancel replaces the buttons in the same spot.
 
 ## Installation
 
