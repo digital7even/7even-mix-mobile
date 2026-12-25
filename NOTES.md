@@ -1,14 +1,12 @@
 ## Neu in dieser Version
 
-- **Sanfte Einblendung:** Snippet und Video beginnen 4 Takte früher und blenden mit Lautstärke und Hochpassfilter ein. Im Video erscheinen Cover und Tracklist im selben Takt.
-- **Tracklist im Video:** Der laufende Track wird abgedunkelt, sobald der Übergang beginnt, und die Markierung gleitet sanft zum nächsten Track, wenn dieser übernimmt.
-- **Richtige Videolänge:** Die Galerie zeigt die volle Länge des Videos statt nur weniger Sekunden.
+- **Kompakte Wiedergabe-Anzeige:** Auf der Mixseite zeigt nur noch ein kleines Symbol, dass das Abspielen vorbereitet wird. Antippen zeigt, was gerade vorbereitet wird.
+- **Tracklist im Video synchron:** Die Markierung folgt dem, was hörbar ist. Der laufende Track bleibt hinterlegt, bis der nächste wirklich übernimmt, dann wechselt sie sanft.
 
 ## New in this version
 
-- **Smooth intro:** Snippet and video start 4 bars earlier and fade in with volume and a high-pass filter. In the video, the cover and tracklist fade in at the same time.
-- **Tracklist in the video:** The current track dims when the transition begins, and the highlight glides smoothly to the next track once it takes over.
-- **Correct video length:** The gallery shows the full video length instead of just a few seconds.
+- **Compact playback indicator:** On the mix page, a small icon shows that playback is being prepared. Tap it to see what is being prepared.
+- **Tracklist in the video in sync:** The highlight follows what you hear. The current track stays highlighted until the next one really takes over, then it switches smoothly.
 
 ## Installation
 
