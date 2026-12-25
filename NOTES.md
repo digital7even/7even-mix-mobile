@@ -1,12 +1,12 @@
 ## Neu in dieser Version
 
-- **Snippet in einen Ordner speichern:** Beim Snippet kannst du jetzt wie beim Mix einen Ordner wählen oder das Teilen-Menü nutzen. Im Dateimanager wählst du den angezeigten Ordner mit einem Tipp.
-- **Render-Fenster:** Beim Rendern rutscht nichts mehr aus dem Fenster. Abbrechen ersetzt die Knöpfe an derselben Stelle.
+- **Render-Fenster passt immer:** Fortschritt und Knöpfe bleiben unten sichtbar, auch nach dem Export und auf kleinen Bildschirmen. Was nicht passt, scrollt darüber.
+- **Tablets:** Die Oberfläche wird auf Tablets passend vergrößert statt winzig und gestreckt.
 
 ## New in this version
 
-- **Save the snippet to a folder:** Like the mix, the snippet can now be saved to a chosen folder or sent via the share menu. In the file manager, one tap picks the folder you are viewing.
-- **Render window:** Nothing slides out of the window while rendering anymore. Cancel replaces the buttons in the same spot.
+- **Render window always fits:** Progress and buttons stay visible at the bottom, also after exporting and on small screens. Anything that doesn't fit scrolls above them.
+- **Tablets:** The interface is scaled up to fit on tablets instead of looking tiny and stretched.
 
 ## Installation
 

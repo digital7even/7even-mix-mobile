@@ -2,7 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script>
+/* Tablets: die Oberfläche größer darstellen, damit sie nicht winzig und gestreckt wirkt.
+   Die Seite bekommt eine schmalere Layout-Breite, der Browser skaliert sie auf den ganzen Bildschirm. */
+(function () { var m = document.getElementById('vp');
+  function fit() { var w = screen.width, h = screen.height, land = matchMedia('(orientation: landscape)').matches, cw = land ? Math.max(w, h) : Math.min(w, h), d = Math.min(w, h), s = d >= 600 ? Math.min(1.5, d / 600) : 1;
+    m.setAttribute('content', s > 1.02 ? 'width=' + Math.round(cw / s) + ', viewport-fit=cover, user-scalable=no' : 'width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no'); }
+  fit(); addEventListener('orientationchange', function () { setTimeout(fit, 60); }); matchMedia('(orientation: landscape)').addEventListener('change', fit); })();
+</script>
 <meta name="color-scheme" content="dark">
 <title>7evenMIX</title>
 <script>const UI_LANG = 'de';
@@ -287,7 +295,9 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .sheet-bg.secs-sh .secs { display: flex; flex-wrap: wrap; gap: 6px } .sheet-bg.secs-sh .secs button { height: 36px; padding: 0 12px; border-radius: 10px; background: var(--p2); font-size: 13px } .sheet-bg.secs-sh .secs button.on { background: rgba(155, 44, 255, .35) }
 .sheet-bg.full #rBox { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 8px 16px; height: 100% }
 .rhd { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px } .rhd b { font: 600 16px P } .rhd small { color: var(--mute); font-size: 12.5px } .rhd .rx { margin-left: auto; width: 36px; height: 32px; border-radius: 10px; font-size: 17px; color: #ccc; align-self: center }
-.cd2 .dir { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; text-align: left; margin-left: 0 !important } .rch.sv { flex: none } .rch.sv button { padding: 0 10px } .rc { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0 }
+.cd2 .dir { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; text-align: left; margin-left: 0 !important } .rch.sv { flex: none } .rch.sv button { padding: 0 10px } .rc { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain } .rc > * { flex-shrink: 0 } .rc > .tla { flex-shrink: 1 }
+/* Fortschritt und Knöpfe bleiben unten sichtbar; was nicht passt, scrollt darüber */
+.rfoot { position: sticky; bottom: 0; margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; background: linear-gradient(to bottom, rgba(22,22,24,0), var(--p1, #161618) 6px); z-index: 2 } .prog .rdesc { display: none }
 [hidden] { display: none !important }
 .fsq { flex-wrap: wrap; flex: none } .fsq button { flex: 1 1 auto; height: 32px } .fsl { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; min-height: 120px }
 .fsr { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #1b1b20; text-align: left; width: 100% } .fsr i { font-style: normal; font-size: 18px; flex: none } .fsr span { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .fsr small { color: var(--mute); font-size: 12px; flex: none } .fsr.up { background: none; border: 1px dashed #333 }
@@ -301,9 +311,9 @@ textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-
 .rch { display: flex; gap: 4px; flex: 1; align-items: center } .rc > .rch { flex: none } .rch button { flex: 1; height: 30px; border-radius: 9px; background: #2a2a2a; font-size: 12px; font-weight: 600; white-space: nowrap; padding: 0 4px; min-width: 0 } .rch button.on { background: rgba(155, 44, 255, .42); color: #fff } .rch em { font-style: normal; font-size: 11px; color: var(--mute) }
 .cd2 { background: var(--p2); border-radius: 13px; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px } .cd2 .er { min-height: 22px; font-size: 12.5px } .cd2 .er b { font-size: 13px }
 .rc .tla { flex: 1; min-height: 60px; max-height: none } .rc .row2b { display: flex; gap: 8px } .rc .row2b .btn { flex: 1; height: 42px } .rc .vdh { display: flex; align-items: baseline; gap: 10px } .rc .vdh b { font: 600 16px P }
-.busy .rdesc { display: none } .rprog { display: flex; flex-direction: column; gap: 5px } .rprog .bar { height: 8px; border-radius: 4px } .rst { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #ccc; font-variant-numeric: tabular-nums } .rst span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.busy .rdesc { display: none } @media (max-width: 760px) and (orientation: landscape) { .rch button { font-size: 11px; padding: 0 3px } } .rprog { display: flex; flex-direction: column; gap: 5px } .rprog .bar { height: 8px; border-radius: 4px } .rst { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #ccc; font-variant-numeric: tabular-nums } .rst span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 } .rst span:last-child { white-space: nowrap; flex: none }
 #med .ei.exb { min-width: 0; padding: 0 14px; border-radius: 19px; background: var(--grad); font-size: 13px; font-weight: 600; color: #fff; margin-left: 8px }
-@media (orientation: portrait) { .sheet-bg.full #rBox { grid-template-columns: 1fr; grid-template-rows: none; overflow-y: auto } .rc .tla { min-height: 160px } }
+@media (orientation: portrait) { .sheet-bg.full #rBox { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: max-content; align-content: start; overflow-y: auto } .sheet-bg.full #rBox .rc { overflow: visible } .rc .tla { min-height: 160px } }
 .sheet-bg.full #dBox { display: flex; flex-direction: column; gap: 8px; height: 100% } #dBox .rhd { align-items: center } .dsum { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .dsum.bad { color: #ff7a8a !important } .dsum.warn { color: #ffc36b !important }
 .dgl { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px }
 .dgr { display: flex; gap: 8px; align-items: center; background: #1b1b20; border: 1px solid #26262c; border-radius: 12px; padding: 7px 9px; min-height: 0; overflow: hidden } .dgr > div { display: flex; flex-direction: column; min-width: 0 }
@@ -2185,8 +2195,8 @@ function snipUi(box, m, L, head) {
       <div class="rrow"><span>Format</span><div class="rch">${[['mp3-320', 'MP3 320'], ['mp3-256', '256'], ['mp3-192', '192'], ['wav', 'WAV']].map(([k, n]) => `<button data-fmt="${k}" class="${(S.fmt || 'mp3-320') === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div class="rrow"><span>Länge</span><b>${P.length ? fmtS('{0} Übergänge · ca. {1}', P.length, fmtT(snipLen(P))) : 'Mindestens zwei Tracks nötig'}</b></div>
       <div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b>${native ? `<div class="rch sv"><button data-sv="pick" class="${S.saveMode !== 'share' && S.saveDir ? 'on' : ''}">${S.saveDir ? 'Ändern' : 'Ordner'}</button><button data-sv="share" class="${S.saveMode === 'share' ? 'on' : ''}">Teilen</button></div>` : ''}</div></div>
-    <div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
-    <div class="row2b"><button class="btn" data-s="play" ${P.length ? '' : 'disabled'}>${SNIP.play ? '■ Stopp' : '▶ Anhören'}</button><button class="btn pri" data-s="go" ${P.length && !exporting ? '' : 'disabled'}>Snippet exportieren</button><button class="btn" data-s="stop" hidden>Abbrechen</button></div></div>
+    <div class="rfoot"><div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
+    <div class="row2b"><button class="btn" data-s="play" ${P.length ? '' : 'disabled'}>${SNIP.play ? '■ Stopp' : '▶ Anhören'}</button><button class="btn pri" data-s="go" ${P.length && !exporting ? '' : 'disabled'}>Snippet exportieren</button><button class="btn" data-s="stop" hidden>Abbrechen</button></div></div></div>
     <div class="rc"><div class="vdh"><b>Ablauf</b></div><div class="snl">${P.map((p, k) => `<div><i>${k + 1}</i><span>${esc(tlName({ artist: p.from.artist, title: p.from.title || p.from.file }))}<small>→ ${esc(tlName({ artist: p.to.artist, title: p.to.title || p.to.file }))}</small></span><em>${fmtT(P.slice(0, k).reduce((s, q) => s + q.b - q.a, 0))}</em></div>`).join('')}</div></div>`;
 }
 function socUi(box, m, L, head) {
@@ -2199,9 +2209,9 @@ function socUi(box, m, L, head) {
       ${o.bg === 'own' ? `<div class="rrow"><span></span><div class="rch"><button data-s="bgimg">${SOCBG.has(m.id) ? 'Anderes Bild wählen' : 'Bild wählen'}</button></div></div>` : ''}
       <div class="rrow"><span>Unschärfe</span><input type="range" class="srng" min="0" max="100" value="${Math.round(o.blur * 100)}" data-sblur aria-label="Unschärfe"><b class="bv">${Math.round(o.blur * 100)} %</b></div>
       <div class="rrow"><span>Video-Ton</span><b>${P.length ? fmtS('Snippet · {0} Takte · ca. {1}', o.bars, fmtT(snipLen(P))) : '–'}</b></div></div>
-    <div class="lbl" style="padding:0 4px">Format 9:16 für Story und Reel · Cover-Stil und Titel unter „Tags & Cover“.</div>
-    <div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
-    <div class="row2b"><button class="btn" data-s="img">Als Bild speichern</button><button class="btn pri" data-s="vid" ${P.length && !exporting ? '' : 'disabled'}>Als Video speichern</button><button class="btn" data-s="stop" hidden>Abbrechen</button></div></div>`;
+    <div class="lbl rdesc" style="padding:0 4px">Format 9:16 für Story und Reel · Cover-Stil und Titel unter „Tags & Cover“.</div>
+    <div class="rfoot"><div class="rprog" id="rProg" hidden><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
+    <div class="row2b"><button class="btn" data-s="img">Als Bild speichern</button><button class="btn pri" data-s="vid" ${P.length && !exporting ? '' : 'disabled'}>Als Video speichern</button><button class="btn" data-s="stop" hidden>Abbrechen</button></div></div></div>`;
   socPreview(box, m, L);
 }
 const SOCBG = new Map(); // eigener Hintergrund je Mix (Bild), im Speicher; dauerhaft in der Datenbank
@@ -2211,7 +2221,7 @@ async function socPreview(box, m, L) {
   const my = ++SOCTOK, o = socOf(m); o.img = o.bg === 'own' ? await socBgImg(m) : null; const R = await socPrep(m, L, o); if (my !== SOCTOK) return;
   const cv = box.querySelector('#socCv'); if (!cv) return; const full = CVMK(SOC_W, SOC_H); socDraw(full.getContext('2d'), R, o, null); cv.getContext('2d').drawImage(full, 0, 0, cv.width, cv.height);
 }
-function rProgUi(box, p, stat, t0) { const pg = box.querySelector('#rProg'); if (!pg) return; pg.hidden = false; pg.querySelector('i').style.width = (Math.min(1, p) * 100).toFixed(1) + '%'; box.querySelector('#rSt').textContent = stat;
+function rProgUi(box, p, stat, t0) { const pg = box.querySelector('#rProg'); if (!pg) return; pg.hidden = false; box.classList.add('prog'); pg.querySelector('i').style.width = (Math.min(1, p) * 100).toFixed(1) + '%'; box.querySelector('#rSt').textContent = stat;
   const el = (performance.now() - t0) / 1000, rest = p > .03 ? el / p - el : null; box.querySelector('#rTm').textContent = `${Math.round(p * 100)} %${rest != null && p < 1 ? ' · noch ca. ' + fmtT(rest) : ''}`; }
 // beim Rendern: Beschreibung ausblenden, Fortschritt sofort zeigen – so bleibt alles im Fenster
 function rBusy(box, on) { box.classList.toggle('busy', on); const pg = box.querySelector('#rProg'); if (on && pg && pg.hidden) { pg.hidden = false; pg.querySelector('i').style.width = '0%'; box.querySelector('#rSt').textContent = 'Bereite vor …'; box.querySelector('#rTm').textContent = ''; } box.querySelectorAll('[data-s="go"],[data-s="vid"],[data-s="img"],[data-s="play"]').forEach(b => b.hidden = on); const s = box.querySelector('[data-s="stop"]'); if (s) s.hidden = !on; }
@@ -2264,8 +2274,8 @@ function renderSheet() {
           <div class="rch"><button data-rg="a">Anfang hier</button><button data-rg="b">Ende hier</button><button data-rg="sel">Übergang ${ED.selT + 1}</button><button data-rg="x" class="${m.rng ? '' : 'on'}">Ganzer Mix</button></div></div>
         <div class="cd2"><div class="rrow"><span>Ziel</span><b class="dir">📁 ${esc(dirTxt)}</b>${native ? `<div class="rch sv"><button data-sv="pick" class="${S.saveMode !== 'share' && S.saveDir ? 'on' : ''}">${S.saveDir ? 'Ändern' : 'Ordner'}</button><button data-sv="share" class="${S.saveMode === 'share' ? 'on' : ''}">Teilen</button></div>` : ''}</div>
           <div class="rrow"><span>Tags</span><b class="dir">${(() => { const t = tagDefaults(m); return esc([t.title, t.artist].filter(Boolean).join(' · ') || '–') + (t.chapters ? ` · ${tlEntries(m, L).list.length} Kapitel` : '') + (t.cover !== 'none' ? ' · Cover' : ''); })()}</b><div class="rch sv"><button data-r="tags">Bearbeiten</button></div></div></div>
-        <div class="rprog" id="rProg" ${exporting ? '' : 'hidden'}><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
-        <div class="row2b"><button class="btn pri" data-r="go" ${exporting ? 'hidden' : ''}>${rg ? 'Bereich rendern' : 'Mix rendern'}</button><button class="btn" data-r="stop" ${exporting ? '' : 'hidden'}>Abbrechen</button></div></div>
+        <div class="rfoot"><div class="rprog" id="rProg" ${exporting ? '' : 'hidden'}><div class="bar"><i></i></div><div class="rst"><span id="rSt">…</span><span id="rTm"></span></div></div>
+        <div class="row2b"><button class="btn pri" data-r="go" ${exporting ? 'hidden' : ''}>${rg ? 'Bereich rendern' : 'Mix rendern'}</button><button class="btn" data-r="stop" ${exporting ? '' : 'hidden'}>Abbrechen</button></div></div></div>
       <div class="rc"><div class="vdh"><b>Tracklist mit Zeitmarken</b></div>
         <div class="rch">${Object.entries(TL_PLAT).map(([k, p]) => `<button data-tl="${k}" class="${k === (ED.tl || 'youtube') ? 'on' : ''}">${p.n.replace('-Datei', '')}</button>`).join('')}</div>
         <div class="lbl">${TL_PLAT[ED.tl || 'youtube'].d}${warns.length ? ' · ' + esc(warns.join(' ')) : ''}</div>
