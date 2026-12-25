@@ -1,10 +1,10 @@
 ## Neu in dieser Version
 
-- **Hochformat auf den Arbeitsseiten:** Start, Tracks, Beatgrid und Reihenfolge bleiben im Hochformat. Nur die Mixseite lässt sich drehen und ins Querformat wechseln.
+- **Export schneller erreichbar:** Auf der Mixseite stehen „Rendern & Tracklist“ und „Einstellungen“ jetzt mittig direkt unter „Zum Querformat wechseln“.
 
 ## New in this version
 
-- **Portrait on the work pages:** Start, Tracks, Beatgrid and Order stay in portrait. Only the mix page can be rotated and switched to landscape.
+- **Export within easier reach:** On the mix page, "Render & tracklist" and "Settings" now sit centered directly below "Switch to landscape".
 
 ## Installation
 
