@@ -1947,33 +1947,39 @@ function tagSheet(m, L, onDone) {
 /* ---------- Snippet: kurzer Teaser des ganzen Mixes ----------
    Je Übergang: 2 Takte davor (darin wird 1 Sekunde weich eingeblendet), dann die ersten 4 (8, 16) Takte des Übergangs,
    am Ende 1 Sekunde ausgeblendet, während der nächste Abschnitt schon einblendet. So beginnt jeder Übergang voll hörbar. */
-const SN_FADE = 1, SN_FOUT = 1.4, SN_LEAD = 2, /* Ausblenden etwas länger als Einblenden: klingt sanfter aus */ SNIP = { key: '', res: null };
+const SN_FADE = 1, SN_FOUT = 1.4, SN_LEAD = 2, SN_INTRO = 4, /* Ausblenden etwas länger als Einblenden: klingt sanfter aus */ SNIP = { key: '', res: null };
 const socOf = m => { const o = Object.assign({ bars: 4, mode: 'both', bg: 'mix', bgT: 0, blur: .6 }, m.soc); if (!m.soc || m.soc.v !== 2) o.bars = 4; o.v = 2; return o; }; // v2: neuer Standard 4 Takte
+// Hochpass (Biquad nach RBJ), Grenzfrequenz wird während des Intros nachgeführt
+function hpSet(f, fc, sr) { const w0 = 2 * Math.PI * fc / sr, al = Math.sin(w0) / (2 * Math.SQRT1_2), c = Math.cos(w0), a0 = 1 + al;
+  f.b[0] = (1 + c) / 2 / a0; f.b[1] = -(1 + c) / a0; f.b[2] = (1 + c) / 2 / a0; f.a[0] = -2 * c / a0; f.a[1] = (1 - al) / a0; }
+function hpRun(f, ch, x) { const z = f.z[ch], y = f.b[0] * x + f.b[1] * z[0] + f.b[2] * z[1] - f.a[0] * z[2] - f.a[1] * z[3]; z[1] = z[0]; z[0] = x; z[3] = z[2]; z[2] = y; return y; }
 function snipPlan(m, L, bars) {
-  const out = []; L.X.forEach((x, i) => { const a = Math.max(0, L.tOfB(x.bTs - SN_LEAD * 4)), b = Math.min(L.total, L.tOfB(x.bTs + bars * 4)); if (b - x.Ts > 1 && L.T[i + 1]) out.push({ i, a, b, t0: x.Ts, from: L.T[i].t, to: L.T[i + 1].t }); }); return out;
+  // der erste Abschnitt beginnt 4 Takte früher: dort wird mit Hochpass und Lautstärke eingeblendet
+  const out = []; L.X.forEach((x, i) => { const a = Math.max(0, L.tOfB(x.bTs - (SN_LEAD + (out.length ? 0 : SN_INTRO)) * 4)), b = Math.min(L.total, L.tOfB(x.bTs + bars * 4)); if (b - x.Ts > 1 && L.T[i + 1]) out.push({ i, a, b, fin: out.length ? 0 : Math.max(.25, L.tOfB(x.bTs - SN_LEAD * 4) - a), t0: x.Ts, te: L.tOfB(x.bTe), from: L.T[i].t, to: L.T[i + 1].t }); }); return out;
 }
 const snipLen = P => P.reduce((s, p) => s + (p.b - p.a), 0) + (P.length ? SN_FOUT : 0);
 // Alle Abschnitte rendern und überblenden → { l, r, sr, segs: [{ at, dur, from, to }], dur }
 async function snipRender(m0, bars, ui) {
   const m = clone(m0), L = mixLayout(m, trk), P = snipPlan(m, L, bars), sr = 44100, kl = m.keylock !== false;
-  const key = JSON.stringify([m0.id, bars, SN_LEAD, SN_FADE, SN_FOUT, m.items, m.trans, m.skip, S.mgain || 0, kl]); if (SNIP.key === key && SNIP.res) return SNIP.res;
+  const key = JSON.stringify([m0.id, bars, SN_LEAD, SN_INTRO, SN_FADE, SN_FOUT, m.items, m.trans, m.skip, S.mgain || 0, kl]); if (SNIP.key === key && SNIP.res) return SNIP.res;
   if (!P.length) throw new Error('Der Mix braucht mindestens einen Übergang');
   const dur = snipLen(P), N = Math.ceil(dur * sr) + 1, l = new Float32Array(N), r = new Float32Array(N), segs = []; let at = 0;
   for (let k = 0; k < P.length; k++) {
-    const p = P[k], len = p.b - p.a, tB = Math.min(L.total, p.b + SN_FOUT), n = Math.ceil((tB - p.a) * sr), base = Math.round(at * sr), fIn = k ? SN_FADE * sr : .25 * sr, fOut = SN_FOUT * sr, outAt = Math.round(len * sr);
-    let w = 0;
+    const p = P[k], len = p.b - p.a, tB = Math.min(L.total, p.b + SN_FOUT), n = Math.ceil((tB - p.a) * sr), base = Math.round(at * sr), fIn = k ? SN_FADE * sr : p.fin * sr, fOut = SN_FOUT * sr, outAt = Math.round(len * sr);
+    let w = 0; const hp = k ? null : { b: [0, 0, 0], a: [0, 0], z: [[0, 0, 0, 0], [0, 0, 0, 0]] }; // Hochpass fürs Intro: 2 kHz → 20 Hz
     await renderRange({ m, L, plan: null, tA: p.a, tB, sr, gain: Math.pow(10, (S.mgain || 0) / 20), CH: 20, PRE: 1, N: n, H: ENG,
       warp: (e, onp) => warpBuf(e, kl, onp), drop: g => dropBuf(g, kl),
       onStat: () => { }, onProg: () => { }, /* nicht werfen: kommt aus dem Worker-Rückruf; abgebrochen wird in onChunk */
       onChunk: async (cl, cr, c0, cnt) => { if (RJ.abort) throw ABORT;
         for (let q = 0; q < cnt; q++, w++) { const o = base + w; if (o >= N) break;
           // gleich laute Überblendung: Sinus hinein, Kosinus hinaus
-          let g = 1; if (w < fIn) g *= Math.sin(w / fIn * Math.PI / 2); if (w >= outAt) g *= Math.cos(Math.min(1, (w - outAt) / fOut) * Math.PI / 2);
-          l[o] += cl[c0 + q] * g; r[o] += cr[c0 + q] * g; }
+          let g = 1, xl = cl[c0 + q], xr = cr[c0 + q]; if (w < fIn) g *= Math.sin(w / fIn * Math.PI / 2); if (w >= outAt) g *= Math.cos(Math.min(1, (w - outAt) / fOut) * Math.PI / 2);
+          if (hp && w < fIn) { if (!(w & 63)) hpSet(hp, 2000 * Math.pow(.01, w / fIn), sr); xl = hpRun(hp, 0, xl); xr = hpRun(hp, 1, xr); }
+          l[o] += xl * g; r[o] += xr * g; }
         ui && ui((k + w / n) / P.length, k, P.length); await yieldUi(); } });
-    segs.push({ at: at + (p.t0 - p.a), dur: len, from: p.from, to: p.to }); at += len; // at: Beginn des Übergangs im Snippet (dann wechselt im Video die Markierung)
+    segs.push({ i: p.i, s: at, e: at + len, at: at + (p.t0 - p.a), te: at + Math.min(len, p.te - p.a), dur: len, from: p.from, to: p.to }); at += len; // at/te: Beginn und Ende des Übergangs im Snippet (dazwischen wechselt im Video die Markierung)
   }
-  const res = { l, r, sr, segs, dur }; SNIP.key = key; SNIP.res = res; return res;
+  const res = { l, r, sr, segs, dur, fin: P[0].fin }; SNIP.key = key; SNIP.res = res; return res;
 }
 // Audio in MP3 oder WAV umwandeln (Teile zum Speichern)
 async function snipEncode(res, fmt, tag) {
@@ -2037,8 +2043,18 @@ async function socPrep(m, L, o) {
 const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 function fitTxt(g, s, maxW) { if (g.measureText(s).width <= maxW) return s; let a = 0, b = s.length; while (a < b) { const c = (a + b + 1) >> 1; if (g.measureText(s.slice(0, c) + '…').width <= maxW) a = c; else b = c - 1; } return s.slice(0, a) + '…'; }
 // Ein Bild zeichnen. st: { cur: aktueller Abschnitt (-1 = Standbild), p: Fortschritt 0…1 }
+// Markierung im Video: der laufende Track leuchtet, mit Beginn des Übergangs wird er etwas dunkler,
+// in der Mitte des Übergangs (wenn der neue Track übernimmt) gleitet die Markierung sanft zum nächsten
+const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+function socHl(segs, t) {
+  if (!segs || !segs.length) return { w: {}, focus: 0 };
+  let k = 0; for (let j = 0; j < segs.length; j++) if (t >= (segs[j].s ?? segs[j].at)) k = j;
+  const sg = segs[k], i = sg.i ?? k, a = sg.at, e = sg.e ?? (a + 8), te = Math.min(sg.te ?? e, e), X = 1.4;
+  const mid = Math.max(a + .4, Math.min((a + te) / 2, e - X / 2 - .2)), cue = smooth((t - a) / .6), sw = smooth((t - (mid - X / 2)) / X);
+  return { w: { [i]: (1 - .32 * cue) * (1 - sw), [i + 1]: sw + (1 - sw) * .16 * cue }, focus: i + sw, sw, sg };
+}
 function socDraw(g, R, o, st) {
-  const W = SOC_W, H = SOC_H, cur = st ? st.cur : -1; g.drawImage(R.bg, 0, 0);
+  const W = SOC_W, H = SOC_H; g.drawImage(R.bg, 0, 0); g.save(); if (st && st.fa < 1) g.globalAlpha = Math.max(0, st.fa); // Video-Intro: Cover und Tracklist blenden mit dem Ton ein
   const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#ff2e93'); grad.addColorStop(.5, '#8b5cff'); grad.addColorStop(1, '#2ea8ff');
   const mode = o.mode, n = R.list.length, top = 120, bottom = H - (st ? 220 : 150), base = (R.artist ? 50 : 0) + 60 + 70;
   // bei „Beides“ wird das Cover für lange Listen kleiner (bis 380 px), damit die Tracks gut lesbar bleiben
@@ -2057,12 +2073,12 @@ function socDraw(g, R, o, st) {
   if (mode !== 'cover') { y += 40; g.font = '600 26px P'; g.fillStyle = grad; g.letterSpacing = '6px'; g.fillText(n > vis && st ? fmtS('TRACKLIST · {0} TRACKS', n) : 'TRACKLIST', W / 2, y + 10); g.letterSpacing = '0px'; y += 30;
     const fs = Math.max(22, Math.min(36, lh * .52)), x0 = 120, x1 = W - 120, boxH = lh * vis;
     // lange Liste im Video: weich mitscrollen, damit der laufende Track etwa in der Mitte steht
-    let off = 0; if (st && n > vis) { const want = clamp(cur + 1 - Math.floor(vis / 2), 0, n - vis), now = performance.now(); if (R.scroll == null) R.scroll = want; R.scroll += (want - R.scroll) * Math.min(1, (now - (R.sAt || now)) / 450); R.sAt = now; off = R.scroll; }
+    let off = 0; if (st && n > vis) { const want = clamp((st.focus || 0) - Math.floor(vis / 2) + .5, 0, n - vis), now = performance.now(); if (R.scroll == null) R.scroll = want; R.scroll += (want - R.scroll) * Math.min(1, (now - (R.sAt || now)) / 450); R.sAt = now; off = R.scroll; }
     const lc = CVMK(W, Math.ceil(boxH) + 2), lg = lc.getContext('2d'); lg.textBaseline = 'alphabetic';
-    for (let i = Math.max(0, Math.floor(off)); i < Math.min(n, Math.ceil(off + vis) + 1); i++) { const ry = (i - off) * lh, on = cur >= 0 && (i === cur + 1), was = cur >= 0 && i === cur;
-      if (on || was) { lg.save(); rrect(lg, x0 - 28, ry + lh * .1, x1 - x0 + 56, lh * .8, lh * .4); lg.globalAlpha = on ? .95 : .35; lg.fillStyle = grad; lg.fill(); lg.restore(); }
-      lg.textAlign = 'left'; lg.font = `600 ${fs}px P`; lg.fillStyle = on ? '#fff' : 'rgba(255,255,255,.55)'; lg.fillText(String(i + 1).padStart(2, '0'), x0, ry + lh * .5 + fs * .36);
-      lg.font = `${on ? 600 : 400} ${fs}px P`; lg.fillStyle = on ? '#fff' : (cur >= 0 ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.9)'); lg.fillText(fitTxt(lg, R.list[i], x1 - x0 - fs * 2.2), x0 + fs * 2.1, ry + lh * .5 + fs * .36); }
+    for (let i = Math.max(0, Math.floor(off)); i < Math.min(n, Math.ceil(off + vis) + 1); i++) { const ry = (i - off) * lh, hv = st && st.w ? (st.w[i] || 0) : 0;
+      if (hv > .01) { lg.save(); rrect(lg, x0 - 28, ry + lh * .1, x1 - x0 + 56, lh * .8, lh * .4); lg.globalAlpha = .95 * hv; lg.fillStyle = grad; lg.fill(); lg.restore(); }
+      lg.textAlign = 'left'; lg.font = `600 ${fs}px P`; lg.fillStyle = `rgba(255,255,255,${(.55 + .45 * hv).toFixed(3)})`; lg.fillText(String(i + 1).padStart(2, '0'), x0, ry + lh * .5 + fs * .36);
+      lg.font = `${hv > .5 ? 600 : 400} ${fs}px P`; lg.fillStyle = st ? `rgba(255,255,255,${(.68 + .32 * hv).toFixed(3)})` : 'rgba(255,255,255,.9)'; lg.fillText(fitTxt(lg, R.list[i], x1 - x0 - fs * 2.2), x0 + fs * 2.1, ry + lh * .5 + fs * .36); }
     if (st && n > vis) { // oben und unten weich ausblenden, wo die Liste weitergeht
       lg.globalCompositeOperation = 'destination-in'; const mk = lg.createLinearGradient(0, 0, 0, boxH), e = Math.min(.18, lh * 1.2 / boxH);
       mk.addColorStop(0, off > .05 ? 'rgba(0,0,0,0)' : '#000'); mk.addColorStop(e, '#000'); mk.addColorStop(1 - e, '#000'); mk.addColorStop(1, off < n - vis - .05 ? 'rgba(0,0,0,0)' : '#000'); lg.fillStyle = mk; lg.fillRect(0, 0, W, boxH + 2); }
@@ -2071,24 +2087,62 @@ function socDraw(g, R, o, st) {
     g.textAlign = 'center'; }
   if (st) { // Video: Fortschritt und laufender Übergang
     const by = H - 150; g.fillStyle = 'rgba(255,255,255,.18)'; rrect(g, 120, by, W - 240, 10, 5); g.fill(); g.fillStyle = grad; rrect(g, 120, by, Math.max(10, (W - 240) * st.p), 10, 5); g.fill();
-    if (mode === 'cover' && cur >= 0 && R.segs && R.segs[cur]) { const sg = R.segs[cur]; g.font = '400 34px P'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(fitTxt(g, '▶ ' + tlName({ artist: sg.to.artist || '', title: sg.to.title || sg.to.file || '' }), W - 200), W / 2, by - 50); } }
+    if (mode === 'cover' && st.sg) { const tk = st.sw < .5 ? st.sg.from : st.sg.to; g.font = '400 34px P'; g.fillStyle = `rgba(255,255,255,${(.85 * Math.abs(1 - 2 * st.sw)).toFixed(3)})`; g.fillText(fitTxt(g, '▶ ' + tlName({ artist: tk.artist || '', title: tk.title || tk.file || '' }), W - 200), W / 2, by - 50); } }
   if (!SET.noBrand) { g.font = '500 24px P'; g.fillStyle = 'rgba(255,255,255,.45)'; g.textAlign = 'center'; g.fillText('MIXED WITH 7evenMIX', W / 2, H - 70); }
+  g.restore();
 }
 // Video aufnehmen: Bild 30 fps, dazu das Snippet als Ton (in Echtzeit)
+// Dauer in aufgenommene Videos schreiben: MediaRecorder lässt sie leer, Galerie-Apps zeigen dann eine falsche Länge
+function vidFixDur(u, sec) {
+  try { return u[4] === 0x66 && u[5] === 0x74 && u[6] === 0x79 && u[7] === 0x70 ? mp4Dur(u, sec) : u[0] === 0x1a && u[1] === 0x45 && u[2] === 0xdf && u[3] === 0xa3 ? webmDur(u, sec) : u; } catch (e) { return u; }
+}
+function mp4Dur(u, sec) {
+  const dv = new DataView(u.buffer, u.byteOffset, u.byteLength), U32 = o => dv.getUint32(o), typ = o => String.fromCharCode(u[o + 4], u[o + 5], u[o + 6], u[o + 7]);
+  const kids = (s, e) => { const r = []; for (let o = s; o + 8 <= e;) { let z = U32(o), h = 8; if (z === 1) { z = Number(dv.getBigUint64(o + 8)); h = 16; } else if (z === 0) z = e - o; if (z < 8) break; r.push({ o, t: typ(o), h, e: o + z }); o += z; } return r; };
+  const top = kids(0, u.length), moov = top.find(b => b.t === 'moov'); if (!moov) return u;
+  const setD = (o, v1, val) => v1 ? dv.setBigUint64(o, BigInt(Math.round(val))) : dv.setUint32(o, Math.min(0xffffffff, Math.round(val)));
+  const mk = kids(moov.o + 8, moov.e), mvhd = mk.find(b => b.t === 'mvhd'); if (!mvhd) return u;
+  const v = u[mvhd.o + 8], p = mvhd.o + 12, ts = U32(p + (v ? 16 : 8)); setD(p + (v ? 20 : 12), v, sec * ts);
+  for (const tr of mk.filter(b => b.t === 'trak')) { const tk = kids(tr.o + 8, tr.e);
+    const th = tk.find(b => b.t === 'tkhd'); if (th) { const tv = u[th.o + 8]; setD(th.o + 12 + (tv ? 24 : 16), tv, sec * ts); }
+    const md = tk.find(b => b.t === 'mdia'); if (md) { const mh = kids(md.o + 8, md.e).find(b => b.t === 'mdhd'); if (mh) { const mv = u[mh.o + 8], q = mh.o + 12; setD(q + (mv ? 20 : 12), mv, sec * U32(q + (mv ? 16 : 8))); } } }
+  const mvex = mk.find(b => b.t === 'mvex'); if (!mvex) return u;
+  const mehd = kids(mvex.o + 8, mvex.e).find(b => b.t === 'mehd'); if (mehd) { const hv = u[mehd.o + 8]; setD(mehd.o + 12, hv, sec * ts); return u; }
+  // kein mehd: einfügen – nur wenn die Fragmente relativ zu sich selbst adressieren (sonst würden sich Offsets verschieben)
+  for (const mf of top.filter(b => b.t === 'moof')) for (const tf of kids(mf.o + 8, mf.e).filter(b => b.t === 'traf')) { const th = kids(tf.o + 8, tf.e).find(b => b.t === 'tfhd'); if (th && (U32(th.o + 8) & 1)) return u; }
+  const box = new Uint8Array(16), bv = new DataView(box.buffer); bv.setUint32(0, 16); box.set([0x6d, 0x65, 0x68, 0x64], 4); bv.setUint32(12, Math.min(0xffffffff, Math.round(sec * ts)));
+  const out = new Uint8Array(u.length + 16); out.set(u.subarray(0, mvex.o + 8)); out.set(box, mvex.o + 8); out.set(u.subarray(mvex.o + 8), mvex.o + 24);
+  const ov = new DataView(out.buffer); ov.setUint32(moov.o, ov.getUint32(moov.o) + 16); ov.setUint32(mvex.o, ov.getUint32(mvex.o) + 16); return out;
+}
+function webmDur(u, sec) {
+  const vint = o => { const b = u[o]; let n = 1, m = 0x80; while (n <= 8 && !(b & m)) { n++; m >>= 1; } let v = b & (m - 1), all = v === m - 1; for (let i = 1; i < n; i++) { v = v * 256 + u[o + i]; if (u[o + i] !== 255) all = false; } return { n, v, unk: all }; };
+  const id = o => { const b = u[o]; const n = b & 0x80 ? 1 : b & 0x40 ? 2 : b & 0x20 ? 3 : 4; let v = 0; for (let i = 0; i < n; i++) v = v * 256 + u[o + i]; return { n, v }; };
+  let o = 0; const eb = id(o), es = vint(o + eb.n); o += eb.n + es.n + es.v; // EBML-Kopf
+  const sg = id(o); if (sg.v !== 0x18538067) return u; const ss = vint(o + sg.n); if (!ss.unk) return u; let p = o + sg.n + ss.n;
+  while (p < u.length) { const e = id(p), s = vint(p + e.n), body = p + e.n + s.n;
+    if (e.v === 0x1549a966) { // Info
+      let q = body, scale = 1e6; while (q < body + s.v) { const c = id(q), cs = vint(q + c.n), cb = q + c.n + cs.n; if (c.v === 0x2ad7b1) { scale = 0; for (let i = 0; i < cs.v; i++) scale = scale * 256 + u[cb + i]; } if (c.v === 0x4489) return u; q = cb + cs.v; }
+      const dur = new Uint8Array(11); dur.set([0x44, 0x89, 0x88]); new DataView(dur.buffer).setFloat64(3, sec * 1e9 / scale);
+      const ns = s.v + 11; let len = 1; while (ns >= Math.pow(2, 7 * len) - 1) len++; const sz = new Uint8Array(len); let x = ns; for (let i = len - 1; i >= 0; i--) { sz[i] = x & 255; x = Math.floor(x / 256); } sz[0] |= 0x80 >> (len - 1);
+      const out = new Uint8Array(u.length - s.n + len + 11); out.set(u.subarray(0, p + e.n)); out.set(sz, p + e.n); out.set(u.subarray(body, body + s.v), p + e.n + len); out.set(dur, p + e.n + len + s.v); out.set(u.subarray(body + s.v), p + e.n + len + s.v + 11); return out; }
+    if (e.v === 0x1f43b675) return u; p = body + s.v; }
+  return u;
+}
 async function socVideo(m, R, o, res, ui) {
   const cv = CVMK(SOC_W, SOC_H), g = cv.getContext('2d'), ac = new AudioContext(), dst = ac.createMediaStreamDestination(), buf = ac.createBuffer(2, res.l.length, res.sr);
   buf.copyToChannel(res.l, 0); buf.copyToChannel(res.r, 1); const src = ac.createBufferSource(); src.buffer = buf; src.connect(dst);
-  R.segs = res.segs; socDraw(g, R, o, { cur: 0, p: 0 });
+  R.segs = res.segs; socDraw(g, R, o, Object.assign(socHl(res.segs, 0), { p: 0, fa: 0 }));
   const vt = cv.captureStream(30).getVideoTracks(), stream = new MediaStream([...vt, ...dst.stream.getAudioTracks()]);
   const mime = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8e6, audioBitsPerSecond: 256e3 }), chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const stopped = new Promise(r => rec.onstop = r);
-  rec.start(1000); await ac.resume(); const t0 = ac.currentTime + .15; src.start(t0); let raf = 0, ended = false;
-  const frame = () => { if (ended) return; const t = Math.max(0, ac.currentTime - t0); let cur = 0; for (let k = 0; k < res.segs.length; k++) if (t >= res.segs[k].at) cur = k;
-    socDraw(g, R, o, { cur, p: Math.min(1, t / res.dur) }); ui && ui(Math.min(1, t / res.dur)); if (RJ.abort) { ended = true; try { src.stop(); } catch { } } raf = requestAnimationFrame(frame); };
-  frame(); await new Promise(r => { src.onended = r; }); ended = true; cancelAnimationFrame(raf); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped; ac.close();
-  if (RJ.abort) throw ABORT; const type = (mime || 'video/webm').split(';')[0]; return { blob: new Blob(chunks, { type }), ext: type === 'video/mp4' ? 'mp4' : 'webm' };
+  rec.start(1000); const recAt = performance.now(); await ac.resume(); const t0 = ac.currentTime + .15; src.start(t0); let raf = 0, ended = false;
+  const frame = () => { if (ended) return; const t = Math.max(0, ac.currentTime - t0); socDraw(g, R, o, Object.assign(socHl(res.segs, t), { p: Math.min(1, t / res.dur), fa: smooth(t / (res.fin || .25)) })); ui && ui(Math.min(1, t / res.dur)); if (RJ.abort) { ended = true; try { src.stop(); } catch { } } raf = requestAnimationFrame(frame); };
+  frame(); await new Promise(r => { src.onended = r; }); ended = true; cancelAnimationFrame(raf); await new Promise(r => setTimeout(r, 300)); rec.stop(); await stopped; const recSec = (performance.now() - recAt) / 1000; ac.close();
+  if (RJ.abort) throw ABORT; const type = (mime || 'video/webm').split(';')[0];
+  const raw = new Uint8Array(await new Blob(chunks).arrayBuffer()), fixed = vidFixDur(raw, recSec); // richtige Länge eintragen, sonst zeigt die Galerie z. B. nur 3 Sekunden
+  return { blob: new Blob([fixed], { type }), ext: type === 'video/mp4' ? 'mp4' : 'webm' };
 }
 // Bild vom Handy wählen und quadratisch zuschneiden (für das eigene Mix-Artwork)
 const pickImg = () => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => res(i.files && i.files[0] || null); i.click(); });

@@ -1,12 +1,14 @@
 ## Neu in dieser Version
 
-- **Galerie oder Teilen:** Nach dem Export eines Bildes oder Videos (Cover & Tracklist) fragt die App, ob es in die Galerie gespeichert oder geteilt werden soll.
-- Bilder landen unter Bilder, Videos unter Filme, jeweils im Album „7evenMIX“ (mit ausgeblendetem Branding: „Mixe“).
+- **Sanfte Einblendung:** Snippet und Video beginnen 4 Takte früher und blenden mit Lautstärke und Hochpassfilter ein. Im Video erscheinen Cover und Tracklist im selben Takt.
+- **Tracklist im Video:** Der laufende Track wird abgedunkelt, sobald der Übergang beginnt, und die Markierung gleitet sanft zum nächsten Track, wenn dieser übernimmt.
+- **Richtige Videolänge:** Die Galerie zeigt die volle Länge des Videos statt nur weniger Sekunden.
 
 ## New in this version
 
-- **Gallery or share:** After exporting an image or video (Cover & tracklist), the app asks whether to save it to the gallery or share it.
-- Images go to Pictures, videos to Movies, each in the album "7evenMIX" (with branding hidden: "Mixes").
+- **Smooth intro:** Snippet and video start 4 bars earlier and fade in with volume and a high-pass filter. In the video, the cover and tracklist fade in at the same time.
+- **Tracklist in the video:** The current track dims when the transition begins, and the highlight glides smoothly to the next track once it takes over.
+- **Correct video length:** The gallery shows the full video length instead of just a few seconds.
 
 ## Installation
 
