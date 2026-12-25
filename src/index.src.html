@@ -490,6 +490,7 @@ function go(v) {
     const pg = $('#v-' + v); try { pg && pg.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: ease });
       $('#ab').animate([{ opacity: 0, transform: `translateX(${dir * 12}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease }); } catch { } }
   try { history.replaceState(null, '', '#' + v); } catch { }
+  if (v !== 'mix') EDLAND = false; oriSync();
   edCheck();
 }
 // Android-Zurück-Taste: offenes Fenster schließen, Auswahl beenden, sonst einen Schritt zurück; auf der Startseite die App nur in den Hintergrund legen
@@ -2363,7 +2364,12 @@ const isLand = () => innerWidth > innerHeight && innerHeight < 600;
 function edCheck() { const on = S.view === 'mix' && isLand() && mixL().L.ok && curMix().items.length > 1; if (on === ED.on) { if (on) edDraw(); return; } ED.on = on; document.body.classList.toggle('ed', on); if (on) edRender(); else { const el = $('#med'); if (el) el.innerHTML = ''; if (S.view === 'mix') renderMix(); } }
 addEventListener('resize', () => setTimeout(edCheck, 60));
 // „Im Querformat bearbeiten“: Bildschirm drehen (App) oder darum bitten (Browser)
-async function edLand(on) { const C = window.Capacitor, SO = C && C.Plugins && C.Plugins.ScreenOrientation; try { if (SO) { on ? await SO.lock({ orientation: 'landscape' }) : await SO.unlock(); return true; } } catch { } if (on) toast('Dreh dein Handy ins Querformat'); return false; }
+const SOP = () => { const C = window.Capacitor; return C && C.Plugins && C.Plugins.ScreenOrientation; };
+// Drehen nur auf der Mixseite: Start bis Reihenfolge bleiben im Hochformat
+let ORI = ''; async function oriSync() { const SO = SOP(); if (!SO) return; const want = S.view === 'mix' ? (EDLAND ? 'landscape' : 'free') : 'portrait'; if (want === ORI) return; ORI = want;
+  try { want === 'free' ? await SO.unlock() : await SO.lock({ orientation: want }); } catch { } }
+let EDLAND = false;
+async function edLand(on) { EDLAND = !!on; if (SOP()) { ORI = ''; await oriSync(); return true; } if (on) toast('Dreh dein Handy ins Querformat'); return false; }
 
 function edRender() {
   let el = $('#med'); if (!el) { el = document.createElement('div'); el.id = 'med'; document.body.appendChild(el); edBind(el); }
