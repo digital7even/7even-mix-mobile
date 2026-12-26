@@ -263,6 +263,14 @@ nav button.on { color: #fff; font-weight: 600 } nav button.on i { background: rg
 #selbar .row2 { display: flex; gap: 8px; width: 100% } #selbar .btn { height: 44px; font-size: 14.5px } #selbar .btn.pri { flex: 1 } #selbar .btn:last-child { width: 52px; padding: 0 }
 .tsrch { display: flex; gap: 8px } .tsrch input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; background: var(--p1); border: 1px solid var(--line); padding: 0 12px; color: #fff; font-size: 15px } .tsrch .chip { height: 40px; border-radius: 12px }
 .stars { color: #ffb547 } .stars5 { display: flex; gap: 2px } .stars5 button { font-size: 24px; width: 38px; height: 38px; color: #444 } .stars5 button.on { color: #ffb547 }
+.tged { display: flex; flex-direction: column; gap: 10px } .tgh { font: 600 17px P; padding: 0 2px }
+.tgtop { display: flex; gap: 12px; align-items: center } .tgcv { width: 84px; height: 84px; border-radius: 10px; object-fit: cover; background: var(--p3); display: grid; place-items: center; font-size: 30px; color: #666; flex: none }
+.tgab { display: flex; flex-direction: column; gap: 6px } .tgab .btn { min-height: 38px }
+.tgform { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px } .tgf { display: flex; flex-direction: column; gap: 4px; min-width: 0 } .tgf.w { grid-column: 1 / -1 }
+.tgf > span { font-size: 12px; color: var(--mute, #9a9a9a); font-weight: 600 } .tgf input, .tgf select { width: 100%; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid var(--line, #2c2c31); background: var(--p1, #121214); color: inherit; padding: 0 10px; font: 15px P }
+.tgf input:disabled { opacity: .5 } .tgbt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .tgbt .btn { min-height: 46px }
+.tih .tt { flex: 1; min-width: 0 } .tied { flex: none; min-height: 36px; padding: 0 12px; gap: 6px; font-size: 13.5px } .tied svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round } .tgf textarea { width: 100% }
+@media (orientation: landscape) { .tgsheet .tgform { grid-template-columns: 1fr 1fr 1fr } }
 .ti { display: flex; flex-direction: column; gap: 8px } .tih { display: flex; gap: 12px; align-items: center } .tih .cv { width: 52px; height: 52px }
 .tist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px } .tist div { background: var(--p2); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px } .tist b { font: 600 16px P } .tist span { font-size: 11.5px; color: var(--mute) }
 textarea.tin { height: auto; padding: 10px 12px; font: 14px/1.4 system-ui, sans-serif; resize: none } .tla { font: 12.5px/1.45 ui-monospace, monospace !important; white-space: pre; overflow: auto; max-height: 40vh }
@@ -911,10 +919,63 @@ function copySheet(ids) {
     if (e.target.closest('[data-a=new]')) { bg.remove(); nameSheet('Neue Playlist', `${n} werden hineinkopiert.`, 'Anlegen und kopieren', async nm => done(await newPlaylist(nm))); } };
 }
 
+/* ---------- Tags bearbeiten: Titel, Interpret, Cover … – wird direkt in die Audiodatei geschrieben ---------- */
+const KEY_ASC = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'], KEY_SHOW = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const tagKeyTxt = t => t.key == null ? '' : KEY_ASC[t.key] + (t.minor ? 'm' : '');
+const tagFields = t => ({ title: t.title || '', artist: t.artist || '', album: t.album || '', genre: t.genre || '', year: t.year || '', bpm: t.bpm ? String(Math.round(t.bpm * 100) / 100) : '', key: tagKeyTxt(t), comment: t.comment || '', label: t.label || '', rating: t.rating || 0 });
+const tagKeys = () => { const o = []; for (let k = 0; k < 12; k++) for (const mi of [true, false]) { const c = cam({ key: k, minor: mi }); o.push({ k, mi, c, s: c.n * 2 + (c.l === 'B' ? 1 : 0) }); } return o.sort((a, b) => a.s - b.s); };
+const tagPicOf = t => t.tagArt === 'x' ? null : t.tagArt ? { mime: 'image/jpeg', data: Uint8Array.from(atob(t.tagArt.split(',')[1]), c => c.charCodeAt(0)) } : undefined;
+// Angaben des Tracks in seine Audiodatei (Kopie in der App) schreiben: 'ok', 'fmt' (Format nicht beschreibbar), 'none' (kein Audio)
+async function tagSaveFile(t, pic) {
+  const r = await DB.get('blobs', t.id); if (!r) return 'none';
+  const out = tagWrite(new Uint8Array(await r.data.arrayBuffer()), tagFields(t), pic); if (!out) return 'fmt';
+  await DB.put('blobs', { id: t.id, data: new Blob([out], { type: r.data.type || '' }) }); FULLCOV.delete(t.id); slog('Tags', `In die Datei geschrieben: ${t.title || t.file}`); return 'ok';
+}
+async function tagImg(file) {
+  const bm = await createImageBitmap(file), s = Math.min(bm.width, bm.height), mk = (n, q) => { const c = CVMK(Math.min(n, s), Math.min(n, s)), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+  const big = mk(1000, 0.9), sync = mk(500, 0.85), thumb = mk(160, 0.82); bm.close && bm.close();
+  return { big: Uint8Array.from(atob(big.split(',')[1]), c => c.charCodeAt(0)), sync, thumb };
+}
+async function tagEdit(t) {
+  let fileTags = {}, fmt = null, newPic; // newPic: undefined = unverändert, null = entfernen
+  try { const r = await DB.get('blobs', t.id); if (r) { const u = new Uint8Array(await r.data.arrayBuffer()); fmt = tagFormat(u); fileTags = await readTags(new Blob([u])); } } catch { }
+  const v = Object.assign(tagFields(t), { album: t.album ?? fileTags.album ?? '', genre: t.genre ?? fileTags.genre ?? '', year: t.year ?? fileTags.year ?? '', label: t.label ?? fileTags.label ?? '' });
+  const fmtTxt = fmt ? { mp3: 'MP3 · ID3', flac: 'FLAC', wav: 'WAV · ID3', aiff: 'AIFF · ID3' }[fmt] : '';
+  const fld = (k, lbl, wide, attr) => `<label class="tgf${wide ? ' w' : ''}"><span>${lbl}</span><input type="text" data-k="${k}" value="${esc(v[k])}" ${attr || ''}></label>`;
+  const artHtml = () => newPic === null || (!newPic && !t.art) ? '<div class="tgcv">♫</div>' : `<img class="tgcv" src="${newPic ? newPic.thumb : t.art}" alt="">`;
+  const bg = sheet(`<div class="tged"><b class="tgh">Track bearbeiten</b>
+    <div class="tgtop"><div id="tgArt">${artHtml()}</div><div class="tgab"><button class="btn" data-a="pick">Bild wählen …</button><button class="btn" data-a="del">Entfernen</button></div></div>
+    <div class="tgform">${fld('title', 'Titel', 1)}${fld('artist', 'Interpret')}${fld('album', 'Album')}${fld('genre', 'Genre')}${fld('year', 'Jahr', 0, 'inputmode="numeric" maxlength="4"')}
+      ${fld('bpm', 'BPM', 0, `inputmode="decimal" ${t.gm || t.fx ? 'disabled' : ''}`)}<label class="tgf"><span>Tonart</span><select data-k="key"><option value="">–</option>${tagKeys().map(o => `<option value="${o.k}|${o.mi ? 1 : 0}" ${t.key === o.k && !!t.minor === o.mi ? 'selected' : ''}>${o.c.n}${o.c.l} · ${KEY_SHOW[o.k]}${o.mi ? 'm' : ''}</option>`).join('')}</select></label>
+      ${fld('label', 'Label', 1)}<label class="tgf w"><span>Kommentar</span><textarea class="tin" data-k="comment" rows="2">${esc(v.comment)}</textarea></label></div>
+    <div class="lbl" style="padding:2px 2px 0">${fmt ? esc(fmtS('Wird direkt in die Audiodatei geschrieben ({0}). Per SmartSync übernimmt der PC die Änderungen.', fmtTxt)) : 'Dieses Format kann nicht beschrieben werden – die Angaben gelten nur in 7evenMIX.'}</div>
+    <div class="tgbt"><button class="btn" data-a="no">Abbrechen</button><button class="btn pri" data-a="ok">Speichern</button></div></div>`);
+  bg.classList.add('tgsheet'); if (ED.on) bg.classList.add('side');
+  bg.onclick = async e => { if (e.target === bg) return bg.remove(); const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'no') return bg.remove();
+    if (a === 'pick') { const f = await pickImg(); if (!f) return; try { newPic = await tagImg(f); bg.querySelector('#tgArt').innerHTML = artHtml(); } catch { toast('Bild konnte nicht gelesen werden'); } return; }
+    if (a === 'del') { newPic = null; bg.querySelector('#tgArt').innerHTML = artHtml(); return; }
+    if (a !== 'ok') return;
+    const val = k => (bg.querySelector(`[data-k="${k}"]`).value || '').trim(), title = val('title'); if (!title) return toast('Bitte einen Titel eingeben');
+    b.disabled = true; Object.assign(t, { title, artist: val('artist'), album: val('album'), genre: val('genre'), year: val('year').replace(/\D/g, '').slice(0, 4), comment: val('comment'), label: val('label') });
+    const bp = parseFloat(val('bpm').replace(',', '.')); if (!t.gm && !t.fx && bp > 40 && bp < 250 && Math.abs(bp - (t.bpm || 0)) > 0.004) t.bpm = bp;
+    const ks = val('key'); if (ks) { const [k, mi] = ks.split('|'); if (+k !== t.key || !!+mi !== !!t.minor) { t.key = +k; t.minor = !!+mi; delete t.keyConf; } }
+    if (newPic === null) { delete t.art; t.tagArt = 'x'; } else if (newPic) { t.art = newPic.thumb; t.tagArt = newPic.sync; }
+    t.tagMt = Date.now();
+    let res = 'none'; try { res = await tagSaveFile(t, newPic === null ? null : newPic ? { mime: 'image/jpeg', data: newPic.big } : undefined); } catch (err) { console.error('Tags schreiben:', err); res = 'err'; }
+    await DB.put('tracks', t); bg.remove(); render();
+    toast(res === 'ok' ? 'Gespeichert – auch in der Audiodatei' : res === 'fmt' ? 'Gespeichert – dieses Format kann nicht in der Datei geändert werden' : res === 'err' ? 'Gespeichert, aber die Audiodatei konnte nicht geändert werden' : 'Gespeichert'); };
+}
+// Per SmartSync am PC geänderte Angaben auch hier in die Audiodatei schreiben (nacheinander)
+const TAGQ = []; let tagQRun = false;
+async function tagQueue(ids) { for (const id of ids) if (!TAGQ.includes(id)) TAGQ.push(id); if (tagQRun) return; tagQRun = true;
+  while (TAGQ.length) { const t = trk(TAGQ.shift()); if (!t) continue; try { await tagSaveFile(t, tagPicOf(t)); } catch (e) { console.warn('Tags per SmartSync nicht geschrieben:', t.title, e && e.message); } }
+  tagQRun = false; }
+
 /* ---------- Track-Infos: Werte der Analyse, Bewertung, Kommentar, Gain-Korrektur ---------- */
 function trackInfo(id) {
   const t = trk(id); if (!t) return;
-  const bg = sheet(`<div class="ti"><div class="tih">${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}<div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')} · ${fmtT(t.dur)}</small></div></div>
+  const bg = sheet(`<div class="ti"><div class="tih">${t.art ? `<img class="cv" src="${t.art}" alt="">` : '<div class="cv">♫</div>'}<div class="tt"><b>${esc(t.title || t.file)}</b><small>${esc(t.artist || 'Unbekannt')} · ${fmtT(t.dur)}</small></div><button class="btn tied" data-a="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Bearbeiten</button></div>
     <div class="tist"><div><b>${t.bpm ? t.bpm.toFixed(2) : '–'}</b><span>BPM${t.gm ? ' · Flex' : ''}</span></div><div><b><span class="key" style="background:${keyCol(t)}">${camS(t)}</span></b><span>Tonart${t.keyConf != null ? ' · ' + Math.round(clamp(t.keyConf * 400, 5, 99)) + ' %' : ''}</span></div>
       <div><b>${t.lufs != null ? t.lufs.toFixed(1) : '–'}</b><span>LUFS</span></div><div><b>${t.peak != null ? t.peak.toFixed(1) : '–'}</b><span>Peak dBFS</span></div><div><b>${t.energy ? t.energy.toFixed(1) : '–'}</b><span>Energie</span></div><div><b>${t.gridOk ? '✓' : gridUnsure(t) ? '!' : '–'}</b><span>Beatgrid</span></div></div>
     <div class="er"><span>Bewertung</span><div class="stars5">${[1, 2, 3, 4, 5].map(k => `<button data-rt="${k}" class="${(t.rating || 0) >= k ? 'on' : ''}">★</button>`).join('')}</div></div>
@@ -929,6 +990,7 @@ function trackInfo(id) {
     const a = b.dataset.a; if (!a) return; save(); bg.remove();
     if (a === 'grid') { if (t.ssLocal && t.ssLocal.needAudio) return toast('Audio liegt noch am PC – kommt mit dem nächsten SmartSync'); if (!t.bpm || !t.wave) return toast('Track wird noch analysiert'); G.id = t.id; G.z0 = null; G.cue = null; if (ED.on) edLand(false); go('grid'); }
     if (a === 're') { t.status = 'wartet'; enqueue([t.id]); }
+    if (a === 'edit') { render(); return tagEdit(t); }
     render(); };
   bg.querySelector('#tiG').oninput = e => { t.gain = +e.target.value; e.target.nextElementSibling.textContent = (t.gain > 0 ? '+' : '') + t.gain + ' dB'; };
   bg.querySelector('#tiG').onchange = () => { DB.put('tracks', t); edReplay(); };
@@ -1230,11 +1292,12 @@ async function ssRun(manual) {
     const put = plan.send.map(k => [k, L.get(k).rec]), del = plan.delRemote.slice(), took = plan.take.slice(), tdel = plan.delLocal.slice();
     if (plan.conflicts.length) { SSY.step = 'Rückfrage …'; SSY.ph = 'ask'; ssCall('info', {}).catch(() => { }); ssCard(); const pick = await ssConflicts(plan.conflicts, R); if (!pick) throw Object.assign(new Error('Abgleich abgebrochen'), { soft: true }); for (const k of plan.conflicts) { if (pick[k] === 'pc') took.push(k); else put.push([k, L.get(k).rec]); } }
     SSY.step = 'Übernehme …'; SSY.ph = 'apply'; ssCard();
-    const tr = new Set(); let mx = false, ns = 0, na = 0;
+    const tr = new Set(), tmt = new Map(S.tracks.map(t => [t.id, t.tagMt || 0])); let mx = false, ns = 0, na = 0;
     SSY.log.push('Stand vom PC geholt');
     for (const k of took) { const r = ssApply(V, k, clone(R.get(k).rec), sel); if (!r) continue; if (r.kind === 't') { tr.add(r.id); if (r.needAudio) na++; } else if (r.kind === 'f') await DB.put('folders', fold(r.id), true); else if (r.kind === 'm') { mx = true; const m = S.mixes.find(x => x.id === r.id); if (m) fixMix(m); } else if (r.kind === 's') ns++; }
     for (const k of tdel) { const r = ssRemove(V, k, sel); if (!r) continue; if (r.kind === 't') tr.add(r.id); else if (r.kind === 'f') { await DB.del('folders', r.id); S.tracks.forEach(t => tr.add(t.id)); if (S.pl === r.id) S.pl = null; } else mx = true; }
     for (const id of tr) { const t = trk(id); if (t) await DB.put('tracks', t, true); }
+    { const re = [...tr].filter(id => { const t = trk(id); return t && t.tagMt && t.tagMt !== tmt.get(id) && !(t.ssLocal && t.ssLocal.needAudio); }); if (re.length) tagQueue(re); } // am PC bearbeitete Tags auch hier in die Datei schreiben
     if (mx || took.some(k => k[0] === 'm')) await DB.put('kv', { id: 'mixes', v: S.mixes });
     if (took.some(k => k[0] === 'p')) await DB.put('kv', { id: 'presets', v: S.presets });
     saveUi();

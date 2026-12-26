@@ -1,10 +1,10 @@
 ## Neu in dieser Version
 
-- **Kapitelmarken am Ende des Übergangs:** In MP3-Kapiteln, Tracklisten und Cue-Datei beginnt jeder Track jetzt dort, wo der Übergang vorbei ist. Wer zu einem Kapitel springt, hört direkt den neuen Track.
+- **Tracks bearbeiten:** Track antippen → „Bearbeiten“. Cover, Titel, Interpret, Album, Genre, Jahr, BPM, Tonart, Label und Kommentar lassen sich ändern. Bei MP3, FLAC, WAV und AIFF wird alles direkt in die Audiodatei geschrieben, per SmartSync auch am PC.
 
 ## New in this version
 
-- **Chapter markers at the end of the transition:** In MP3 chapters, tracklists and the cue file, each track now starts where the transition ends. Jumping to a chapter plays the new track right away.
+- **Edit tracks:** Tap a track → "Edit". You can change the cover, title, artist, album, genre, year, BPM, key, label and comment. For MP3, FLAC, WAV and AIFF everything is written straight into the audio file, and via SmartSync on the PC too.
 
 ## Installation
 
