@@ -2825,7 +2825,7 @@ const rngOf = (m, L) => { const r = m && m.rng; if (!r || !L || !L.ok) return nu
 const hms = (t, long) => { t = Math.max(0, Math.floor(t + 1e-6)); const h = Math.floor(t / 3600), mi = Math.floor(t % 3600 / 60), se = t % 60, p = n => String(n).padStart(2, '0'); return long ? `${h}:${p(mi)}:${p(se)}` : `${mi}:${p(se)}`; };
 const tlName = x => x.artist ? `${x.artist} - ${x.title}` : x.title;
 function tlEntries(m, L) { const rg = rngOf(m, L), a = rg ? rg.a : 0, b = rg ? rg.b : L.total, out = [];
-  L.T.forEach((e, i) => { const st = i ? (L.X[i - 1].Ts + L.X[i - 1].Te) / 2 : e.S, en = L.X[i] ? (L.X[i].Ts + L.X[i].Te) / 2 : e.E; if (en <= a || st >= b) return; out.push({ at: Math.max(0, st - a), artist: (e.t.artist || '').trim(), title: (e.t.title || e.t.file || '').trim(), bpm: e.t.bpm, key: camS(e.t) }); });
+  L.T.forEach((e, i) => { const st = i ? L.X[i - 1].Te : e.S, en = L.X[i] ? L.X[i].Te : e.E; /* Kapitel/Zeitmarke erst nach dem Übergang: dann ist nur noch der neue Track zu hören */ if (en <= a || st >= b) return; out.push({ at: Math.max(0, st - a), artist: (e.t.artist || '').trim(), title: (e.t.title || e.t.file || '').trim(), bpm: e.t.bpm, key: camS(e.t) }); });
   out.sort((x, y) => x.at - y.at); if (out.length) out[0].at = 0; return { list: out, dur: b - a, name: m.name, bpm: L.Bm, part: !!rg }; }
 const TL_PLAT = {
   youtube: { n: 'YouTube', d: 'Kapitel für die Videobeschreibung', make(T, warn) { const Lq = []; for (const x of T.list) { if (Lq.length && x.at - Lq[Lq.length - 1].at < 10) { if (T.dur - (Lq[Lq.length - 1].at + 10) < 10) continue; x.at = Lq[Lq.length - 1].at + 10; } Lq.push(x); }

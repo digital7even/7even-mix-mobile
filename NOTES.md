@@ -1,10 +1,10 @@
 ## Neu in dieser Version
 
-- **Export schneller erreichbar:** Auf der Mixseite stehen „Rendern & Tracklist“ und „Einstellungen“ jetzt mittig direkt unter „Zum Querformat wechseln“.
+- **Kapitelmarken am Ende des Übergangs:** In MP3-Kapiteln, Tracklisten und Cue-Datei beginnt jeder Track jetzt dort, wo der Übergang vorbei ist. Wer zu einem Kapitel springt, hört direkt den neuen Track.
 
 ## New in this version
 
-- **Export within easier reach:** On the mix page, "Render & tracklist" and "Settings" now sit centered directly below "Switch to landscape".
+- **Chapter markers at the end of the transition:** In MP3 chapters, tracklists and the cue file, each track now starts where the transition ends. Jumping to a chapter plays the new track right away.
 
 ## Installation
 
