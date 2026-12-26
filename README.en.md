@@ -14,7 +14,7 @@
 <p align="center"><b>Build complete, beat-accurate DJ mixes on your phone and render them as MP3 or WAV.</b><br>
 For Android · runs entirely on your phone · no account, no subscription</p>
 
-<p align="center"><a href="../../releases/latest"><b>Download the latest version</b></a> · <a href="https://github.com/digital7even/7even-mix"><b>7evenMIX for Windows and Linux</b></a> · <a href="README.md">🇩🇪 Deutsche Version</a> · <b>English</b></p>
+<p align="center"><a href="../../releases/latest"><b>Download the latest version</b></a> · <a href="https://7evenmix.digital7even.de/#mobile"><b>Website</b></a> · <a href="https://github.com/digital7even/7even-mix"><b>7evenMIX for Windows and Linux</b></a> · <a href="README.md">🇩🇪 Deutsche Version</a> · <b>English</b></p>
 
 ![7evenMIX Mobile: tracks, beatgrid, order and mix](docs/screens/en/hero.png)
 
@@ -45,11 +45,17 @@ It uses the same audio core as the desktop version, so a mix sounds exactly the 
 
 ## Installation
 
+<img src="docs/qr-apk.png" alt="QR code for downloading" width="140" align="right">
+
+The quickest way: scan the QR code with your phone, the download of the latest version starts right away. Or like this:
+
 1. Download **`7evenMIX-Mobile-<version>.apk`** from [Releases](../../releases/latest) onto your phone.
 2. Open the file. The first time, Android asks whether your browser or file manager may install apps. Allow it once.
 3. Tap **Install**. 7evenMIX then appears among your apps.
 
 Requires Android 6 or newer.
+
+<br clear="right">
 
 ### Updates
 
