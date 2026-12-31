@@ -5,7 +5,8 @@
   "description": "7evenMIX für Android",
   "scripts": {
     "build": "node scripts/build-web.js",
-    "core:update": "node scripts/update-core.js"
+    "core:update": "node scripts/update-core.js",
+    "test": "node scripts/smoke.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",

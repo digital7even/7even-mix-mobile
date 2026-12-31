@@ -1,10 +1,10 @@
 ## Neu in dieser Version
 
-- **Tracks bearbeiten:** Track antippen → „Bearbeiten“. Cover, Titel, Interpret, Album, Genre, Jahr, BPM, Tonart, Label und Kommentar lassen sich ändern. Bei MP3, FLAC, WAV und AIFF wird alles direkt in die Audiodatei geschrieben, per SmartSync auch am PC.
+- Jede neue Version prüft sich vor der Veröffentlichung selbst: Import, Analyse, Tracks bearbeiten, alle Seiten und Einstellungen werden automatisch durchgespielt. Fehler fallen so auf, bevor sie auf dein Handy kommen.
 
 ## New in this version
 
-- **Edit tracks:** Tap a track → "Edit". You can change the cover, title, artist, album, genre, year, BPM, key, label and comment. For MP3, FLAC, WAV and AIFF everything is written straight into the audio file, and via SmartSync on the PC too.
+- Every new version now checks itself before release: import, analysis, editing tracks, all pages and settings are run through automatically, so errors are caught before they reach your phone.
 
 ## Installation
 
